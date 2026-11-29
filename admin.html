@@ -1131,7 +1131,7 @@
         <div class="lo-bloque"><label class="check-row"><input type="checkbox" data-lo="colecciones"><span>Colecciones</span></label>
           <div class="lo-campo"><select id="loCoModo"><option value="agregar">Agregar estas</option><option value="quitar">Quitar estas</option><option value="reemplazar">Dejar exactamente estas (vacío = ninguna)</option></select><input type="text" id="loColecciones" placeholder="ej: Prediseñadas, Manga" style="margin-top:6px"><div class="col-sug" data-para="loColecciones"></div></div></div>
         <div class="lo-bloque"><label class="check-row"><input type="checkbox" data-lo="serie"><span>Mover a otra categoría / subcategoría</span></label>
-          <div class="lo-campo"><select id="loCat"></select><div id="loSubCaja" style="margin-top:6px"></div></div></div>
+          <div class="lo-campo"><select id="loCat"></select><input type="text" id="loCatNueva" placeholder="Nombre de la categoría nueva" style="margin-top:6px;display:none"><div id="loSubCaja" style="margin-top:6px"></div></div></div>
         <div class="lo-bloque"><label class="check-row"><input type="checkbox" data-lo="impresion"><span>Tipo de impresión</span></label>
           <div class="lo-campo"><select id="loImpresion"><option value="espalda">Espalda grande + pecho pequeño</option><option value="pecho">Solo pecho</option></select></div></div>
         <div class="lo-bloque"><label class="check-row"><input type="checkbox" data-lo="visib"><span>Visibilidad / destacado</span></label>
@@ -5311,7 +5311,8 @@ function abrirLote() {
   $('loColGrid').innerHTML = COLORES.map(function (c) { return '<label class="color-check"><input type="checkbox" value="' + htmlAttr(c.name) + '"><span class="swatch" style="background:' + c.hex + ';' + (c.name === 'Blanco' ? 'box-shadow:inset 0 0 0 1px #444' : '') + '"></span><span class="lbl">' + esc(c.name) + '</span></label>'; }).join('');
   $('loPrendas').innerHTML = PRENDAS_IDS.map(function (id) { return '<label class="check-row"><input type="checkbox" value="' + id + '" checked><span>' + esc(YuzuMockup.PRENDAS[id].nombre) + '</span></label>'; }).join('');
   $('loTelas').innerHTML = COLORES_TELA.map(function (c) { return '<button type="button" class="tela" data-c="' + htmlAttr(c) + '" title="' + htmlAttr(c) + '" style="background:' + (YuzuMockup.HEX[c] || '#888') + '"></button>'; }).join('');
-  $('loCat').innerHTML = Object.keys(CATEGORIAS).map(function (c) { return '<option value="' + htmlAttr(c) + '">' + esc(c) + '</option>'; }).join('');
+  $('loCat').innerHTML = Object.keys(CATEGORIAS).map(function (c) { return '<option value="' + htmlAttr(c) + '">' + esc(c) + '</option>'; }).join('') + '<option value="__nueva__">+ Nueva categoría…</option>';
+  $('loCatNueva').value = '';
   loSubLista();
   document.querySelectorAll('#loAcciones [data-lo]').forEach(function (cb) { cb.checked = false; cb.closest('.lo-bloque').classList.remove('on'); });
   $('loStatus').className = 'status';
@@ -5345,7 +5346,12 @@ function refrescarSelectorSerie(idInput, cat) {
   var s = document.querySelector('[data-serie-para="' + idInput + '"]'), inp = $(idInput); if (!s || !inp) return;
   s.innerHTML = opcionesSerie(cat, ''); inp.value = ''; inp.style.display = 'none';
 }
-function loSubLista() { $('loSubCaja').innerHTML = selectorSerieHTML('loSub', $('loCat').value, ''); }
+function loSubLista() {
+  var nueva = $('loCat').value === '__nueva__';
+  $('loCatNueva').style.display = nueva ? '' : 'none';
+  $('loSubCaja').innerHTML = selectorSerieHTML('loSub', nueva ? '' : $('loCat').value, '');
+}
+function loCategoria() { return $('loCat').value === '__nueva__' ? $('loCatNueva').value.trim() : $('loCat').value; }
 function loEjemploNombres() {
   var d = parseInt($('loDesde').value, 10) || 1, dig = Math.max(1, Math.min(6, parseInt($('loDig').value, 10) || 3)), pre = $('loPref').value.trim();
   var n = Object.keys(LO.sel).filter(function (k) { return LO.sel[k]; }).length;
@@ -5378,6 +5384,8 @@ function loAplicar() {
   if (on.prendas && !prSel.length) { statusDe('loStatus', 'err', 'Marcá al menos una prenda.'); return; }
   if (on.colecciones && !colec.length && val('loCoModo') !== 'reemplazar') { statusDe('loStatus', 'err', 'Escribí las colecciones.'); return; }
   if (on.hasta && !val('loHasta') && !$('loHastaQuitar').checked) { statusDe('loStatus', 'err', 'Elegí la fecha o marcá "quitar la fecha".'); return; }
+  if (on.serie && !loCategoria()) { statusDe('loStatus', 'err', 'Escribí el nombre de la categoría nueva.'); return; }
+  if (on.serie && !sub && document.querySelector('[data-serie-para="loSub"]').value === '__nueva') { statusDe('loStatus', 'err', 'Escribí el nombre de la serie nueva.'); return; }
   var resumen = Object.keys(on).map(function (k) { return { precio: 'precio', descuento: 'descuento', colores: 'colores', prendas: 'prendas', colecciones: 'colecciones', serie: 'serie', impresion: 'tipo de impresión', visib: 'visibilidad', hasta: 'fecha de cierre', telas: 'telas recomendadas', nombre: 'nombres', reset: 'posición del diseño', regen: 'mockups' }[k] || k; }).join(', ');
   if (!confirm('Cambiar ' + resumen + ' en ' + sel.length + ' producto(s)?')) return;
 
@@ -5399,7 +5407,7 @@ function loAplicar() {
       else res = a.filter(function (c) { return colec.map(function (x) { return x.toLowerCase(); }).indexOf(c.toLowerCase()) === -1; });
       p.colecciones = res.length ? res : undefined;
     }
-    if (on.serie) { p.categoria = val('loCat'); p.subcategoria = sub || null; cambioCat = { cat: p.categoria, sub: sub }; tocaPagina = true; }
+    if (on.serie) { p.categoria = loCategoria(); p.subcategoria = sub || null; cambioCat = { cat: p.categoria, sub: sub }; tocaPagina = true; }
     if (on.impresion) p.impresion = val('loImpresion');
     if (on.visib) {
       if (val('loOculto')) p.oculto = val('loOculto') === 'oculto';
@@ -5412,7 +5420,9 @@ function loAplicar() {
   });
   $('btnLoAplicar').disabled = true;
   var cad = Promise.resolve(), regen = on.regen || on.reset;
-  if (cambioCat) cad = cad.then(function () { return subAsegurarCategoria(cambioCat.cat, cambioCat.sub); });
+  if (cambioCat) cad = cad.then(function () { return subAsegurarCategoria(cambioCat.cat, cambioCat.sub); }).then(function () {
+    var l = CATEGORIAS[cambioCat.cat] = CATEGORIAS[cambioCat.cat] || []; if (cambioCat.sub && l.indexOf(cambioCat.sub) === -1) l.push(cambioCat.sub);
+  });
   if (regen) sel.forEach(function (p, i) {
     cad = cad.then(function () {
       statusDe('loStatus', 'loading', 'Mockups ' + (i + 1) + ' de ' + sel.length + ' (' + p.nombre + ')…');
