@@ -55517,5 +55517,158 @@
     "colecciones": [
       "Basics"
     ]
+  },
+  {
+    "id": 1796355235361,
+    "nombre": "CC 006",
+    "categoria": "Anime",
+    "subcategoria": "Candy Candy",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cc-006-negro-1796355235361-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cc-006-1796355235361-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cc-006-1796355235361-v1-espalda.png"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": false,
+    "vivo": true,
+    "colecciones": [
+      "Basics"
+    ]
+  },
+  {
+    "id": 1796355246265,
+    "nombre": "CC 007",
+    "categoria": "Anime",
+    "subcategoria": "Candy Candy",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cc-007-negro-1796355246265-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cc-007-1796355246265-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cc-007-1796355246265-v1-espalda.png"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": false,
+    "vivo": true,
+    "colecciones": [
+      "Basics"
+    ]
+  },
+  {
+    "id": 1796355255675,
+    "nombre": "CC 008",
+    "categoria": "Anime",
+    "subcategoria": "Candy Candy",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cc-008-negro-1796355255675-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cc-008-1796355255675-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cc-008-1796355255675-v1-espalda.png"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": false,
+    "vivo": true,
+    "colecciones": [
+      "Basics"
+    ]
   }
 ]
