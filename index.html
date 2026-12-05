@@ -1563,7 +1563,7 @@ function cargar() {
     if (!VISIBLES.some(function (p) { return p.destacado; })) {
       ORDEN_DEF = 'nuevo'; COL.orden = 'nuevo';
       var opD = document.querySelector('#colOrden option[value="dest"]'); if (opD) opD.remove();
-      if ($('secDestacados')) $('secDestacados').style.display = 'none';
+      SELECCION_DIA = true;   // sin destacados: la fila pasa a ser «Selección de hoy» (cambia sola cada día)
     }
     armarArbol();
     armarDrops();
@@ -1574,6 +1574,17 @@ function cargar() {
     $('carrilDest').innerHTML = '<p class="vacio">No se pudo cargar el catálogo. Recargá la página en un momento.</p>';
     enrutar();
   });
+}
+var SELECCION_DIA = false;
+// 9 piezas al azar, pero las mismas para todos durante el día (hora de Costa Rica), de series distintas cuando se puede
+function seleccionDelDia(n) {
+  var d = new Date(Date.now() - 6 * 3600e3), semilla = d.getUTCFullYear() * 1000 + Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
+  var azar = function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; };
+  var l = VISIBLES.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(azar() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; }
+  var out = [], vistas = {};
+  l.forEach(function (p) { if (out.length < n && !vistas[p.subcategoria]) { vistas[p.subcategoria] = 1; out.push(p); } });
+  l.forEach(function (p) { if (out.length < n && out.indexOf(p) === -1) out.push(p); });
+  return out;
 }
 function ordenDestacados(a, b) {
   if (!!b.destacado !== !!a.destacado) return b.destacado ? 1 : -1;
@@ -1878,7 +1889,8 @@ function pintarInicio() {
 
 
   // ----- Destacados -----
-  var dest = VISIBLES.slice(0, 9);
+  var dest = SELECCION_DIA ? seleccionDelDia(9) : VISIBLES.slice(0, 9);
+  if (SELECCION_DIA) { var cab = $('secDestacados').querySelector('.sec-cab'); if (cab) { cab.querySelector('.dato').textContent = 'Cambia todos los días'; cab.querySelector('h2').textContent = 'Selección de hoy'; } }
   $('carrilDest').innerHTML = dest.map(function (p, i) { return tarjeta(p, i); }).join('');
   contarCarril('carrilDest', 'contDest');
 
@@ -2119,7 +2131,7 @@ function pintarColeccion(scroll) {
 
   $('colConteo').textContent = l.length + (l.length === 1 ? ' pieza' : ' piezas');
   $('colRejilla').innerHTML = trozo.length
-    ? trozo.map(function (p, i) { return tarjeta(p, i, '', f.colores.filter(function (c) { return (p.colores || []).indexOf(c) !== -1; })[0]); }).join('')
+    ? trozo.map(function (p, i) { return tarjeta(p, i, '', f.colores.filter(function (c) { return (p.colores || []).indexOf(c) !== -1; })[0]); }).join('') + (COL.pagina === paginas ? noEncontrasHTML() : '')
     : (COL.clave.indexOf('buscar/') === 0 ? sinResultadosHTML(decodeURIComponent(COL.clave.slice(7)))
       : VISIBLES.length ? '<p class="vacio">Nada coincide con esos filtros. <button class="quitar-todo" data-f-limpiar>Quitar filtros</button></p>'
       : '<p class="vacio">Estamos preparando la próxima tanda. Seguinos en Instagram para enterarte primero.</p>');
@@ -2974,6 +2986,16 @@ function pintarBusqueda() {
       }).join('') +
       (r.length > 6 ? '<a class="subrayado busca-todo" href="#/buscar/' + encodeURIComponent(q.trim()) + '">Ver los ' + r.length + ' resultados</a>' : '')
     : sinResultadosHTML(q);
+}
+// Al final de cada serie o colección: si no está lo que buscaba, personalizada o WhatsApp con la serie ya escrita
+function noEncontrasHTML() {
+  var t = ($('colTit') && $('colTit').textContent.trim()) || '', serie = /todo el archivo|resultados/i.test(t) ? '' : t;
+  var wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Yuzu, busco una camiseta' + (serie ? ' de ' + serie : '') + ' de este personaje: ');
+  return '<div class="vacio no-encontras" style="padding:44px 16px;border:1px dashed var(--linea);margin-top:8px">' +
+    '<strong style="display:block;font-size:18px;margin-bottom:6px;color:var(--tinta)">¿No encontrás lo que buscás?</strong>' +
+    'Te hacemos tu personaje' + (serie ? ' de ' + esc(serie) : '') + ' o tu propio diseño.' +
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px"><button class="btn" type="button" data-abrir-pers="propio">Pedí una personalizada</button>' +
+    '<a class="btn btn-hueco" href="' + wa + '" target="_blank" rel="noopener">Preguntanos por WhatsApp</a></div></div>';
 }
 // Búsqueda sin resultados: nunca un callejón sin salida → personalizada o WhatsApp con el término ya escrito
 function sinResultadosHTML(q) {
