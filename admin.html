@@ -3404,11 +3404,17 @@ var PRENDAS_IDS = Object.keys(YuzuMockup.PRENDAS);
 var CAMPOS_V = [['espalda', 'Espalda'], ['pecho', 'Pecho'], ['manga', 'Manga'], ['costado', 'Costado']];
 var MAX_VERSIONES = 6;
 
-function escalarA(im, max, tipo) {
+function escalarA(im, max, tipo, calidad) {
   var w = im.width, h = im.height, e = Math.min(1, max / Math.max(w, h));
   var cv = document.createElement('canvas'); cv.width = Math.round(w * e); cv.height = Math.round(h * e);
   var ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, 0, 0, cv.width, cv.height);
-  return cv.toDataURL(tipo || 'image/png');
+  return cv.toDataURL(tipo || 'image/png', calidad);
+}
+// Versión que se PUBLICA del diseño (la que usa la tienda para armar los mockups): WebP con transparencia.
+// El archivo para imprimir no cambia (PNG grande, repo privado). Si el navegador no sabe hacer WebP, queda el PNG de siempre.
+function livianoPublico(im, urlPng) {
+  var w = ''; try { w = escalarA(im, 800, 'image/webp', 0.86); } catch (e) {}   // 800 px sobra: en el mockup el diseño nunca se dibuja a más de ~670 px
+  return (/^data:image\/webp/.test(w) && w.length < urlPng.length) ? { base64: w.split(',')[1], ext: 'webp' } : { base64: urlPng.split(',')[1], ext: 'png' };
 }
 // Lee un PNG: versión liviana (1400 px) para mockups + versión de impresión (hasta 3600 px)
 // Quita los bordes transparentes de un PNG (el diseño ocupa toda su caja)
@@ -3482,8 +3488,8 @@ function leerPNG(file, recortar, quitar, liviano) {
   var procesar = function (im) {
     if (quitar && quitar.modo && quitar.modo !== 'ninguno') im = quitarColor(im, quitar);
     if (recortar !== false) im = recortarTransparente(im);
-    var url = escalarA(im, 1000), print = liviano ? null : escalarA(im, 3600);
-    return new Promise(function (ok) { var out = new Image(); out.onload = function () { ok({ img: out, base64: url.split(',')[1], preview: url, print: print ? print.split(',')[1] : null, printPx: [im.width, im.height] }); }; out.src = url; });
+    var url = escalarA(im, 1000), print = liviano ? null : escalarA(im, 3600), liv = liviano ? null : livianoPublico(im, url);
+    return new Promise(function (ok) { var out = new Image(); out.onload = function () { ok({ img: out, base64: url.split(',')[1], preview: url, liv: liv, print: print ? print.split(',')[1] : null, printPx: [im.width, im.height] }); }; out.src = url; });
   };
   if (esPDF(file)) return pdfACanvas(file).then(procesar).catch(function (e) { throw new Error('No pude leer el PDF: ' + e.message); });
   return new Promise(function (ok, mal) {
@@ -3961,8 +3967,9 @@ EditorDisenos.prototype.subir = function (base, avisar) {
       if (a.ruta) { o[c[0]] = a.ruta; if (a.rutaPrint) o.print[c[0]] = a.rutaPrint; return; }
       cadena = cadena.then(function () {
         if (avisar) avisar('Subiendo ' + c[1].toLowerCase() + ' (versión ' + (i + 1) + ')...');
-        var ruta = 'images/disenos/' + base + '-v' + (i + 1) + '-' + c[0] + '.png', rp = 'images/disenos/print/' + base + '-v' + (i + 1) + '-' + c[0] + '.png';
-        return ghPutImage(ruta, a.base64, 'Diseño ' + base).then(function () {
+        var lv = a.liv || { base64: a.base64, ext: 'png' };
+        var ruta = 'images/disenos/' + base + '-v' + (i + 1) + '-' + c[0] + '.' + lv.ext, rp = 'images/disenos/print/' + base + '-v' + (i + 1) + '-' + c[0] + '.png';
+        return ghPutImage(ruta, lv.base64, 'Diseño ' + base).then(function () {
           o[c[0]] = ruta; a.ruta = ruta;
           if (!repoPrivado()) { if (avisar) avisar('Ojo: sin repo privado configurado (Tienda → Archivos de impresión) no se guarda la versión para imprimir.'); return; }
           return privPut(rp, a.print, 'Diseño para imprimir ' + base).then(function () { o.print[c[0]] = 'privado:' + rp; a.rutaPrint = 'privado:' + rp; }).catch(function (err) { if (avisar) avisar('No pude subir la versión para imprimir: ' + err.message); });
@@ -5079,10 +5086,12 @@ function subAsegurarCategoria(cat, sub) {
 function subSubirUno(k, c, aviso) {
   if (k.producto) return Promise.resolve();
   var stamp = (SUB.sello = Math.max(Date.now(), SUB.sello + 1)), nombre = k.nombre.trim(), base = slugify(nombre) + '-' + stamp;
-  var slot = subSlot(c), o = { nombre: 'Versión 1', colores: k.telas.slice(), print: {} }, mapa = {}, n = 0, rutaLiv = 'images/disenos/' + base + '-v1-' + slot + '.png', rutaPrint = 'images/disenos/print/' + base + '-v1-' + slot + '.png';
+  var slot = subSlot(c), o = { nombre: 'Versión 1', colores: k.telas.slice(), print: {} }, mapa = {}, n = 0, rutaLiv = '', rutaPrint = 'images/disenos/print/' + base + '-v1-' + slot + '.png';
   return leerPNG(k.file, RECORTAR_PNG(), subQuitarDe(k, c)).then(function (r) {
+    var lv = r.liv || { base64: r.base64, ext: 'png' };
+    rutaLiv = 'images/disenos/' + base + '-v1-' + slot + '.' + lv.ext;
     aviso('Subiendo el diseño…');
-    return ghPutImage(rutaLiv, r.base64, 'Diseño ' + base).then(function () {
+    return ghPutImage(rutaLiv, lv.base64, 'Diseño ' + base).then(function () {
       o[slot] = rutaLiv;
       if (!repoPrivado()) return;
       return privPut(rutaPrint, r.print, 'Diseño para imprimir ' + base).then(function () { o.print[slot] = 'privado:' + rutaPrint; }).catch(function () { k.msg = 'Ojo: no pude guardar la versión para imprimir.'; });
@@ -5552,5 +5561,457 @@ window.YuzuAPI = (function () {
   return api;
 })();
 </script>
+<!-- ============================================================================
+     YUZU ADMIN · VISTA SIMPLE — capa agregada (2026-12-05)
+     No cambia ni borra nada del admin. Solo suma:
+       1. un buscador de tareas («¿Qué querés hacer?») que te lleva al lugar exacto,
+       2. las pestañas de configuración agrupadas detrás de un botón,
+       3. en «Hoy», la lista de lo que le falta a la tienda para vender,
+       4. en «Subir varios diseños», las opciones avanzadas plegadas.
+     · Apagarla: enlace «ver la completa» (arriba a la derecha). Se recuerda.
+     · Quitarla del todo: borrar desde esta línea hasta «FIN VISTA SIMPLE».
+     · Cuando el admin lo maneja Somnia (navegador automático) la capa no se activa.
+     ============================================================================ -->
+<style id="yzs-css">
+  .wrap { position: relative; }
+  .yzs-modo { position: absolute; top: 0; right: 0; background: none; border: 0; color: var(--mudo); font: inherit; font-size: 11px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
+  .yzs-modo:hover { color: var(--yuzu); }
+  body:not(.yzs-conectado) .yzs-buscar, body:not(.yzs-conectado) .yzs-modo { display: none !important; }
+  body:not(.yzs) .yzs-buscar, body:not(.yzs) #yzsFalta, body:not(.yzs) .yzs-cfg-btn, body:not(.yzs) .yzs-salto, body:not(.yzs) .yzs-av-btn { display: none !important; }
+
+  /* Pestañas: las de todos los días arriba; las de configurar, detrás del botón */
+  body.yzs #tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+  body.yzs #tabs .tab { order: 1; flex: 1 1 auto; }
+  body.yzs #tabs .yzs-cfg-btn { order: 2; }
+  body.yzs #tabs .yzs-salto { order: 3; flex: 0 0 100%; height: 0; }
+  body.yzs #tabs .tab.yzs-cfg { order: 4; }
+  body.yzs:not(.yzs-cfg-on) #tabs .tab.yzs-cfg, body.yzs:not(.yzs-cfg-on) #tabs .yzs-salto { display: none; }
+  .yzs-cfg-btn { flex: 0 0 auto; background: transparent; border: 1px dashed var(--linea); border-radius: 8px; color: var(--mudo); font-family: var(--font); font-size: 12px; padding: 11px 14px; cursor: pointer; white-space: nowrap; letter-spacing: .04em; }
+  .yzs-cfg-btn:hover { color: var(--tinta); }
+  body.yzs-cfg-on .yzs-cfg-btn { border-style: solid; color: var(--tinta); }
+  body.yzs .sub-nav { top: var(--yzs-tabs, 58px); }
+
+  /* Buscador de tareas */
+  .yzs-buscar { position: relative; margin: 0 0 14px; }
+  .yzs-buscar input { width: 100%; box-sizing: border-box; background: var(--sup); border: 1px solid var(--linea); border-radius: 10px; color: var(--tinta); font-family: var(--font); font-size: 15px; padding: 13px 14px 13px 42px; -webkit-appearance: none; appearance: none; }
+  .yzs-buscar input::placeholder { color: var(--mudo); }
+  .yzs-buscar input:focus { outline: none; border-color: var(--yuzu); }
+  .yzs-buscar .yzs-lupa { position: absolute; left: 15px; top: 14px; width: 16px; height: 16px; color: var(--mudo); pointer-events: none; }
+  .yzs-res { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60; background: var(--sup); border: 1px solid var(--yuzu); border-radius: 10px; padding: 6px; box-shadow: 0 14px 34px rgba(0,0,0,.55); max-height: 62vh; overflow: auto; }
+  .yzs-res.on { display: block; }
+  .yzs-res .yzs-t { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mudo); padding: 6px 10px 4px; }
+  .yzs-r { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; color: var(--tinta); font-family: var(--font); padding: 9px 10px; cursor: pointer; }
+  .yzs-r:hover, .yzs-r.sel { background: var(--sup2); }
+  .yzs-r strong { display: block; font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .yzs-r span { display: block; font-size: 11px; color: var(--mudo); margin-top: 2px; }
+  .yzs-nada { padding: 10px; font-size: 12px; color: var(--mudo); line-height: 1.5; }
+  .yzs-aqui { outline: 2px solid var(--yuzu) !important; outline-offset: 4px; border-radius: 8px; animation: yzsPulso 1.1s ease-in-out 3; }
+  @keyframes yzsPulso { 50% { outline-color: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .yzs-aqui { animation: none; } }
+
+  /* Hoy: lo que le falta a la tienda */
+  #yzsFalta h2 { margin-bottom: 2px; }
+  #yzsFalta .mini { margin-top: 2px; }
+  .yzs-f { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .yzs-f .tx { flex: 1; min-width: 0; font-size: 12px; line-height: 1.45; color: var(--mudo); }
+  .yzs-f .tx b { display: block; font-size: 14px; color: var(--tinta); font-weight: 600; }
+  .yzs-f .est { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 99px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
+  .yzs-f.mal .est { color: var(--rojo); } .yzs-f.medio .est { color: #d9a441; } .yzs-f.bien .est { color: var(--yuzu); }
+  #yzsFalta .yzs-f .btn { flex: 0 0 auto; width: auto; min-width: 64px; margin: 0; padding: 9px 16px; font-size: 12px; }
+
+  /* Subir varios diseños: lo avanzado, plegado */
+  body.yzs #modalSubida:not(.yzs-av-on) .yzs-av { display: none !important; }
+  .yzs-av-btn { display: block; width: 100%; margin-top: 10px; background: transparent; border: 1px dashed var(--linea); color: var(--mudo); border-radius: 8px; padding: 10px 12px; font-family: var(--font); font-size: 12px; cursor: pointer; text-align: left; line-height: 1.4; }
+  .yzs-av-btn:hover { color: var(--tinta); border-color: var(--yuzu); }
+  body.yzs.yzs-alto #tabs { position: static; }
+  body.yzs.yzs-alto .sub-nav { top: 0; }
+  @media (max-width: 520px) { .yzs-modo { position: static; display: block; margin: -6px 0 8px; padding: 4px 0; } body.yzs #tabs .yzs-cfg-btn { flex: 1 1 100%; } }
+</style>
+<script id="yzs-js">
+(function () {
+  'use strict';
+  if (window.__yzs) return; window.__yzs = 1;
+  // Navegador automático (Somnia sube los diseños así): la capa no se activa y su flujo queda idéntico.
+  if (navigator.webdriver && !/[?&]yzs=1\b/.test(location.search)) return;
+  if (typeof window.irA !== 'function' || !document.getElementById('tabs')) return;
+
+  var D = document, B = D.body, tabs = D.getElementById('tabs');
+  function g(id) { return D.getElementById(id); }
+  function lee(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function pon(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function crea(tag, cls, html) { var e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function txt(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function cada(lista, fn) { Array.prototype.forEach.call(lista, fn); }
+
+  /* ------------------------------------------------------------------ 1. PESTAÑAS */
+  var CFG = { inicio: 'Portada de la tienda', ajustes: 'Precios y reglas', mockups: 'Mockups', mas: 'Extras' };
+  var NOMBRE = {};
+  cada(tabs.querySelectorAll('.tab[data-tab]'), function (b) {
+    b.setAttribute('data-yzs-orig', b.textContent);
+    if (CFG[b.getAttribute('data-tab')]) b.classList.add('yzs-cfg');
+  });
+  var cfgBtn = crea('button', 'yzs-cfg-btn'); cfgBtn.type = 'button'; cfgBtn.id = 'yzsCfgBtn';
+  tabs.appendChild(cfgBtn); tabs.appendChild(crea('span', 'yzs-salto'));
+
+  function simple() { return B.classList.contains('yzs'); }
+  function tabActual() { var on = tabs.querySelector('.tab.on'); return on ? on.getAttribute('data-tab') : 'hoy'; }
+  function medir() {
+    var h = tabs.offsetHeight;
+    B.classList.toggle('yzs-alto', simple() && h > 120);
+    if (simple() && h) D.documentElement.style.setProperty('--yzs-tabs', h + 'px'); else D.documentElement.style.removeProperty('--yzs-tabs');
+  }
+  function pintarTabs() {
+    cada(tabs.querySelectorAll('.tab[data-tab]'), function (b) {
+      var t = b.getAttribute('data-tab'), orig = b.getAttribute('data-yzs-orig'), nuevo = simple() && CFG[t] ? CFG[t] : orig;
+      b.textContent = nuevo; NOMBRE[t] = nuevo;
+      if (nuevo !== orig) b.title = 'Antes se llamaba «' + orig + '»'; else b.removeAttribute('title');
+    });
+    var abierta = B.classList.contains('yzs-cfg-on');
+    cfgBtn.textContent = '⚙ Configurar la tienda ' + (abierta ? '▴' : '▾');
+    cfgBtn.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    medir();
+  }
+  function cfgAbrir(si) { B.classList.toggle('yzs-cfg-on', !!si && simple()); pintarTabs(); }
+  cfgBtn.addEventListener('click', function () {
+    var abrir = !B.classList.contains('yzs-cfg-on');
+    pon('yuzu_cfg_abierta', abrir ? '1' : '0');
+    if (!abrir && CFG[tabActual()]) { window.irA('hoy'); window.scrollTo(0, 0); }   // cerrar estando en configuración = volver a Hoy
+    cfgAbrir(abrir);
+  });
+  window.addEventListener('resize', medir);
+
+  // Enterarse de cada cambio de pestaña sin tocar la función original
+  var irOriginal = window.irA;
+  window.irA = function (t) {
+    var r = irOriginal.apply(this, arguments);
+    try { alCambiar(t); } catch (e) {}
+    return r;
+  };
+  function alCambiar(t) {
+    if (!simple()) return;
+    if (CFG[t]) { if (!B.classList.contains('yzs-cfg-on')) cfgAbrir(true); }
+    else if (lee('yuzu_cfg_abierta') !== '1' && B.classList.contains('yzs-cfg-on')) cfgAbrir(false);
+    cerrarRes();
+    if (t === 'hoy') falta();
+  }
+
+  /* ------------------------------------------------------------------ 2. BUSCADOR DE TAREAS */
+  // [título, pestaña, sección, palabras con las que también se encuentra, {id | h: qué señalar, foco, click, top}]
+  var TAREAS = [
+    ['Pegar un pedido de WhatsApp', 'pedidos', 'Bandeja', 'pedido orden mensaje cliente compro encargo llego nuevo bandeja anotar guardar', { id: 'pedidoTexto', foco: 'pedidoTexto', top: 1 }],
+    ['Marcar un pedido como vendido o no vendido', 'pedidos', 'Bandeja', 'se vendio cerrar pago pagaron pagar cliente clientes cancelar cancelo perdido no compro estado', { id: 'bandeja' }],
+    ['Anotar a alguien que preguntó y no compró', 'pedidos', 'Interesados', 'interesado interesados prospecto seguimiento escribio contacto cliente posible', { id: 'intNombre', foco: 'intNombre' }],
+    ['Ver qué tengo que producir', 'pedidos', 'Producción', 'produccion producir producido imprimir pendiente pendientes hacer semana miercoles entregar entregue entregado marcar listo taller', { h: 'Por producir', top: 1 }],
+    ['Lista de compras de prendas lisas', 'pedidos', 'Producción', 'comprar compras prendas lisas camisetas blancas proveedor cuantas necesito tela', { h: 'Lista de compras' }],
+    ['Armar la lámina DTF para imprimir', 'pedidos', 'Producción', 'lamina dtf hoja impresion imprimir armar acomodar pliego', { h: 'Lámina DTF' }],
+    ['Registrar una venta que no llegó por mensaje', 'pedidos', 'Venta a mano', 'venta mano vendi persona efectivo feria amigo instagram registrar anotar', { h: 'Registrar venta' }],
+
+    ['Subir diseños nuevos (varios a la vez)', 'productos', 'Productos', 'subir cargar agregar meter disenos nuevos png pdf lote carpeta serie catalogo productos montar', { id: 'btnSubidaLote', click: 'btnSubidaLote', top: 1, pri: 4 }],
+    ['Subir un solo producto con sus fotos', 'productos', 'Nuevo producto', 'nuevo producto uno solo crear agregar fotos propias sesion', { h: 'Nuevo producto' }],
+    ['Editar un producto: precio, nombre o fotos', 'productos', 'Productos', 'buscar editar corregir cambiar producto colores encontrar camiseta diseno una uno bajar subir rebajar descuento oferta', { id: 'buscarProd', foco: 'buscarProd', top: 1, pri: 3 }],
+    ['Cambiar el precio de TODOS los diseños', 'productos', 'Productos', 'precio precios todos todo subir bajar cobrar cuesta valor catalogo entero', { id: 'btnPrecioTodos', pri: 2 }],
+    ['Ocultar o mostrar diseños en la tienda', 'productos', 'Productos', 'ocultar esconder mostrar visible visibles despublicar sacar quitar tienda serie series producto', { id: 'btnGestionarVis' }],
+    ['Publicar los diseños que están ocultos', 'productos', 'Productos', 'publicar publicalos ocultos revisar aprobar somnia subio pendientes sacar a la venta', { id: 'btnGestionarVis' }],
+    ['Editar muchos productos a la vez', 'productos', 'Productos', 'lote varios muchos masivo editar todos serie destacar destacados marcar', { id: 'btnEdLote' }],
+    ['Marcar diseños como destacados', 'productos', 'Productos', 'destacado destacados mejores favoritos primero arriba recomendados', { id: 'btnEdLote' }],
+    ['Borrar productos o una serie', 'productos', 'Productos', 'borrar eliminar quitar basura serie productos disenos', { id: 'btnBorrarLote' }],
+    ['Liberar espacio (la tienda pesa mucho)', 'productos', 'Productos', 'espacio peso pesa pesada lenta liberar mockups vivo github limite gb imagenes', { id: 'btnVivo' }],
+    ['Limpiar archivos que ya no se usan', 'productos', 'Productos', 'limpiar limpieza huerfanos sobran archivos imagenes sin usar basura espacio', { id: 'btnLimpiar' }],
+    ['Quitar todos los descuentos', 'productos', 'Productos', 'quitar sacar terminar descuentos ofertas rebajas promo promocion', { id: 'btnQuitarDesc' }],
+    ['Arreglar la vista previa al mandar un link por WhatsApp', 'productos', 'Productos', 'vista previa link enlace compartir tarjeta miniatura whatsapp no sale imagen', { id: 'btnPaginas' }],
+    ['Cambiar el nombre de una serie o colección', 'productos', 'Colecciones', 'renombrar nombre titulo frase sigla serie coleccion colecciones', { h: 'Nombres de colecciones' }],
+
+    ['Cambiar la foto de portada de la tienda', 'inicio', 'Portada y drop', 'portada foto principal imagen grande inicio fondo abuelo modelo primera', { h: 'Portada', top: 1 }],
+    ['Cambiar el título o el texto de la portada', 'inicio', 'Portada y drop', 'titulo texto frase letras portada hecho pedido encabezado', { h: 'Portada' }],
+    ['Cambiar el drop actual', 'inicio', 'Portada y drop', 'drop drops lanzamiento coleccion actual promocionar pasados menu', { h: 'Portada' }],
+    ['Elegir qué secciones salen en la tienda', 'inicio', 'Secciones', 'secciones seccion mostrar apagar prender ocultar destacados recien salidos series como funciona banda taller', { h: 'Qué secciones se muestran' }],
+    ['Publicar una reseña de un cliente', 'inicio', 'Reseñas', 'resena resenas opinion opiniones testimonio comentario estrellas captura capturas subir cliente contento prueba pantallazo', { id: 'resNombre', foco: 'resNombre', top: 1 }],
+    ['Subir fotos de clientes con la prenda puesta', 'inicio', 'Secciones', 'fotos clientes muro etiquetanos etiquetaron historias usando puesta gente', { h: 'Etiquétanos' }],
+    ['Cuadros de colecciones de la portada', 'inicio', 'Colecciones en portada', 'cuadros cuadro banners colecciones portada imagen series', { h: 'Cuadros de colecciones' }],
+    ['Cambiar el logo o la foto del taller', 'inicio', 'Logo y taller', 'logo logotipo marca taller foto detras', { h: 'Logo y foto del taller' }],
+
+    ['Precio con el que nacen los diseños nuevos', 'ajustes', 'Precios y costos', 'precio inicial base nuevo nuevos defecto subir catalogo', { h: 'Precio inicial' }],
+    ['Precio de sin mangas, manga larga y hoodie', 'ajustes', 'Precios y costos', 'precio prenda prendas hoodie sueter manga larga sin mangas boxy tipos', { h: 'Precio de cada prenda' }],
+    ['Precio de los diseños personalizados', 'ajustes', 'Precios y costos', 'personalizado personalizada personalizadas estilo minimalista brutalista uniformes propio precio', { h: 'Diseño personalizado' }],
+    ['Poner mis costos y ver cuánto gano por prenda', 'ajustes', 'Precios y costos', 'costo costos margen ganancia gano tela dtf empaque envio cuanto me queda cuesta cuestan camiseta prenda sale saco', { h: 'Costos por prenda' }],
+    ['Crear un código de descuento', 'ajustes', 'Descuentos', 'codigo codigos cupon cupones descuento promo promocion instagram cliente oferta', { h: 'Descuentos' }],
+    ['Ventana de descuento a cambio del correo', 'ajustes', 'Descuentos', 'correo correos telefono captura bienvenida ventana emergente formspree lista 10%', { h: 'Descuentos' }],
+    ['Fecha de corte y día de producción', 'ajustes', 'Urgencia', 'corte fecha martes miercoles dia hora urgencia cinta entrega cuando sale produccion cierra cierre cerrar limite pedido pedir hasta', { h: 'Fecha de corte' }],
+    ['Texto de pago y política de cambios', 'ajustes', 'Urgencia', 'pago sinpe adelanto cambios devolucion devoluciones politica garantia mensaje', { h: 'Pago y cambios' }],
+    ['Que encuentren por personaje (Goku, Eren…)', 'ajustes', 'Búsqueda', 'busqueda buscador personaje personajes alias goku nombres encontrar', { h: 'Búsqueda por personaje' }],
+    ['Colores disponibles por prenda', 'ajustes', 'Colores', 'colores color tela telas prenda disponibles', { h: 'Colores por prenda' }],
+
+    ['Mover dónde cae el diseño en la camiseta', 'mockups', 'Zonas', 'zona zonas posicion ubicacion mover mockup mockups camiseta espalda pecho grande chico torcido corrido ve mal feo raro', { h: 'Zonas de impresión' }],
+    ['Tamaño máximo de impresión', 'mockups', 'Tamaño máximo', 'tamano maximo impresion cm centimetros medida', { h: 'Tamaño máximo' }],
+    ['Cambiar las fotos de las prendas (plantillas)', 'mockups', 'Fotos de prendas', 'plantilla plantillas foto prenda lisa base mockup', { h: 'Fotos de prendas' }],
+    ['Logo en el pecho', 'mockups', 'Logo en el pecho', 'logo pecho frente', { h: 'Logo en el pecho' }],
+    ['Archivos de impresión privados', 'mockups', 'Archivos privados', 'archivos privados originales png impresion repo privado', { h: 'Archivos de impresión' }],
+
+    ['Ver ventas, ingresos y ganancia', 'numeros', '', 'ventas numeros ingresos ganancia plata dinero cuanto vendi llevo mes mas vendido reporte', { h: 'Números', top: 1 }],
+    ['Descargar las ventas para Excel', 'numeros', '', 'csv excel descargar exportar hoja ventas contador', { id: 'btnCsv' }],
+
+    ['Conectar ManyChat', 'mas', 'ManyChat', 'manychat bot mensajes automaticos instagram', { h: 'ManyChat' }],
+    ['Editar mi portafolio (Estudio)', 'mas', 'Portafolio', 'portafolio estudio trabajos clientes cifras', { h: 'Editar portafolio' }],
+    ['Ventana emergente de la tienda (boletín)', 'mas', 'Boletines', 'boletin boletines ventana emergente anuncio aviso', { h: 'Nuevo boletín' }],
+    ['Cambiar el token o la conexión con GitHub', 'mas', 'Conexión', 'token github conexion clave llave sesion usuario repositorio entrar', {}]
+  ];
+  var VACIAS = {};
+  'de la el los las un una unos unas a al del en y o u que como quiero quisiera necesito donde para por mi mis me se le lo es son hay puedo puede hago hace hacer tengo con sin sobre algo cosa cosas ya yo tu su esta este eso esa esto muy pero si le les nos ver poner pongo'.split(' ').forEach(function (w) { VACIAS[w] = 1; });
+
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function raiz(w) {
+    if (w.length <= 3) return w;
+    var r = w.replace(/(aciones|acion|iendo|ando|adas|ados|idas|idos|arlo|arla|arlos|erlo|irlo|ada|ado|ida|ido|ar|er|ir|es|as|os|an|en|a|e|o|s)$/, '');
+    return r.length >= 3 ? r : w.replace(/s$/, '');
+  }
+  function raices(s, conVacias) { var o = []; norm(s).split(' ').forEach(function (w) { if (w && (conVacias || !VACIAS[w])) o.push(raiz(w)); }); return o; }
+  // 2 = la misma palabra · 1 = una empieza como la otra («precio» / «precios», «sub» / «subir») · 0 = nada
+  function pega(a, b) { return a === b ? 2 : ((a.length >= 3 && b.indexOf(a) === 0) || (b.length >= 4 && a.indexOf(b) === 0)) ? 1 : 0; }
+  function alguna(q, lista) { var m = 0; for (var i = 0; i < lista.length && m < 2; i++) m = Math.max(m, pega(q, lista[i])); return m; }
+
+  function panelDe(t) { return g('panel-' + t); }
+  function seccionDe(t, sub) {
+    var p = panelDe(t); if (!p) return null; if (!sub) return p;
+    var secs = p.querySelectorAll(':scope > .sec[data-sec]');
+    for (var i = 0; i < secs.length; i++) if (secs[i].getAttribute('data-sec') === sub) return secs[i];
+    return p;
+  }
+  function tituloEn(raizEl, h) {
+    if (!raizEl) return null; var n = norm(h), hs = raizEl.querySelectorAll('h2, h3');
+    for (var i = 0; i < hs.length; i++) if (norm(hs[i].textContent).indexOf(n) !== -1) return hs[i];
+    return null;
+  }
+  function donde(t, sub) { return (NOMBRE[t] || t) + (sub ? ' › ' + sub : ''); }
+
+  var INDICE = null, INDICE_N = -1;
+  // El admin va dibujando cosas a medida que carga: si cambió la cantidad de títulos y campos, el índice se rehace
+  function indice() {
+    var n = D.querySelectorAll('.panel h2, .panel h3, .panel label, .panel button[id]').length;
+    if (!INDICE || n !== INDICE_N) { INDICE = armarIndice(); INDICE_N = n; }
+    return INDICE;
+  }
+  function armarIndice() {
+    var lista = [], vistos = {};
+    var usados = [];
+    TAREAS.forEach(function (x) {
+      // Lo que la tarea señala (un título o un botón) también sirve para encontrarla, y no se repite más abajo
+      var o = x[4] || {}, propio = '', el0 = (o.id && g(o.id)) || (o.h && tituloEn(seccionDe(x[1], x[2]), o.h)) || null;
+      if (el0) { usados.push(el0); if (/^(H2|H3|BUTTON)$/.test(el0.tagName)) propio = el0.textContent; }
+      lista.push({ ti: x[0], tab: x[1], sub: x[2], o: o, cur: 1, w1: raices(x[0]), w2: raices(x[3] + ' ' + propio, 1), w3: raices(x[2] + ' ' + (CFG[x[1]] || x[1]), 1) });
+      vistos[x[1] + '|' + x[2] + '|' + norm(x[0])] = 1;
+    });
+    // Además, todo lo que el admin ya tiene escrito: títulos, campos y botones (por si lo buscás con sus propias palabras)
+    var ruido = {};
+    try { Object.keys(window.CATEGORIAS || {}).forEach(function (c) { ruido[norm(c)] = 1; (CATEGORIAS[c] || []).forEach(function (s) { ruido[norm(s)] = 1; }); }); } catch (e) {}
+    try { (window.COLORES || []).forEach(function (c) { ruido[norm(c.name)] = 1; }); } catch (e) {}
+    cada(D.querySelectorAll('.panel'), function (panel) {
+      var t = panel.id.replace('panel-', '');
+      var secs = panel.querySelectorAll(':scope > .sec[data-sec]');
+      var grupos = secs.length ? Array.prototype.map.call(secs, function (s) { return [s.getAttribute('data-sec'), s]; }) : [['', panel]];
+      grupos.forEach(function (gr) {
+        cada(gr[1].querySelectorAll('h2, h3, label, button[id], .mas-herr summary'), function (el) {
+          if (usados.indexOf(el) !== -1 || el.closest('#yzsFalta') || el.closest('.modal-fondo')) return;
+          var ti = String(el.textContent || '').replace(/[✎●⇪⇣＋🗑📁✕]/g, '').replace(/\s+/g, ' ').trim();
+          var n = norm(ti); if (n.length < 4 || ti.length > 70 || ruido[n] || /^\d/.test(n)) return;
+          var k = t + '|' + gr[0] + '|' + n; if (vistos[k]) return; vistos[k] = 1;
+          lista.push({ ti: ti, tab: t, sub: gr[0], el: el, o: {}, cur: 0, w1: raices(ti), w2: [], w3: raices(gr[0] + ' ' + (CFG[t] || t), 1) });
+        });
+      });
+    });
+    return lista;
+  }
+  var COMODIN = { cambiar: 1, cambiarle: 1, cambiarlo: 1, cambiarla: 1, cambia: 1, cambie: 1, cambio: 1, modificar: 1, modifico: 1, arreglar: 1, configurar: 1, ajustar: 1 };
+  function buscar(texto) {
+    var pal = norm(texto).split(' ').filter(function (w) { return w && !VACIAS[w]; });
+    var fuertes = pal.filter(function (w) { return !COMODIN[w]; });
+    var q = (fuertes.length ? fuertes : pal).map(raiz); if (!q.length) q = raices(texto, 1); if (!q.length) return [];
+    var min = Math.max(1, Math.ceil(q.length * 0.5)), sal = [];
+    indice().forEach(function (x) {
+      var hits = 0, pts = 0, propio = 0;
+      q.forEach(function (w) {
+        // título exacto 3 · palabra clave exacta 2.25 · título parecido 2 · clave parecida 1.5 · solo el nombre de la sección 1 / 0.5
+        var a = alguna(w, x.w1), b = a === 2 ? 0 : alguna(w, x.w2), c = (a || b) ? 0 : alguna(w, x.w3);
+        var p = a === 2 ? 3 : b === 2 ? 2.25 : a ? 2 : b ? 1.5 : c === 2 ? 1 : c ? 0.5 : 0;
+        if (p) { hits++; pts += p; if (p > 1) propio = 1; }
+      });
+      if (hits) sal.push({ x: x, hits: hits, pts: pts + (x.cur ? 0.5 : 0), propio: propio });
+    });
+    // Si algo pega por su propio nombre, sobra lo que solo pega por estar en esa misma sección
+    var propios = sal.filter(function (r) { return r.propio; }); if (propios.length) sal = propios;
+    // Primero lo que pega con al menos la mitad de las palabras; si nada llega, lo que pegue con alguna
+    var buenos = sal.filter(function (r) { return r.hits >= min; }); if (buenos.length) sal = buenos;
+    sal.sort(function (a, b) { return (b.hits - a.hits) || (b.x.cur - a.x.cur) || (b.pts - a.pts) || ((b.x.o.pri || 0) - (a.x.o.pri || 0)) || (a.x.ti.length - b.x.ti.length); });
+    return sal.slice(0, 7).map(function (s) { return s.x; });
+  }
+
+  var caja = crea('div', 'yzs-buscar',
+    '<svg class="yzs-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>' +
+    '<input type="search" id="yzsQ" autocomplete="off" spellcheck="false" placeholder="¿Qué querés hacer? Ej.: cambiar un precio, publicar una reseña…" aria-label="Buscar qué hacer en el admin">' +
+    '<div class="yzs-res" id="yzsRes"></div>');
+  caja.id = 'yzsBuscar';
+  tabs.parentNode.insertBefore(caja, tabs.nextSibling);
+  var Q = g('yzsQ'), RES = g('yzsRes'), MOSTRADOS = [], SEL = 0;
+
+  // El mismo criterio que usa la lista de productos del admin, para que el número coincida con lo que vas a ver
+  function cuantosProductos(t) {
+    var f = t.toLowerCase(), c = 0, P = [];
+    try { P = window.PRODUCTOS || []; } catch (e) {}
+    for (var i = 0; i < P.length; i++) if ((String(P[i].nombre) + ' ' + (P[i].subcategoria || '')).toLowerCase().indexOf(f) !== -1) c++;
+    return c;
+  }
+  function esSerie(t) {
+    var n = norm(t); if (n.length < 3) return false;
+    try { var C = window.CATEGORIAS || {}; for (var c in C) { if (norm(c).indexOf(n) === 0) return true; for (var i = 0; i < C[c].length; i++) if (norm(C[c][i]).indexOf(n) === 0) return true; } } catch (e) {}
+    return false;
+  }
+  function pintarRes() {
+    var t = Q.value.trim(), lista, titulo, nProd;
+    if (!t) { lista = indice().filter(function (x) { return x.cur && x.o.top; }); titulo = 'Lo que más se usa'; }
+    else {
+      lista = buscar(t); nProd = t.length >= 2 ? cuantosProductos(t) : 0;
+      // Si lo escrito es el nombre de un diseño o de una serie, también se ofrece ir a verlos
+      if (nProd) {
+        var deProd = { ti: 'Ver «' + t + '» en tus productos', tab: 'productos', sub: 'Productos', o: { prod: t }, lugar: nProd + (nProd === 1 ? ' diseño' : ' diseños') + ' · ' + donde('productos', 'Productos') };
+        lista = lista.slice(0, 6); if (esSerie(t)) lista.unshift(deProd); else lista.push(deProd);   // si es el nombre de una serie, va primero
+      }
+      titulo = lista.length ? 'Te llevo a…' : '';
+    }
+    MOSTRADOS = lista; SEL = 0;
+    RES.innerHTML = lista.length
+      ? '<div class="yzs-t">' + titulo + '</div>' + lista.map(function (x, i) { return '<button type="button" class="yzs-r' + (i === 0 && t ? ' sel' : '') + '" data-i="' + i + '"><strong>' + txt(x.ti) + '</strong><span>' + txt(x.lugar || donde(x.tab, x.sub)) + '</span></button>'; }).join('')
+      : '<div class="yzs-nada">No encontré «' + txt(t) + '». Probá con una sola palabra: <em>precio</em>, <em>reseña</em>, <em>portada</em>, <em>descuento</em>, <em>pedido</em>.</div>';
+    RES.classList.add('on');
+  }
+  function cerrarRes() { RES.classList.remove('on'); }
+  function mover(d) {
+    if (!MOSTRADOS.length) return; SEL = (SEL + d + MOSTRADOS.length) % MOSTRADOS.length;
+    cada(RES.querySelectorAll('.yzs-r'), function (b, i) { b.classList.toggle('sel', i === SEL); if (i === SEL) b.scrollIntoView({ block: 'nearest' }); });
+  }
+  function porTitulo(raizEl, h) { var t = tituloEn(raizEl, h); return t ? (t.closest('.card') || t) : null; }
+  function abrirPadres(el) { var d = el; while (d && (d = d.parentElement)) if (d.tagName === 'DETAILS') d.open = true; }
+  function marcar(el) { el.classList.add('yzs-aqui'); setTimeout(function () { el.classList.remove('yzs-aqui'); }, 3600); }
+  function llevar(x) {
+    cerrarRes(); Q.value = ''; Q.blur();
+    window.irA(x.tab, x.sub || undefined);
+    setTimeout(function () {
+      var o = x.o || {}, raizEl = seccionDe(x.tab, x.sub), el = x.el || (o.id && g(o.id)) || (o.h && porTitulo(raizEl, o.h)) || null;
+      if (o.click && g(o.click)) { g(o.click).click(); return; }
+      if (o.prod && g('buscarProd')) {   // llenar el buscador de productos del admin con lo escrito
+        el = g('buscarProd'); el.value = o.prod; el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (!el) { window.scrollTo({ top: 0 }); return; }
+      abrirPadres(el);
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' }); marcar(el);
+      if (o.foco && g(o.foco)) setTimeout(function () { try { g(o.foco).focus({ preventScroll: true }); } catch (e) {} }, 400);
+    }, 140);
+  }
+  Q.addEventListener('input', pintarRes);
+  Q.addEventListener('focus', pintarRes);
+  Q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); mover(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); mover(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (MOSTRADOS[SEL]) llevar(MOSTRADOS[SEL]); }
+    else if (e.key === 'Escape') { Q.value = ''; cerrarRes(); Q.blur(); }
+  });
+  RES.addEventListener('click', function (e) { var b = e.target.closest('.yzs-r'); if (b) llevar(MOSTRADOS[Number(b.getAttribute('data-i'))]); });
+  D.addEventListener('click', function (e) { if (!caja.contains(e.target)) cerrarRes(); });
+  D.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || !simple() || e.ctrlKey || e.metaKey || e.altKey) return;
+    var a = D.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+    if (D.querySelector('.modal-fondo.on, .modal-fondo.show, .modal-fondo.abierto')) return;
+    e.preventDefault(); Q.focus();
+  });
+
+  /* ------------------------------------------------------------------ 3. HOY: LO QUE LE FALTA A LA TIENDA */
+  var cardFalta = crea('div', 'card'); cardFalta.id = 'yzsFalta';
+  (function () { var hoy = panelDe('hoy'); if (!hoy) return; var c1 = hoy.querySelector(':scope > .card'); hoy.insertBefore(cardFalta, c1 ? c1.nextSibling : hoy.firstChild); })();
+  var FALTA = { t: 0, datos: null, pidiendo: false, intentos: 0 };
+  function falta() {
+    if (!simple() || !cardFalta.parentNode) return;
+    if (FALTA.datos && Date.now() - FALTA.t < 60000) { pintarFalta(); return; }
+    if (FALTA.pidiendo || typeof window.leerJSON !== 'function') return;
+    if (tabs.style.display === 'none') return;   // todavía sin conectar
+    FALTA.pidiendo = true;
+    if (!FALTA.datos) cardFalta.innerHTML = '<h2>Lo que le falta a tu tienda para vender</h2><p class="mini">Revisando…</p>';
+    Promise.all([window.leerJSON('data/tienda.json', {}), window.leerJSON('data/resenas.json', [])]).then(function (r) {
+      FALTA.datos = { tienda: (r[0] && r[0].content) || {}, resenas: Array.isArray(r[1] && r[1].content) ? r[1].content : [] };
+      FALTA.t = Date.now(); FALTA.pidiendo = false; pintarFalta();
+    }).catch(function () { FALTA.pidiendo = false; });
+  }
+  function pintarFalta() {
+    var P = [];
+    try { P = window.PRODUCTOS || []; } catch (e) {}
+    if (!P.length && FALTA.intentos < 12) { FALTA.intentos++; setTimeout(pintarFalta, 1500); return; }
+    var d = FALTA.datos, vis = P.filter(function (p) { return !p.oculto; });
+    var ocultos = P.length - vis.length, dest = vis.filter(function (p) { return p.destacado; }).length;
+    var res = d.resenas.filter(function (x) { return x && (x.texto || x.captura); }).length;
+    var muro = (((d.tienda.inicio || {}).muro) || []).filter(Boolean).length;
+    var drop = (d.tienda.drops || {}).actual || '';
+    var delDrop = drop ? vis.filter(function (p) { return p.subcategoria === drop || (p.colecciones || []).indexOf(drop) !== -1; }) : [];
+    var conFoto = delDrop.filter(function (p) { return (p.imagenes || []).length; }).length;
+    var metaFoto = Math.min(3, delDrop.length || 3);
+    var F = [];
+    F.push([res >= 5 ? 'bien' : res ? 'medio' : 'mal', 'Reseñas de clientes: ' + res, res >= 5 ? 'Ya hay prueba de que otra gente te compró.' : 'Meta: 5. Sirve la captura de un cliente contento por WhatsApp.', 'inicio/Reseñas', 'resNombre']);
+    F.push([muro >= 6 ? 'bien' : muro ? 'medio' : 'mal', 'Fotos de clientes con la prenda: ' + muro, muro >= 6 ? 'La sección «Etiquétanos» ya se ve llena.' : 'Meta: 6. Son las fotos de la sección «Etiquétanos».', 'inicio/Secciones', 'inicioMuro']);
+    if (!drop) F.push(['mal', 'No hay un drop elegido', 'La portada necesita una colección para promocionar.', 'inicio/Portada y drop', '']);
+    else F.push([conFoto >= metaFoto ? 'bien' : conFoto ? 'medio' : 'mal', 'Drop «' + drop + '»: ' + conFoto + ' de ' + delDrop.length + ' piezas con foto real', conFoto >= metaFoto ? 'Se ve la prenda puesta, no solo el mockup.' : 'Hoy solo se ven mockups. Meta: ' + metaFoto + ' fotos de la prenda puesta.', 'productos/Productos', 'buscarProd']);
+    F.push([dest >= 8 ? 'bien' : dest ? 'medio' : 'mal', 'Destacados: ' + dest, dest >= 8 ? 'La tienda abre con tus mejores diseños.' : 'Sin destacados, la tienda abre con lo último que subiste, no con lo mejor. Meta: 8.', 'productos/Productos', 'btnEdLote']);
+    F.push([ocultos ? 'medio' : 'bien', 'Diseños ocultos sin publicar: ' + ocultos, ocultos ? 'Revisalos y publicá los que estén bien.' : 'No hay nada esperando.', 'productos/Productos', 'btnGestionarVis']);
+    var orden = { mal: 0, medio: 1, bien: 2 }, palabra = { mal: 'Falta', medio: 'A medias', bien: 'Listo' };
+    F.sort(function (a, b) { return orden[a[0]] - orden[b[0]]; });
+    var listos = F.filter(function (f) { return f[0] === 'bien'; }).length;
+    cardFalta.innerHTML = '<h2>Lo que le falta a tu tienda para vender</h2>' +
+      '<p class="mini">' + (listos === F.length ? 'Todo listo. Lo que sigue es traer visitas.' : listos + ' de ' + F.length + ' listos. Empezá por el primero de la lista. Se calcula solo con los datos de tu tienda.') + '</p>' +
+      F.map(function (f) {
+        return '<div class="yzs-f ' + f[0] + '"><div class="tx"><b><span class="est">' + palabra[f[0]] + '</span>' + txt(f[1]) + '</b>' + txt(f[2]) + '</div>' +
+          (f[0] === 'bien' ? '' : '<button type="button" class="btn btn-sec" data-yzs-ir="' + txt(f[3]) + '" data-yzs-id="' + txt(f[4]) + '">Ir</button>') + '</div>';
+      }).join('');
+  }
+  cardFalta.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-yzs-ir]'); if (!b) return;
+    var p = b.getAttribute('data-yzs-ir').split('/');
+    llevar({ tab: p[0], sub: p[1] || '', o: { id: b.getAttribute('data-yzs-id') || '' } });
+  });
+
+  /* ------------------------------------------------------------------ 4. SUBIR VARIOS DISEÑOS: LO AVANZADO, PLEGADO */
+  (function () {
+    var modal = g('modalSubida'), panel = modal && modal.querySelector('.sub-panel'), precio = g('subPrecio');
+    if (!panel || !precio || !g('subCat')) return;
+    var filaPrecio = null;
+    cada(panel.children, function (h, i) {
+      if (h.contains(g('subCat')) || h.id === 'subSubNueva' || (i === 0 && h.classList.contains('subtit'))) return;
+      if (h.contains(precio)) { filaPrecio = h; cada(h.children, function (c) { if (!c.contains(precio)) c.classList.add('yzs-av'); }); return; }
+      h.classList.add('yzs-av');
+    });
+    if (!filaPrecio) { cada(panel.querySelectorAll('.yzs-av'), function (e) { e.classList.remove('yzs-av'); }); return; }
+    var b = crea('button', 'yzs-av-btn'); b.type = 'button'; b.id = 'yzsAvBtn';
+    function pinta() { b.textContent = modal.classList.contains('yzs-av-on') ? 'Ocultar las opciones avanzadas ▴' : 'Opciones avanzadas ▾  · numeración, colores, prendas, descuento, ocultos'; }
+    b.addEventListener('click', function () { modal.classList.toggle('yzs-av-on'); pinta(); });
+    filaPrecio.parentNode.insertBefore(b, filaPrecio.nextSibling); pinta();
+  })();
+
+  /* ------------------------------------------------------------------ 5. INTERRUPTOR SIMPLE / COMPLETA */
+  var modo = crea('button', 'yzs-modo'); modo.type = 'button'; modo.id = 'yzsModo';
+  tabs.parentNode.insertBefore(modo, tabs);
+  function aplicarModo(si) {
+    B.classList.toggle('yzs', si);
+    modo.textContent = si ? 'Vista simple · ver la completa' : 'Vista completa · volver a la simple';
+    pon('yuzu_vista', si ? 'simple' : 'completa');
+    if (si) { cfgAbrir(lee('yuzu_cfg_abierta') === '1' || !!CFG[tabActual()]); if (tabActual() === 'hoy') falta(); }
+    else { B.classList.remove('yzs-cfg-on'); cerrarRes(); pintarTabs(); }
+  }
+  modo.addEventListener('click', function () { aplicarModo(!simple()); });
+  aplicarModo(lee('yuzu_vista') !== 'completa');
+  // Si el admin se conecta después de cargar (primera vez), volver a medir y a revisar
+  function conexion() {
+    var si = tabs.style.display !== 'none'; B.classList.toggle('yzs-conectado', si);
+    if (si) { medir(); if (tabActual() === 'hoy') falta(); }
+  }
+  new MutationObserver(conexion).observe(tabs, { attributes: true, attributeFilter: ['style'] });
+  conexion();
+})();
+</script>
+<!-- ============================ FIN VISTA SIMPLE ============================ -->
 </body>
 </html>

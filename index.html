@@ -181,6 +181,17 @@
     .hero-txt { position: relative; left: 0; right: 0; bottom: 0; padding: 26px var(--margen) 40px; }
     .banner { aspect-ratio: 5/4; }
   }
+  /* A · CELULAR: el texto de la portada va sobre la foto, para que los productos asomen en la primera pantalla */
+  @media (max-width: 640px) {
+    .hero { height: min(70svh, 600px); min-height: 440px; }
+    .hero img, .hero.foto img { position: absolute; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center 12%; }
+    .hero::after { display: block; background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 38%, rgba(0,0,0,0) 68%); }
+    .hero-txt { position: absolute; left: var(--margen); right: var(--margen); bottom: 0; padding: 0 0 20px; }
+    .hero-txt h1 { font-size: clamp(34px, 11vw, 46px); }
+    .hero-promesa { margin-top: 6px; }
+    .hero-botones { margin-top: 14px; }
+    #secDrop { padding-top: 18px; }
+  }
   .hero-txt .dato { color: rgba(255,255,255,.7); }
   .hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 12vw, 128px); line-height: .86; text-transform: uppercase; letter-spacing: -.005em; margin: 12px 0 24px; max-width: 12ch; }
   .hero h1 .sep { color: #c3c24d; }
@@ -3753,8 +3764,12 @@ function revisarBarra() {
   BARRA_RAF = 0;
   var btn = $('prAgregar');
   if (!btn || !document.body.classList.contains('en-producto') || window.innerWidth >= 900) { mostrarBarra(false); return; }
-  var pasado = btn.getBoundingClientRect().bottom < 0;
-  if (pasado && !$('barraCompra').classList.contains('ver')) { $('bcNom').textContent = PR.p.nombre; $('bcPrecio').textContent = ($('prPrecio') ? $('prPrecio').textContent : '') + (PR.talla ? ' · Talla ' + PR.talla : ''); }
+  // B · El botón «Agregar» no está en pantalla: quedó arriba O todavía no se llegó a él (en celular está a casi dos pantallas)
+  var caja = btn.getBoundingClientRect(), pasado = caja.bottom < 0 || caja.top > window.innerHeight;
+  if (pasado && PR && PR.p) {
+    $('bcNom').textContent = PR.p.nombre; $('bcPrecio').textContent = ($('prPrecio') ? $('prPrecio').textContent : '') + (PR.talla ? ' · Talla ' + PR.talla : '');
+    $('bcAgregar').textContent = PR.talla ? 'Agregar' : 'Elegir talla';
+  }
   mostrarBarra(pasado);
 }
 function vigilarBarra() { revisarBarra(); }
