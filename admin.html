@@ -3322,9 +3322,9 @@ function vistaImg(url) { return '<div class="vista" style="' + (url ? 'backgroun
 function inicioSlot(tipo, clave, titulo, url) {
   return '<div class="img-fija">' + vistaImg(url) + '<div><strong>' + esc(titulo) + '</strong><div class="row" style="flex-wrap:wrap">' + botonesImagen(tipo, clave, url) + '</div></div></div>';
 }
-var SECCIONES_INICIO = [['secDestacados', 'Destacados'], ['secDrop', 'Recién salidos del taller'], ['bandaPers', 'Armá tu personalizada (banda)'], ['secSeries', 'Series populares'], ['secComo', 'Cómo funciona'], ['secBanners', 'Cuadros de colecciones (apagado por defecto)'], ['granBanner', 'Camisetas gráficas (apagado por defecto)'], ['marqBloque', 'Cinta de texto (apagada por defecto)'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller']];
+var SECCIONES_INICIO = [['secHistoria', 'Cómo funciona en 3D (después de la portada)'], ['secDestacados', 'Selección de hoy / Destacados'], ['secBanners', 'Series en mosaico'], ['secSeries', 'Chips de series populares'], ['secPrecios', 'Tabla de precios'], ['secDrop', 'Recién salidos'], ['bandaPers', 'Armá tu personalizada'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller'], ['granBanner', 'Banner final «Camisetas gráficas»'], ['secComo', 'Pasos en texto (apagado por defecto: lo cuenta la historia 3D)'], ['marqBloque', 'Cinta de texto (apagada por defecto)']];
 // Igual que OCULTAS_DEF en index.html: apagadas si nunca las tocaste
-var OCULTAS_DEF = { secBanners: true, granBanner: true, marqBloque: true };
+var OCULTAS_DEF = { marqBloque: true, secComo: true };
 function seccionOculta(I, k) { return I.ocultar[k] === true || (I.ocultar[k] === undefined && !!OCULTAS_DEF[k]); }
 function renderInicio() {
   var I = inicioDatos(), fijos = TIENDA.banners && TIENDA.banners.length, subs = fijos ? TIENDA.banners.slice() : bannersAuto(), todas = subsConPiezas();

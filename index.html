@@ -822,6 +822,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
+<link rel="stylesheet" href="vitrina.css?v=1">
 </head>
 <body>
 
@@ -868,32 +869,57 @@
 </aside>
 
 <!-- ============ BUSCADOR ============ -->
-<div class="buscador" id="buscador" role="dialog" aria-label="Buscar">
+<div class="vt-velo" id="buscaVelo"></div>
+<div class="buscador" id="buscador" role="dialog" aria-modal="true" aria-label="Buscar y navegar">
   <form class="busca-fila" id="buscaForm">
     <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:currentColor;fill:none;stroke-width:1.5;flex-shrink:0"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
     <label class="sr" for="buscaInput">Buscar piezas</label>
-    <input id="buscaInput" type="search" placeholder="Buscar piezas, series…" autocomplete="off">
+    <input id="buscaInput" type="search" placeholder="Buscá una pieza, una serie o qué hacer…" autocomplete="off" role="combobox" aria-controls="buscaRes" aria-expanded="true">
     <button type="button" class="icono" id="cerrarBuscar" aria-label="Cerrar búsqueda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </form>
-  <div class="busca-res" id="buscaRes"></div>
+  <div class="busca-res" id="buscaRes" role="listbox"></div>
+  <div class="vt-cmd-pie" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> moverse</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></div>
 </div>
 
 <!-- ============ VISTA: INICIO ============ -->
+<!-- Rediseño dic 2026 (vitrina.css + vitrina.js). Los id de siempre se conservan: el admin los usa para prender y apagar secciones. -->
 <div class="vista" id="vInicio">
-  <section class="hero" id="hero">
-    <img id="heroImg" alt="">
-    <div class="hero-txt">
-      <span class="dato" id="heroEtiqueta">Drop actual</span>
-      <h1 id="heroTit">Yuzu</h1>
-      <p class="hero-promesa" id="heroPromesa">Camisetas oversize de algodón, hechas a pedido. <strong id="heroDesde"></strong></p>
-      <div class="hero-botones"><button class="btn btn-claro" id="heroPers" data-abrir-pers="propio" type="button">Armá tu personalizada</button><a class="btn btn-hueco-claro" id="heroBtn" href="#/c/todo">Ver el catálogo</a></div>
+  <section class="hero vt-hero" id="hero" data-riel="Inicio">
+    <div class="vt-hero-panel vt-malla">
+      <div class="hero-txt">
+        <span class="vt-pastilla" id="heroEtiqueta">Taller en San José · Costa Rica</span>
+        <h1 id="heroTit">Hecho a pedido</h1>
+        <p class="hero-promesa" id="heroPromesa">Camisetas oversize de algodón con diseños de anime y cultura pop, o con el tuyo. <strong id="heroDesde"></strong></p>
+        <div class="hero-botones">
+          <button class="btn" id="heroPers" data-abrir-pers="propio" type="button">Armá tu personalizada</button>
+          <a class="btn btn-claro" id="heroBtn" href="#/c/todo">Ver el catálogo</a>
+        </div>
+        <ul class="vt-confianza" aria-label="Lo que incluye">
+          <li><b>Envío incluido</b><span>a todo Costa Rica</span></li>
+          <li><b>Algodón 190 g</b><span>corte boxy oversize</span></li>
+          <li><b>DTF</b><span>100 a 120 lavadas</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="vt-hero-foto">
+      <img id="heroImg" alt="Modelo de Yuzu con una camiseta negra">
+      <a class="vt-hero-chip" href="#/como"><span class="vt-punto" aria-hidden="true"></span>Mirá cómo se hace, en 3D</a>
     </div>
   </section>
 
-  <section class="seccion envoltura" id="secDestacados">
+  <section class="vt-historia" id="secHistoria" data-riel="Cómo funciona" aria-label="Cómo funciona Yuzu">
+    <div class="vt-hist-pin vt-malla vt-malla-suave">
+      <div class="vt-hist-prenda" id="histPrenda"></div>
+      <div class="vt-hist-caps" id="histCaps"></div>
+      <div class="vt-hist-barra" aria-hidden="true"><i id="histBarra"></i></div>
+    </div>
+  </section>
+
+  <section class="seccion envoltura" id="secDestacados" data-riel="Selección">
     <div class="sec-cab">
-      <div><span class="dato">Selección del taller</span><h2>Destacados</h2></div>
+      <div><span class="dato">Cambia todos los días</span><h2>Selección de hoy</h2></div>
       <div class="sec-der">
+        <a class="btn btn-ghost vt-solo-ancho" href="#/c/todo">Ver todo</a>
         <div class="flechas">
           <button class="flecha" data-carril="carrilDest" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <span class="contador" id="contDest">1 / 1</span>
@@ -902,41 +928,47 @@
       </div>
     </div>
     <div class="carril" id="carrilDest"><div class="hueco card"></div><div class="hueco card"></div><div class="hueco card"></div></div>
-    <div style="margin-top:26px"><a class="subrayado" href="#/c/todo">Ver todo el archivo</a></div>
   </section>
 
-  <section class="drop envoltura" id="secDrop">
+  <section class="seccion envoltura" id="secBanners" data-riel="Series">
+    <div class="sec-cab">
+      <div><span class="dato">Más de 150 series en el archivo</span><h2>Explorá por serie</h2></div>
+      <div class="sec-der"><a class="btn btn-hueco" href="#/c/todo">Todas las series</a></div>
+    </div>
+    <div class="banners vt-mosaico" id="banners"></div>
+  </section>
+
+  <section class="seccion envoltura vt-series" id="secSeries">
+    <div class="chips series-chips" id="seriesChips"></div>
+  </section>
+
+  <section class="seccion envoltura vt-precios vt-malla vt-malla-suave" id="secPrecios" data-riel="Precios"></section>
+
+  <section class="drop envoltura" id="secDrop" data-riel="Novedades">
     <div>
       <span class="dato">Novedades</span>
-      <h2 id="dropTit"></h2>
+      <h2 id="dropTit">Recién salidos</h2>
       <p id="dropTexto">Los diseños más nuevos de todo el archivo. Se imprimen a pedido.</p>
-      <a class="btn" id="dropBtn" href="#/c/todo">Ver el drop</a>
+      <a class="btn btn-hueco" id="dropBtn" href="#/c/todo">Ver todo</a>
     </div>
     <div class="mini-carril" id="dropCarril"></div>
   </section>
 
-  <section class="banda-pers banda-principal envoltura" id="bandaPers">
-    <div>
+  <section class="banda-pers banda-principal envoltura" id="bandaPers" data-riel="Personalizada">
+    <div class="vt-pers-txt vt-malla">
       <span class="dato">Nuestro servicio principal</span>
       <h2>Armá tu<br>personalizada</h2>
+      <p>Subí tu diseño o contame tu idea, elegí la prenda y el color, y mirá cómo queda en el momento. Te mando el mockup final antes de imprimir.</p>
+      <button class="btn" data-abrir-pers="propio" type="button">Empezar ahora</button>
     </div>
-    <div>
-      <p>Subí tu diseño, elegí la prenda y el color, y mirá cómo queda en el momento: atrás, al frente, con o sin logo de Yuzu. Te mando el mockup final antes de imprimir.</p>
-      <div class="chips" style="margin:18px 0 22px">
-        <button class="chip" data-abrir-pers="propio">Tengo mi diseño</button>
-        <button class="chip" data-abrir-pers="idea">Tengo una idea</button>
-        <button class="chip" data-abrir-pers="uniformes">Uniformes</button>
-      </div>
-      <button class="btn" data-abrir-pers="propio">Armá tu personalizada</button>
+    <div class="vt-pers-opciones">
+      <button class="vt-opcion" data-abrir-pers="propio" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><b>Tengo mi diseño</b><span>Subís la imagen y la ves puesta al instante.</span></button>
+      <button class="vt-opcion" data-abrir-pers="idea" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><b>Tengo una idea</b><span>Me contás qué querés y yo la diseño.</span></button>
+      <button class="vt-opcion" data-abrir-pers="uniformes" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20a5 5 0 0 1 10 0M11 20a5 5 0 0 1 10 0"/></svg></span><b>Uniformes y grupos</b><span>Equipos, empresas y eventos.</span></button>
     </div>
   </section>
 
-  <section class="seccion envoltura" id="secSeries">
-    <div class="sec-cab"><div><span class="dato">Buscá por serie</span><h2>Series populares</h2></div></div>
-    <div class="chips series-chips" id="seriesChips"></div>
-  </section>
-
-  <section class="seccion envoltura" id="secComo">
+  <section class="seccion envoltura oculto" id="secComo">
     <div class="sec-cab"><div><span class="dato">Así de simple</span><h2>Cómo funciona</h2></div></div>
     <ol class="pasos">
       <li><strong>Elegís</strong><span>Un diseño del archivo o el tuyo, con prenda, color y talla.</span></li>
@@ -945,54 +977,45 @@
     </ol>
   </section>
 
-
-
-  <section class="seccion envoltura" id="secBanners">
-    <div class="banners" id="banners"></div>
-  </section>
-
-
-  <a class="gran-banner" href="#/c/todo" id="granBanner">
-    <div class="mosaico" id="granMosaico"></div>
-    <div class="txt">
-      <span class="dato" id="granConteo">El archivo completo</span>
-      <h2>Camisetas<br>gráficas</h2>
-      <span class="btn btn-claro">Ver todas</span>
-    </div>
-  </a>
-
-  <div class="marquesina bloque" id="marqBloque" aria-hidden="true"><div class="marquesina-pista" id="marquesinaBloque"></div></div>
-
-  <section class="seccion envoltura oculto" id="secResenas" style="padding-top:60px">
+  <section class="seccion envoltura oculto" id="secResenas">
     <div class="sec-cab"><div><span class="dato">Capturas reales de WhatsApp</span><h2>Lo que dicen</h2></div></div>
     <div class="resenas" id="resenasInicio"></div>
   </section>
 
-
-  <section class="seccion envoltura" id="secMuro" style="padding-top:60px">
+  <section class="seccion envoltura" id="secMuro">
     <div class="sec-cab">
       <div><span class="dato">Etiquetanos para aparecer acá</span><h2>@yuzucr</h2></div>
-      <a class="subrayado" href="https://instagram.com/yuzucr" target="_blank" rel="noopener">Seguir</a>
+      <a class="btn btn-ghost" href="https://instagram.com/yuzucr" target="_blank" rel="noopener">Seguir</a>
     </div>
     <div class="muro" id="muro"></div>
   </section>
 
-  <section class="detras envoltura" id="detras">
+  <section class="detras envoltura" id="detras" data-riel="El taller">
     <div class="detras-foto" id="detrasFoto">
-      <img src="images/detras.jpg" alt="El taller" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
+      <img src="images/detras.jpg" alt="El taller: la plancha y las camisetas dobladas" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
     </div>
     <div>
       <span class="dato">El taller</span>
       <h2>Se hace<br>aquí mismo.</h2>
       <p>El diseño, la impresión, el empaque y el envío ocurren en el mismo cuarto en San José. Entre el archivo que se dibuja y la camiseta que te llega no hay nadie más.</p>
       <p>Las referencias son las de siempre: el anime con el que crecí, los juegos que me formaron y la manera en que veo el país donde vivo. <strong>Cada diseño es un argumento antes de ser una prenda.</strong></p>
-      <div class="enlaces">
-        <a class="enlace" href="#/taller/historia" id="enlaceHistoria"><span>La historia completa &middot; en 3D</span><span>&rarr;</span></a>
-        <a class="enlace" href="estudio.html"><span>Estudio &middot; el trabajo detrás de la marca</span><span>&rarr;</span></a>
-        <a class="enlace" href="https://instagram.com/yuzucr" target="_blank" rel="noopener"><span>Instagram &middot; @yuzucr</span><span>&rarr;</span></a>
+      <div class="vt-botonera">
+        <a class="btn btn-hueco" href="estudio.html">Ver el estudio</a>
+        <a class="btn btn-ghost" href="https://instagram.com/yuzucr" target="_blank" rel="noopener">Instagram @yuzucr</a>
       </div>
     </div>
   </section>
+
+  <a class="gran-banner" href="#/c/todo" id="granBanner">
+    <div class="mosaico" id="granMosaico"></div>
+    <div class="txt">
+      <span class="dato" id="granConteo">El archivo completo</span>
+      <h2>Camisetas<br>gráficas</h2>
+      <span class="btn">Ver todo el archivo</span>
+    </div>
+  </a>
+
+  <div class="marquesina bloque" id="marqBloque" aria-hidden="true"><div class="marquesina-pista" id="marquesinaBloque"></div></div>
 </div>
 
 <!-- ============ VISTA: COLECCIÓN ============ -->
@@ -1315,7 +1338,7 @@
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9"></script>
 <script src="estudio.js?v=9"></script>
-<script src="prenda3d.js?v=9"></script>
+<script src="prenda3d.js?v=10"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -1674,16 +1697,28 @@ function pintarMenus() {
   }
 
   var nOf = VISIBLES.filter(enOferta).length;
+  // Rediseño dic 2026: un solo mega menú «Catálogo» (series + tipo + color) y el resto como enlaces directos,
+  // en el orden en que se decide una compra: qué hay → hacerla mía → cuánto cuesta → cómo llega.
+  var pieCat = '<a class="btn" href="#/c/todo">Ver todo el archivo (' + VISIBLES.length + ')</a>' +
+    '<a class="btn btn-ghost" href="#/ayuda/tallas">Guía de tallas</a><button class="btn btn-ghost" type="button" data-abrir-busca>Buscar ' + (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ K' : 'Ctrl K') + '</button>';
+  var link = function (txt, href, extra) { return '<div class="nav-item' + (extra && extra.cls ? ' ' + extra.cls : '') + '"><a class="nav-top' + (extra && extra.top ? ' ' + extra.top : '') + '" href="' + href + '"' + (extra && extra.ruta ? ' data-ruta="' + extra.ruta + '"' : '') + '>' + txt + '</a></div>'; };
   var html =
-    itemMega('Colecciones', colCols, '<a class="subrayado" href="#/c/todo">Todo el archivo (' + VISIBLES.length + ')</a>') +
-    itemMega('Productos', prodCol, '<a class="subrayado" href="#/ayuda/tallas">Guía de tallas</a>') +
+    itemMega('Catálogo', colCols + prodCol, pieCat) +
+    link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
+    link('Precios', '#/precios') +
+    link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
-    (nOf ? '<div class="nav-item"><a class="nav-top" href="#/c/ofertas" data-ruta="ofertas">Ofertas</a></div>' : '') +
-    '<div class="nav-item"><a class="nav-top" href="#/personalizado" style="color:var(--yuzu)">Personalizado</a></div>';
+    (nOf ? link('Ofertas', '#/c/ofertas', { ruta: 'ofertas' }) : '') +
+    link('El taller', '#/taller', { cls: 'vt-nav-x' });
   $('navDesk').innerHTML = html;
 
   // ---------- Cajón móvil ----------
-  var m = '<details class="acordeon"><summary>Colecciones</summary>' +
+  var m = '<div class="vt-cajon-atajos">' +
+    '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
+    '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
+    '<a href="#/precios">Precios<span>Por prenda</span></a>' +
+    '<a href="#/como">Cómo funciona<span>En 3D</span></a></div>';
+  m += '<details class="acordeon"><summary>Series</summary>' +
     ARBOL.map(function (c) {
       return '<details class="acordeon"><summary>' + esc(c.nombre) + '</summary><ul class="cajon-lista">' +
         '<li><a href="#/c/' + c.slug + '">Ver todo ' + esc(c.nombre) + ' (' + c.n + ')</a></li>' +
@@ -1692,7 +1727,7 @@ function pintarMenus() {
         '</ul></details>';
     }).join('') +
     '<ul class="cajon-lista"><li><a href="#/c/todo">Todo el archivo (' + VISIBLES.length + ')</a></li></ul></details>';
-  m += '<details class="acordeon"><summary>Productos</summary><ul class="cajon-lista">' +
+  m += '<details class="acordeon"><summary>Por estampado</summary><ul class="cajon-lista">' +
     listaProductosMenu().map(function (x) { return '<li><a href="' + x[1] + '">' + esc(x[0]) + ' (' + x[2] + ')</a></li>'; }).join('') + '</ul></details>';
   if (false) {   // Drops fuera del menú (ver escritorio)
     m += '<details class="acordeon"><summary>Drops</summary>' +
@@ -1702,7 +1737,6 @@ function pintarMenus() {
       '</details>';
   }
   if (nOf) m += '<a class="cajon-link" href="#/c/ofertas">Ofertas</a>';
-  m += '<a class="cajon-link" href="#/personalizado" style="color:var(--yuzu)">Personalizado</a>';
   m += '<a class="cajon-link" href="#/ayuda">Ayuda</a><a class="cajon-link" href="#/taller">El taller</a><a class="cajon-link" href="estudio.html">Estudio</a>';
   $('cajonCuerpo').innerHTML = m;
 
@@ -1854,7 +1888,8 @@ function pintarMarquesinas() {
   $('marquesinaBloque').innerHTML = pista;
 }
 
-var OCULTAS_DEF = { secBanners: true, granBanner: true, marqBloque: true };
+// Rediseño dic 2026: las series en mosaico y el banner final vuelven a verse por defecto (la home se sentía vacía sin ellos)
+var OCULTAS_DEF = { marqBloque: true, secComo: true };
 function pintarInicio() {
   // ----- Hero -----
   var heroImg = $('heroImg'), fallback = DROP_ACTUAL ? productosDeSub(DROP_ACTUAL.nombre)[0] : VISIBLES[0];
@@ -1899,7 +1934,7 @@ function pintarInicio() {
   todasLasSubs().filter(function (s) { return (!DROP_ACTUAL || s.nombre !== DROP_ACTUAL.nombre) && subsB.indexOf(s) === -1; })
     .sort(function (a, b) { return (b.n - a.n) || (b.ultimo - a.ultimo); })
     .forEach(function (s) { subsB.push(s); });
-  subsB = subsB.slice(0, 4);
+  subsB = subsB.slice(0, 8);   // 8 cuadros: el mosaico (masonry) del rediseño
   $('banners').innerHTML = subsB.map(function (s) {
     var ps = productosDeSub(s.nombre), p = ps[0];
     var nuevo = ps.some(esNuevo);
@@ -1946,7 +1981,49 @@ function pintarInicio() {
     var ocultar = oc[id] === true || (oc[id] === undefined && OCULTAS_DEF[id]);
     if ($(id)) $(id).classList.toggle('oculto', !!ocultar);
   });
+  pintarPrecios();
+  if (window.YuzuVitrina) YuzuVitrina.riel();
 }
+
+// ----- Tabla de precios del inicio: lo que cuesta cada prenda con un diseño del archivo o con el tuyo -----
+var PRECIOS_MODO = 'archivo';
+function pintarPrecios() {
+  var sec = $('secPrecios'); if (!sec || typeof PRENDAS === 'undefined') return;
+  var boxy = prendaPorId('boxy'), propio = estiloPorId('propio');
+  var minArchivo = Math.min.apply(null, VISIBLES.map(precioVigente).filter(Boolean));
+  if (!isFinite(minArchivo)) minArchivo = boxy ? boxy.precio : 0;
+  var archivo = PRECIOS_MODO === 'archivo';
+  var orden = ['boxy', 'sinmangas', 'mangalarga', 'hoodie'];
+  var planes = orden.map(prendaPorId).filter(Boolean).map(function (pr) {
+    var precio = archivo ? minArchivo - (boxy ? boxy.precio : 0) + pr.precio : pr.precio + (propio ? propio.precio : 0);
+    var top = pr.id === 'boxy';
+    var rasgos = [pr.texto];
+    if (pr.material && !/confirmar/i.test(pr.material)) rasgos.push(pr.material.replace(/\s*\(.*\)$/, ''));
+    if (pr.gramaje && !/confirmar/i.test(pr.gramaje)) rasgos.push(pr.gramaje + ' de tela');
+    rasgos.push('Tallas ' + pr.tallas[0] + ' a ' + pr.tallas[pr.tallas.length - 1]);
+    rasgos.push(pr.estampado);
+    var cta = archivo
+      ? (top ? '<a class="btn" href="#/c/todo">Elegir un diseño</a>' : '<a class="btn btn-hueco" href="#/c/todo">Elegir un diseño</a>')
+      : '<button class="btn' + (top ? '' : ' btn-hueco') + '" type="button" data-abrir-pers="propio">Subir mi diseño</button>';
+    return '<article class="vt-plan' + (top ? ' vt-top' : '') + '">' + (top ? '<span class="vt-plan-sello">La más pedida</span>' : '') +
+      '<div><h3>' + esc(pr.nombre) + '</h3></div>' +
+      '<div class="vt-plan-precio"><small>' + (archivo ? 'Desde' : 'Con tu diseño') + '</small>' + plata(precio) + '</div>' +
+      '<ul>' + rasgos.filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + cta + '</article>';
+  }).join('');
+  var nota = archivo
+    ? 'Envío incluido a todo Costa Rica. Algunos diseños del archivo tienen precio propio; el de cada pieza está en su página.'
+    : 'Precio con tu imagen lista para imprimir. Si querés que yo la diseñe, desde ' + plata(precioDisenoMinimo()) + ' más. Uniformes: mínimo ' + MINIMO_UNIFORMES + ' piezas, <a href="#/personalizado/uniformes">cotizá acá</a>.';
+  sec.innerHTML = '<div class="vt-precios-cab"><div><span class="dato">Envío incluido</span><h2>Precios claros</h2><p>Elegí cómo la querés y mirá cuánto cuesta en cada prenda, sin sorpresas al final.</p></div>' +
+    '<div class="vt-seg" role="group" aria-label="Tipo de diseño" style="--n:2;--i:' + (archivo ? 0 : 1) + '">' +
+    '<button type="button" data-precios="archivo" aria-pressed="' + archivo + '">Diseño del archivo</button>' +
+    '<button type="button" data-precios="propio" aria-pressed="' + !archivo + '">Tu diseño</button></div></div>' +
+    '<div class="vt-planes">' + planes + '</div><p class="vt-precios-nota">' + nota + '</p>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-precios]'); if (!b) return;
+  PRECIOS_MODO = b.getAttribute('data-precios'); pintarPrecios();
+  var nb = $('secPrecios').querySelector('[data-precios="' + PRECIOS_MODO + '"]'); if (nb) nb.focus();
+});
 function productosDeSub(nombre) { return VISIBLES.filter(function (p) { return p.subcategoria === nombre; }).sort(function (a, b) { return b.id - a.id; }); }
 
 function resenaHTML(r) {
@@ -2954,12 +3031,13 @@ $('velo').addEventListener('click', function () { cerrarCajon(); cerrarBolsa(); 
 $('cajonCuerpo').addEventListener('click', function (e) { if (e.target.closest('a')) cerrarCajon(); });
 
 function abrirBuscador() {
-  $('buscador').classList.add('abierta');
+  $('buscador').classList.add('abierta'); $('buscaVelo').classList.add('abierta');
   document.body.style.overflow = 'hidden';
   setTimeout(function () { $('buscaInput').focus(); }, 60);
   pintarBusqueda();
 }
-function cerrarBuscador() { $('buscador').classList.remove('abierta'); desbloquearScroll(); }
+function cerrarBuscador() { $('buscador').classList.remove('abierta'); $('buscaVelo').classList.remove('abierta'); desbloquearScroll(); }
+$('buscaVelo').addEventListener('click', cerrarBuscador);
 function normal(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function buscar(q) {
   q = normal(q).trim();
@@ -2971,21 +3049,70 @@ function buscar(q) {
     return partes.every(function (w) { return texto.indexOf(' ' + w) !== -1; });
   });
 }
+// Paleta de comandos (Ctrl/⌘ K, «/» o la pastilla de la cabecera): acciones, series y piezas en una sola lista.
+// El teclado (↑ ↓ Enter Esc) lo maneja vitrina.js; acá solo se dibuja.
+var IC = {
+  todo: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  subir: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
+  precio: '<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+  cubo: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  regla: '<path d="M3 17L17 3l4 4L7 21l-4-4z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+  oferta: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+  bolsa: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  tema: '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.3 8.3 0 1 0 10.5 10.5z"/>',
+  chat: '<path d="M4 20l1.4-4A8 8 0 1 1 8 18.6L4 20z"/>',
+  serie: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  lupa: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  taller: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'
+};
+function cmdHTML(o) {
+  var tag = o.href ? 'a' : 'button';
+  return '<' + tag + ' class="vt-cmd" role="option" aria-selected="false"' +
+    (o.href ? ' href="' + o.href + '"' + (o.ext ? ' target="_blank" rel="noopener"' : '') : ' type="button"') + (o.attrs || '') + '>' +
+    (o.img ? '<img src="' + esc(o.img) + '" alt="" loading="lazy">' : '<span class="vt-cmd-ic"><svg viewBox="0 0 24 24">' + (o.ic || IC.lupa) + '</svg></span>') +
+    '<span class="vt-cmd-txt"><b>' + o.t + '</b>' + (o.s ? '<span>' + o.s + '</span>' : '') + '</span>' +
+    (o.der ? '<span class="vt-cmd-der">' + o.der + '</span>' : '') + '</' + tag + '>';
+}
+function accionesPaleta() {
+  var nOf = VISIBLES.filter(enOferta).length, oscuro = document.documentElement.getAttribute('data-tema') === 'onix';
+  var nB = Number(($('bolsaN') && $('bolsaN').textContent) || 0);
+  var l = [
+    { t: 'Ver todo el catálogo', s: VISIBLES.length + ' piezas del archivo', href: '#/c/todo', ic: IC.todo, k: 'catalogo todo archivo camisetas ver' },
+    { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
+    { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
+    { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
+    { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
+  ];
+  if (nOf) l.push({ t: 'Ofertas', s: nOf + ' piezas rebajadas', href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
+  l.push({ t: 'Abrir la bolsa', s: nB ? nB + (nB === 1 ? ' pieza' : ' piezas') : 'Está vacía', attrs: ' data-vt-cmd="bolsa"', ic: IC.bolsa, k: 'bolsa carrito compra pagar' });
+  l.push({ t: oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro', s: 'Se guarda para la próxima', attrs: ' data-vt-cmd="tema"', ic: IC.tema, k: 'tema claro oscuro modo' });
+  l.push({ t: 'Escribinos por WhatsApp', s: '6198 4904', href: 'https://wa.me/' + WHATSAPP, ext: true, ic: IC.chat, k: 'whatsapp pedido ayuda contacto escribir' });
+  l.push({ t: 'El taller', s: 'Quién hace las camisetas', href: '#/taller', ic: IC.taller, k: 'taller quien nosotros' });
+  return l;
+}
+function grupoPaleta(titulo, items) { return items.length ? '<div class="vt-cmd-grupo">' + titulo + '</div>' + items.join('') : ''; }
 function pintarBusqueda() {
-  var q = $('buscaInput').value, r = buscar(q);
-  if (!q.trim()) {
-    var sugerencias = todasLasSubs().sort(function (a, b) { return b.n - a.n; }).slice(0, 8);
-    $('buscaRes').innerHTML = '<p class="dato" style="margin:10px 0 12px">Series populares</p><div style="display:flex;flex-wrap:wrap;gap:8px">' +
-      sugerencias.map(function (s) { return '<a class="chip" href="' + hrefSub(s) + '">' + esc(s.nombre) + '</a>'; }).join('') + '</div>';
-    return;
+  var q = $('buscaInput').value, qn = normal(q).trim(), r = buscar(q);
+  var acciones = accionesPaleta(), html;
+  var subHTML = function (s) { return cmdHTML({ t: esc(nombreColeccion(s.nombre)), s: esc(s.cat || 'Serie'), href: hrefSub(s), ic: IC.serie, der: s.n + (s.n === 1 ? ' pieza' : ' piezas') }); };
+  if (!qn) {
+    var populares = todasLasSubs().sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
+    html = grupoPaleta('Atajos', acciones.map(cmdHTML)) + grupoPaleta('Series más pedidas', populares.map(subHTML));
+  } else {
+    var partes = qn.replace(/[·.,]/g, ' ').split(/\s+/).filter(Boolean);
+    var acc = acciones.filter(function (a) { var tx = ' ' + normal(a.t + ' ' + a.k); return partes.every(function (w) { return tx.indexOf(' ' + w) !== -1; }); });
+    var subs = todasLasSubs().filter(function (s) { var tx = ' ' + normal(s.nombre + ' ' + siglaDe(s.nombre || '')).replace(/[·.,]/g, ' '); return partes.every(function (w) { return tx.indexOf(' ' + w) !== -1; }); })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 4);
+    var piezas = r.slice(0, 6).map(function (p) {
+      var pv = precioVigente(p), pn = precioNormal(p);
+      return cmdHTML({ t: esc(p.nombre), s: esc(p.subcategoria || p.categoria || ''), href: '#/p/' + ref(p), img: fotoBase(p), der: (pv < pn ? '<s>' + plata(pn) + '</s>' : '') + plata(pv) });
+    });
+    if (!r.length && !subs.length && !acc.length) { $('buscaRes').innerHTML = sinResultadosHTML(q); return; }
+    html = (r.length ? cmdHTML({ t: 'Ver los ' + r.length + (r.length === 1 ? ' resultado' : ' resultados') + ' de «' + esc(q.trim()) + '»', s: 'En todo el archivo', href: '#/buscar/' + encodeURIComponent(q.trim()), ic: IC.lupa }) : '') +
+      grupoPaleta('Piezas', piezas) + grupoPaleta('Series', subs.map(subHTML)) + grupoPaleta('Atajos', acc.map(cmdHTML));
   }
-  $('buscaRes').innerHTML = r.length
-    ? '<p class="dato" style="margin:10px 0">' + r.length + (r.length === 1 ? ' resultado' : ' resultados') + '</p>' +
-      r.slice(0, 6).map(function (p) {
-        return '<a class="busca-item" href="#/p/' + ref(p) + '"><img src="' + esc(fotoBase(p)) + '" alt="" loading="lazy"><div><div class="nom">' + esc(p.nombre) + '</div><div class="card-serie">' + esc(p.subcategoria || p.categoria) + '</div>' + precioHTML(p) + '</div></a>';
-      }).join('') +
-      (r.length > 6 ? '<a class="subrayado busca-todo" href="#/buscar/' + encodeURIComponent(q.trim()) + '">Ver los ' + r.length + ' resultados</a>' : '')
-    : sinResultadosHTML(q);
+  $('buscaRes').innerHTML = html;
+  var primero = $('buscaRes').querySelector('.vt-cmd'); if (primero) { primero.classList.add('on'); primero.setAttribute('aria-selected', 'true'); }
 }
 // Al final de cada serie o colección: si no está lo que buscaba, personalizada o WhatsApp con la serie ya escrita
 function noEncontrasHTML() {
@@ -3013,7 +3140,7 @@ $('buscaForm').addEventListener('submit', function (e) {
   var q = $('buscaInput').value.trim();
   if (q) location.hash = '#/buscar/' + encodeURIComponent(q);
 });
-$('buscaRes').addEventListener('click', function (e) { if (e.target.closest('a')) cerrarBuscador(); });
+$('buscaRes').addEventListener('click', function (e) { if (e.target.closest('a, button')) cerrarBuscador(); });
 document.addEventListener('click', function (e) { if (e.target.closest('[data-abrir-busca]')) abrirBuscador(); });
 
 $('temaBtn').addEventListener('click', function () {
@@ -3857,10 +3984,13 @@ function enrutar() {
     return;
   }
   if ($('pers').classList.contains('abierta')) { $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta'); }
-  if (!partes.length || partes[0] === 'taller') {
+  if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios') {
     mostrarVista('vInicio');
     document.title = 'Yuzu — Archivo';
-    if (partes[0] === 'taller') destino = $('detras');
+    // Anclas del inicio: la historia 3D (#/como, y el enlace viejo #/taller/historia), los precios y el taller
+    if (partes[0] === 'como' || (partes[0] === 'taller' && partes[1] === 'historia')) destino = $('secHistoria');
+    else if (partes[0] === 'precios') destino = $('secPrecios');
+    else if (partes[0] === 'taller') destino = $('detras');
   } else if (partes[0] === 'c') {
     mostrarVista('vColeccion');
     mostrarColeccion(partes[1], partes[2], query);
@@ -4029,7 +4159,7 @@ actualizarBolsa();
 cargar();
 cargarBoletin();
 </script>
-<script src="motion.js?v=9"></script>
-<script src="cinetico.js?v=9"></script>
+<script src="motion.js?v=10"></script>
+<script src="vitrina.js?v=1"></script>
 </body>
 </html>

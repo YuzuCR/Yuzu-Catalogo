@@ -201,8 +201,8 @@ var YuzuPrenda3D = (function () {
     var prenda = (cfg.prenda = cfg.prenda || 'boxy');
     return Promise.all([three(), silueta(prenda)]).then(function (r) {
       var THREE = r[0], S = r[1];
-      var ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-      ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.modal ? 2 : 1.5));
+      var ren = new THREE.WebGLRenderer({ antialias: !op.externo, alpha: true, powerPreference: 'low-power' });
+      ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.modal ? 2 : op.externo ? 1.25 : 1.5));
       ren.outputColorSpace = THREE.SRGBColorSpace;
       raiz.insertBefore(ren.domElement, raiz.firstChild);
       var escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 10, 2000);
@@ -274,30 +274,38 @@ var YuzuPrenda3D = (function () {
         (function cuadro() {
           if (!estado.vivo || !estado.visible || document.hidden) { corriendo = false; return; }
           var tt = performance.now();
-          if (op.externo) { estado.ang += (estado.objAng - estado.ang) * 0.12; estado.zoom += (estado.objZoom - estado.zoom) * 0.1; estado.mirar = (estado.mirar || 0) + ((estado.objMirar || 0) - (estado.mirar || 0)) * 0.1; camara(); grupo.rotation.x = estado.inclX + Math.sin(tt / 1800) * 0.012; grupo.position.x += (estado.objX - grupo.position.x) * 0.1; }
+          if (op.externo) {
+            // Modo controlado desde afuera (historia con scroll): se mueve hacia el objetivo y, cuando llega, deja de dibujar.
+            // Así no gasta batería ni trabaja mientras nadie hace scroll. Cualquier cambio (angulo, acercar, talla…) lo despierta.
+            estado.ang += (estado.objAng - estado.ang) * 0.14; estado.zoom += (estado.objZoom - estado.zoom) * 0.12; estado.mirar = (estado.mirar || 0) + ((estado.objMirar || 0) - (estado.mirar || 0)) * 0.12; camara(); grupo.rotation.x = estado.inclX; grupo.position.x += (estado.objX - grupo.position.x) * 0.12;
+            var oe0 = estado.objEscala, quieto = Math.abs(estado.objAng - estado.ang) < 0.001 && Math.abs(estado.objZoom - estado.zoom) < 0.001 && Math.abs((estado.objMirar || 0) - estado.mirar) < 0.02 && Math.abs(estado.objX - grupo.position.x) < 0.02 && (!oe0 || Math.abs(oe0.sx - cuerpo.scale.x) < 0.0005 && Math.abs(oe0.sy - cuerpo.scale.y) < 0.0005);
+            estado.quietos = quieto ? (estado.quietos || 0) + 1 : 0;
+          }
           else { if (!estado.arr) { estado.ang += estado.vel; if (op.giro !== false) estado.vel += ((estado.vel < 0 ? -0.006 : 0.006) - estado.vel) * 0.02; else estado.vel *= 0.95; } grupo.rotation.x = 0.06 + Math.sin(tt / 1800) * 0.015; }
           var oe = estado.objEscala; if (oe) { cuerpo.scale.x += (oe.sx - cuerpo.scale.x) * 0.12; cuerpo.scale.y += (oe.sy - cuerpo.scale.y) * 0.12; cuerpo.scale.z = cuerpo.scale.x; }
-          grupo.rotation.y = estado.ang + (estado.ladeo || 0); grupo.position.y = Math.sin(tt / 1400) * 0.8;
-          ren.render(escena, cam); requestAnimationFrame(cuadro);
+          grupo.rotation.y = estado.ang + (estado.ladeo || 0); grupo.position.y = op.externo ? 0 : Math.sin(tt / 1400) * 0.8;
+          ren.render(escena, cam);
+          if (op.externo && estado.quietos > 2) { corriendo = false; return; }
+          requestAnimationFrame(cuadro);
         })();
       }
       document.addEventListener('visibilitychange', function () { if (!document.hidden) bucle(); });
 
       var visor = {
-        talla: function (t) { if (t && t !== estado.talla) { estado.talla = t; return aplicarTalla(); } return Promise.resolve(); },
+        talla: function (t) { if (t && t !== estado.talla) { estado.talla = t; return aplicarTalla().then(function (x) { bucle(); return x; }); } return Promise.resolve(); },
         tallaActual: function () { return estado.talla; },
         tallas: function () { return Object.keys(tablaDe(prenda)); },
         medida: function () { return escalaTalla(prenda, estado.talla).cm; },
         diseno: function () { return estado.info; },
         config: function (c) { estado.cfg = c; c.prenda = prenda; vaciarCache(); return aplicarTalla(); },
         precargar: function (lista) { return (lista || []).reduce(function (pr, t) { return pr.then(function () { return new Promise(function (ok) { setTimeout(ok, 60); }); }).then(function () { return texturasDe(t); }).catch(function () {}); }, Promise.resolve()); },
-        angulo: function (a) { estado.objAng = a; },
-        acercar: function (z) { estado.objZoom = z; },
-        correr: function (x) { estado.objX = x; },
-        mirar: function (y) { estado.objMirar = y; },
+        angulo: function (a) { estado.objAng = a; bucle(); },
+        acercar: function (z) { estado.objZoom = z; bucle(); },
+        correr: function (x) { estado.objX = x; bucle(); },
+        mirar: function (y) { estado.objMirar = y; bucle(); },
         alto: function () { return altoCm; },
         _dbg: function () { return { zoom: estado.zoom, objZoom: estado.objZoom, mirar: estado.mirar, cam: cam.position.toArray(), esc: cuerpo.scale.toArray(), w: raiz.clientWidth, h: raiz.clientHeight, aspect: cam.aspect }; },
-        ladear: function (a) { estado.ladeo = a; },
+        ladear: function (a) { estado.ladeo = a; bucle(); },
         girarA: function (vista) { estado.vel = 0; var obj = vista === 'espalda' ? Math.PI : 0, k = Math.round((estado.ang - obj) / (2 * Math.PI)); estado.ang = obj + k * 2 * Math.PI; },
         captura: function () { ren.render(escena, cam); return ren.domElement.toDataURL('image/png'); },
         destruir: function () { estado.vivo = false; io.disconnect(); if (ro) ro.disconnect(); [gF, gB].forEach(function (g) { g.dispose(); }); vaciarCache(); [mF, mB].forEach(function (m) { m.dispose(); }); ren.dispose(); raiz.remove(); },

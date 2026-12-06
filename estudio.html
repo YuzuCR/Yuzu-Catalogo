@@ -185,6 +185,13 @@
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
     .rev { opacity: 1 !important; transform: none !important; }
   }
+  /* Nube de clientes (logo cloud tipográfico) */
+  .nube { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 34px; padding: 28px 18px; margin: 0 0 34px; border: 1px solid var(--linea); border-radius: 24px; }
+  .nube a, .nube span { color: var(--tinta-2); text-decoration: none; transition: color .25s; white-space: nowrap; line-height: 1.1; }
+  .nube a:hover { color: var(--tinta); }
+  .nube .n-display { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
+  .nube .n-texto { font-family: var(--texto); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .nube .n-mono { font-family: var(--dato); font-weight: 700; font-size: 13px; letter-spacing: .06em; }
 </style>
 </head>
 <body>
@@ -290,6 +297,16 @@
         if (bloque.etiqueta) html += '<span class="dato">' + esc(bloque.etiqueta) + '</span>';
         if (bloque.titulo) html += '<h2>' + esc(bloque.titulo) + '</h2>';
         if (bloque.descripcion) html += '<p style="margin-bottom:26px;">' + esc(bloque.descripcion) + '</p>';
+        // Nube de clientes: los nombres de las marcas como logotipos tipográficos (cada uno abre su proyecto)
+        var conNombre = (bloque.proyectos || []).filter(function (x) { return x.titulo; });
+        if (conNombre.length >= 6) {
+          var tc = function (s) { return String(s).split(' ').map(function (w, k) { var l = w.toLowerCase(); if (k && /^(de|del|la|las|los|y)$/.test(l)) return l; if (w.length <= 2) return w.toUpperCase(); return l.charAt(0).toUpperCase() + l.slice(1); }).join(' '); };
+          html += '<div class="nube" aria-label="Marcas con las que trabajé">' + conNombre.map(function (x, i) {
+            var estilo = ['n-display', 'n-texto', 'n-mono'][i % 3];
+            var nombre = estilo === 'n-texto' ? tc(x.titulo) : x.titulo;
+            return x.enlace ? '<a class="' + estilo + '" href="' + esc(x.enlace) + '" target="_blank" rel="noopener">' + esc(nombre) + '</a>' : '<span class="' + estilo + '">' + esc(nombre) + '</span>';
+          }).join('') + '</div>';
+        }
         html += '<div class="proyectos-grid">';
         (bloque.proyectos || []).forEach(function(proy) {
           var align = proy.align || 'left';

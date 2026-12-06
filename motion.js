@@ -33,8 +33,6 @@ var YuzuMotion = (function () {
   /* En celular: el deslizamiento lateral no se encadena con la página */
   .carril, .mini-carril, .resenas, .gal-pista, .subcarpetas, .ayuda-indice, .miniaturas { overflow-y: hidden !important; overscroll-behavior-x: contain; }
   .mv-barra { position: fixed; left: 0; top: 0; height: 2px; width: 100%; background: #c3c24d; transform-origin: 0 50%; transform: scaleX(0); z-index: 9999; pointer-events: none; }
-  .mv .hero img { will-change: transform; transform: translate3d(0, var(--hy, 0px), 0) scale(var(--hs, 1.06)); }
-  .mv .hero-txt { transform: translate3d(0, var(--ty, 0px), 0); opacity: var(--to, 1); }
   .mv .hero h1 { animation: mvTitulo 1.3s cubic-bezier(.7,0,.2,1) both .15s; }
   .mv .hero-txt .dato, .mv .hero-botones { animation: mvSube .9s cubic-bezier(.2,.7,.2,1) both .7s; }
   @keyframes mvTitulo { from { clip-path: inset(0 0 100% 0); transform: translateY(40px); letter-spacing: .06em; } to { clip-path: inset(0 0 -10% 0); transform: none; } }
@@ -122,7 +120,7 @@ var YuzuMotion = (function () {
       var y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       barra.style.transform = 'scaleX(' + Math.min(1, y / max) + ')';
       var hero = document.getElementById('hero');
-      if (hero && hero.offsetParent && y < hero.offsetHeight * 1.2) {
+      if (false && hero && hero.offsetParent && y < hero.offsetHeight * 1.2) {
         var k = y / hero.offsetHeight;
         hero.style.setProperty('--hy', (y * 0.35).toFixed(1) + 'px'); hero.style.setProperty('--hs', (1.06 + k * 0.08).toFixed(3));
         hero.style.setProperty('--ty', (-y * 0.12).toFixed(1) + 'px'); hero.style.setProperty('--to', Math.max(0, 1 - k * 1.3).toFixed(3));
@@ -361,9 +359,10 @@ var YuzuMotion = (function () {
     new MutationObserver(function () { boton360(); }).observe(document.body, { childList: true, subtree: true });
     if (!activo) { html.classList.add('mv-quieto'); if (finoPuntero) iniciarCarruseles(); envolverAgregar(); return; }
     html.classList.add('mv');
-    iniciarRevelado(); iniciarScroll(); if (finoPuntero) { iniciarPuntero(); iniciarCarruseles(); } envolverAgregar();
-    // Escaparate y visor 360 cuando haya datos / ficha
-    var t = setInterval(function () { if (typeof PRODUCTOS !== 'undefined' && PRODUCTOS.length) { clearInterval(t); setTimeout(escaparate, 400); } }, 300);
+    // Rediseño (dic 2026): sin cursor propio, sin tarjetas que se inclinan, sin botones magnéticos y sin el escaparate 3D
+    // de la banda de personalizado (la camiseta 3D vive ahora en la historia de vitrina.js). Eso era lo que más trabajo
+    // le daba a la página sin que nadie hiciera nada. El paralaje del hero también pasó a vitrina.js.
+    iniciarRevelado(); iniciarScroll(); if (finoPuntero) iniciarCarruseles(); envolverAgregar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   return { transicion: transicion, abrir360: abrir360, activo: activo };
