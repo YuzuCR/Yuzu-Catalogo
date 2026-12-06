@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arley Andre — Estudio</title>
-<meta name="description" content="Diseño gráfico, dirección de arte y contenido. San José, Costa Rica.">
+<meta name="description" content="Diseño gráfico, dirección de arte, contenido y herramientas hechas con IA. San José, Costa Rica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;800&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -112,6 +112,26 @@
   .align-center { text-align: center; }
   .align-right { text-align: right; }
 
+  /* ===== CASOS (proyectos propios; cada uno dice en qué estado está) ===== */
+  .casos { margin-top: 30px; max-width: 1280px; }
+  .caso { display: grid; gap: 16px; padding: 30px 0; border-top: 1px solid var(--linea-fina); }
+  .caso:last-child { padding-bottom: 0; }
+  .caso-estado { display: flex; align-items: center; gap: 10px; font-family: var(--dato); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); }
+  .caso-estado .nivel { display: inline-flex; gap: 3px; }
+  .caso-estado .nivel i { display: block; width: 9px; height: 9px; border: 1px solid var(--tinta-2); }
+  .caso-estado .nivel i.on { background: var(--yuzu); border-color: var(--yuzu); }
+  .caso-img { display: block; aspect-ratio: 16/10; overflow: hidden; background: var(--papel-2); border: 1px solid var(--linea-fina); }
+  .caso-img img { width: 100%; height: 100%; object-fit: cover; }
+  .caso-txt h3 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 8vw, 46px); line-height: .95; text-transform: uppercase; margin-bottom: 10px; }
+  .caso-txt .caso-que { color: var(--tinta); font-size: 15px; max-width: 46ch; margin-bottom: 16px; }
+  .caso-hechos { list-style: none; max-width: 52ch; }
+  .caso-hechos li { border-top: 1px solid var(--linea-fina); padding: 9px 0; font-size: 13px; color: var(--tinta-2); }
+  .caso-hechos li:last-child { border-bottom: 1px solid var(--linea-fina); }
+  .caso-con { margin-top: 14px; font-family: var(--dato); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-2); }
+  .caso-enlaces { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+  .caso-enlace { font-family: var(--dato); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta); border-bottom: 1px solid var(--yuzu); padding-bottom: 3px; transition: color .3s; }
+  .caso-enlace:hover { color: var(--yuzu); }
+
   /* ===== HISTORIA ===== */
   .linea-tiempo { margin-top: 6px; }
   .hito { display: grid; grid-template-columns: 62px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--linea-fina); }
@@ -143,6 +163,14 @@
     .oficios { grid-template-columns: 1fr 1fr; column-gap: 40px; }
     .proyectos-grid { grid-template-columns: repeat(3, 1fr); gap: 40px; }
     .hito { grid-template-columns: 90px 1fr; gap: 26px; }
+    .caso { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px; row-gap: 14px; padding: 44px 0; align-items: start; }
+    .caso-estado { grid-column: 1 / -1; }
+    .caso.sin-img .caso-txt { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1080px) {
+    .caso { grid-template-columns: 150px minmax(0, 1.2fr) minmax(0, 1fr); }
+    .caso-estado { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 9px; padding-top: 3px; }
+    .caso.sin-img .caso-txt { grid-column: 2 / -1; }
   }
   @media (max-width: 600px) {
     .cima h1 { font-size: clamp(38px, 12vw, 60px); }
@@ -206,6 +234,7 @@
   // 2. ESCAPE
   // ============================================================
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function escA(s) { return esc(s).replace(/"/g, '&quot;'); } // para valores que van dentro de un atributo
 
   // ============================================================
   // 3. RENDER
@@ -297,6 +326,53 @@
             estadisticaHtml +
             enlaceHtml +
             '</div></div>';
+        });
+        html += '</div>';
+      }
+
+      // CASOS: proyectos propios. Cada uno lleva su estado (nivel 3 = en uso real, 2 = funciona / en pruebas, 1 = prototipo).
+      else if (tipo === 'casos') {
+        if (bloque.etiqueta) html += '<span class="dato">' + esc(bloque.etiqueta) + '</span>';
+        if (bloque.titulo) html += '<h2>' + esc(bloque.titulo) + '</h2>';
+        if (bloque.descripcion) html += '<p>' + esc(bloque.descripcion) + '</p>';
+        (bloque.parrafos || []).forEach(function(p) { if (p) html += '<p>' + esc(p) + '</p>'; });
+        html += '<div class="casos">';
+        (bloque.casos || []).forEach(function(c) {
+          var nivel = Math.max(0, Math.min(3, parseInt(c.nivel, 10) || 0));
+          var enlaces = (c.enlaces || []).filter(function(e) { return e && e.texto && e.url; });
+          var destino = function(u) { return ' href="' + escA(u) + '"' + (/^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : ''); };
+
+          html += '<article class="caso' + (c.imagen ? '' : ' sin-img') + '">';
+          html += '<div class="caso-estado">';
+          if (nivel) {
+            html += '<span class="nivel" aria-hidden="true">';
+            for (var n = 1; n <= 3; n++) html += '<i' + (n <= nivel ? ' class="on"' : '') + '></i>';
+            html += '</span>';
+          }
+          html += '<span>' + esc(c.estado || '') + '</span></div>';
+
+          if (c.imagen) {
+            var foto = '<img src="' + escA(c.imagen) + '" alt="' + escA(c.alt || c.titulo || '') + '" width="1200" height="750" loading="lazy" decoding="async">';
+            // La imagen lleva al primer enlace; el teclado y los lectores de pantalla usan los enlaces de texto.
+            html += enlaces.length ? '<a class="caso-img"' + destino(enlaces[0].url) + ' tabindex="-1" aria-hidden="true">' + foto + '</a>' : '<div class="caso-img">' + foto + '</div>';
+          }
+
+          html += '<div class="caso-txt">';
+          html += '<h3>' + esc(c.titulo || '') + '</h3>';
+          if (c.texto) html += '<p class="caso-que">' + esc(c.texto) + '</p>';
+          var hechos = (c.hechos || []).filter(Boolean);
+          if (hechos.length) {
+            html += '<ul class="caso-hechos">';
+            hechos.forEach(function(h) { html += '<li>' + esc(h) + '</li>'; });
+            html += '</ul>';
+          }
+          if (c.herramientas) html += '<div class="caso-con">Hecho con ' + esc(c.herramientas) + '</div>';
+          if (enlaces.length) {
+            html += '<div class="caso-enlaces">';
+            enlaces.forEach(function(e) { html += '<a class="caso-enlace"' + destino(e.url) + '>' + esc(e.texto) + ' &rarr;</a>'; });
+            html += '</div>';
+          }
+          html += '</div></article>';
         });
         html += '</div>';
       }
