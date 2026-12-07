@@ -28,6 +28,16 @@
       "descripcion": "Algunos de mis trabajos como diseñador y editor.",
       "proyectos": [
         {
+          "titulo": "LA CARRETA CR",
+          "descripcion": "Sony Vegas Pro - Photoshop - Illustrator",
+          "enlace": "https://www.behance.net/gallery/255443835/LA-CARRETA-CR",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/6521bc255443835.6aa07c6847141.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
           "titulo": "Anti-Aging Experts CR",
           "descripcion": "Photoshop - Ilustrator - Sony Vegas Pro",
           "enlace": "https://www.behance.net/gallery/254982017/CLINICA-ANTI-AGING-EXPERTS",
@@ -182,6 +192,104 @@
           "descripcion": "Photoshop",
           "enlace": "https://www.behance.net/gallery/255403149/MEMORIAL-PETS-CR",
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/d71804255403149.6aa06b2589a44.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "KA FASHION · CONTENIDO",
+          "descripcion": "Sony Vegas Pro",
+          "enlace": "https://www.behance.net/gallery/255277319/KA-FASHION",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/hd/1b94e8255277319.6a9f1b2b49886.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "SANTA ROSA SCHOOL",
+          "descripcion": "Photoshop - Illustrator",
+          "enlace": "https://www.behance.net/gallery/255123279/SANTA-ROSA-SCHOOL",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/projects/max_808/843c46255123279.Y3JvcCwxNDAwLDEwOTUsMCw1NzU1.jpg",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "MINI OUTLET GIRASOLD",
+          "descripcion": "Branding y plantillas",
+          "enlace": "https://www.behance.net/gallery/175969081/MINI-OUTLET-GIRASOLD",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/4bf6b0175969081.64bd18fc823ab.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "MKTG 2020 AGENCY",
+          "descripcion": "Diseño y video para agencia",
+          "enlace": "https://www.behance.net/gallery/175525453/MKTG-2020-AGENCY",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/hd/0d1d10175525453.6a977d97d3795.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        }
+      ]
+    },
+    {
+      "tipo": "proyectos",
+      "titulo": "Proyectos personales",
+      "etiqueta": "Marca propia y autoría",
+      "descripcion": "Identidad, fotografía y dirección de arte hechas para mí.",
+      "proyectos": [
+        {
+          "titulo": "THISISDISO · MANUAL DE MARCA",
+          "descripcion": "Illustrator",
+          "enlace": "https://www.behance.net/gallery/255442189/THISISDISO",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/f482ae255442189.6aa0711395d32.png",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "LOOKBOOK PERSONAL",
+          "descripcion": "Dirección de arte y fotografía",
+          "enlace": "https://www.behance.net/gallery/254983751/Personal-Lookbook-Art-Direction-Photography",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/48e1c5254983751.6a974a4f0eb51.jpg",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "AUTORRETRATOS CONCEPTUALES 2018–2021",
+          "descripcion": "Photoshop - Lightroom",
+          "enlace": "https://www.behance.net/gallery/140321183/2018-2021Conceptual-Self-PortraitsPhotomanipulation",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/hd/e99687140321183.6a97348595c45.jpg",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "ATÚN PRONTO",
+          "descripcion": "Identidad y etiqueta · Illustrator - Photoshop",
+          "enlace": "https://www.behance.net/gallery/255123553/ATUN-PRONTO",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/hd/e32639255123553.6a9752bc25fdb.jpg",
+          "estadistica": "",
+          "tipo": "behance",
+          "align": "left",
+          "sinIA": true
+        },
+        {
+          "titulo": "HOMEWORKS",
+          "descripcion": "Illustrator - Photoshop",
+          "enlace": "https://www.behance.net/gallery/148250681/HOMEWORKS",
+          "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/hd/bc0180148250681.62d1cd98b38aa.jpg",
           "estadistica": "",
           "tipo": "behance",
           "align": "left",
