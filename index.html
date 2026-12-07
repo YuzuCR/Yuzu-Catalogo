@@ -1719,7 +1719,8 @@ function pintarMenus() {
     link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
     (nOf ? link('Ofertas', '#/c/ofertas', { ruta: 'ofertas' }) : '') +
-    link('El taller', '#/taller', { cls: 'vt-nav-x' });
+    link('El taller', '#/taller', { cls: 'vt-nav-x' }) +
+    link('Estudio', 'estudio.html', { cls: 'vt-nav-x' });
   $('navDesk').innerHTML = html;
 
   // ---------- Cajón móvil ----------
