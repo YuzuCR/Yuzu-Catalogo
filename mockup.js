@@ -243,6 +243,22 @@ var YuzuMockup = (function () {
     return { x: Math.round(z.x + (z.w - w) / 2), y: Math.round(z.alinear === 'arriba' ? z.y : z.y + (z.h - h) / 2), w: w, h: h };
   }
 
+  // Trama de tela (jersey de algodón): columnas finas verticales + grano irregular. Se calcula una sola vez
+  // (128 × 128, se repite) y le quita al mockup el aspecto de plástico: la tela y el estampado dejan ver el tejido.
+  var TRAMA = (function () {
+    var N = 128, t = new Float32Array(N * N), s = 1234567;
+    var azar = function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    var ruido = new Float32Array(N * N); for (var i = 0; i < N * N; i++) ruido[i] = azar();
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var col = Math.sin((x + (y % 2) * 0.5) * Math.PI * 2 / 2.6);                      // columnas del punto jersey
+      var v = (ruido[y * N + x] + ruido[((y + 1) % N) * N + x] + ruido[y * N + (x + 1) % N]) / 3 - 0.5;   // grano
+      var mot = Math.sin(x / N * Math.PI * 6 + Math.sin(y / N * Math.PI * 4) * 1.3) * 0.5; // jaspeado suave
+      t[y * N + x] = col * 0.35 + v * 0.9 + mot * 0.25;
+    }
+    return { N: N, t: t };
+  })();
+  function trama(X, Y) { return TRAMA.t[(Y & 127) * 128 + (X & 127)]; }
+
   var cacheTela = new Map(); // últimas 8 fotos teñidas
   // foto: Image; tinte: '#hex' | null; capas: [{ img, zona }]
   function componer(foto, tinte, capas) {
@@ -269,6 +285,14 @@ var YuzuMockup = (function () {
         var m = tela(k); if (!m) continue;
         var L = lum(orig[k], orig[k + 1], orig[k + 2]) / 235;
         for (var c = 0; c < 3; c++) bd[k + c] = orig[k + c] * (1 - m) + clamp(t[c] * L, 0, 255) * m;
+      }
+    }
+    // Textura de tejido sobre toda la prenda (una vez por foto y color; queda en la caché)
+    if (!guardada) {
+      for (var k3 = 0, px3 = 0; k3 < bd.length; k3 += 4, px3++) {
+        var m3 = tela(k3); if (!m3) continue;
+        var v3 = 1 + trama(px3 % W, (px3 / W) | 0) * 0.07 * m3;
+        bd[k3] = clamp(bd[k3] * v3 + 1.2 * (v3 - 1) * 40, 0, 255); bd[k3 + 1] = clamp(bd[k3 + 1] * v3 + 1.2 * (v3 - 1) * 40, 0, 255); bd[k3 + 2] = clamp(bd[k3 + 2] * v3 + 1.2 * (v3 - 1) * 40, 0, 255);
       }
     }
     if (clave && !guardada) {
@@ -316,9 +340,12 @@ var YuzuMockup = (function () {
         for (var x2 = 0; x2 < r.w; x2++) {
           var X2 = r.x + x2; if (X2 < 0 || X2 >= W) continue;
           var j = (y2 * r.w + x2) * 4, a = dd[j + 3] / 255; if (a <= 0) continue;
+          // Borde semitransparente: ahí suele quedar el halo blanco del recorte. Se afina el borde.
+          if (a < 0.98) { a = clamp((a - 0.2) / 0.78, 0, 1); if (a <= 0) continue; }
           var q = (Y2 * W + X2) * 4;
-          a *= tela(q) * 0.97; if (a <= 0) continue;
+          a *= tela(q) * 0.95; if (a <= 0) continue;
           var f = clamp(luzTela(q) / ref, lo, hi); f = 1 + (f - 1) * fuerza;
+          f *= 1 + trama(X2, Y2) * 0.09;   // el tejido se ve a través de la tinta (DTF sobre algodón)
           bd[q] = bd[q] * (1 - a) + clamp(dd[j] * f, 0, 255) * a;
           bd[q + 1] = bd[q + 1] * (1 - a) + clamp(dd[j + 1] * f, 0, 255) * a;
           bd[q + 2] = bd[q + 2] * (1 - a) + clamp(dd[j + 2] * f, 0, 255) * a;

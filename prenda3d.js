@@ -169,7 +169,11 @@ var YuzuPrenda3D = (function () {
   function sangrar(cv, alfa, hex) {
     var o = document.createElement('canvas'); o.width = W; o.height = H;
     var g = o.getContext('2d'); g.imageSmoothingEnabled = true;
-    g.drawImage(alfa, 0, 0, W, H); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0);
+    g.drawImage(alfa, 0, 0, W, H);
+    // Se come 2 px del borde de la silueta: ahí la foto trae el blanco del fondo mezclado (la línea blanca del contorno)
+    g.globalCompositeOperation = 'destination-in';
+    [[2, 0], [-2, 0], [0, 2], [0, -2]].forEach(function (d) { g.drawImage(alfa, d[0], d[1], W, H); });
+    g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0);
     var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; var tg = tmp.getContext('2d');
     [4, 8, 16, 32, 64].forEach(function (r) {
       tg.clearRect(0, 0, W, H); tg.drawImage(o, 0, 0);
@@ -212,7 +216,23 @@ var YuzuPrenda3D = (function () {
       var grupo = new THREE.Group(); escena.add(grupo);
       var cuerpo = new THREE.Group(); grupo.add(cuerpo);
       var gF = malla(THREE, S, prenda, 'frente'), gB = malla(THREE, S, prenda, 'espalda');
-      function mat() { return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, metalness: 0 }); }
+      // Tela de algodón: brillo «sheen» suave (como el que tiene la tela al rozar la luz) y relieve fino de tejido.
+      // Sin esto la camiseta se ve de plástico.
+      var tejido = (function () {
+        var N = 64, cv = document.createElement('canvas'); cv.width = cv.height = N;
+        var c = cv.getContext('2d'), im = c.createImageData(N, N), s = 98765;
+        for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+          s = (s * 1103515245 + 12345) % 2147483648;
+          var col = Math.sin((x + (y % 2) * 0.5) * Math.PI * 2 / 2.5) * 0.5 + 0.5, v = 110 + col * 90 + (s / 2147483648 - 0.5) * 50, i = (y * N + x) * 4;
+          im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+        }
+        c.putImageData(im, 0, 0);
+        var tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(70, 90);
+        return tx;
+      })();
+      function mat() {
+        return new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, sheen: 0.22, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8a8a8a), bumpMap: tejido, bumpScale: 0.3 });
+      }
       var mF = mat(), mB = mat();
       cuerpo.add(new THREE.Mesh(gF, mF), new THREE.Mesh(gB, mB));
       var altoCm = (S.abajo - S.cuello) * cmPx(prenda);
