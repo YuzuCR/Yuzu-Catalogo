@@ -824,6 +824,13 @@
   })();
 </script>
 <link rel="stylesheet" href="vitrina.css?v=3">
+<style id="vt-estudio-css">
+.vt-opcion.vt-opcion-estudio{position:relative;border-color:#c3c24d;background:linear-gradient(135deg,rgba(195,194,77,.2),rgba(195,194,77,.04) 60%)}
+.vt-opcion.vt-opcion-estudio .vt-op-nuevo{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;line-height:1;background:#c3c24d;color:#0b0b0a;padding:4px 8px;border-radius:99px}
+@media (max-width:1439px){.vt-nav-estudio{display:none}}
+.vt-nav-estudio .nav-top::after{content:'✦';margin-left:5px;color:#c3c24d;font-size:.85em}
+.vt-principal-estudio span{opacity:.8}
+</style>
 </head>
 <body>
 
@@ -971,6 +978,7 @@
       <button class="btn" data-abrir-pers="propio" type="button">Empezar ahora</button>
     </div>
     <div class="vt-pers-opciones">
+      <button class="vt-opcion vt-opcion-estudio" data-abrir-estudio type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span><b>Diseñala vos en el Estudio</b><span>Texto en arco, efectos, elementos y composiciones que se arman en un toque. La ves puesta mientras la hacés.</span><i class="vt-op-nuevo">Nuevo</i></button>
       <button class="vt-opcion" data-abrir-pers="propio" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><b>Tengo mi diseño</b><span>Subís la imagen y la ves puesta al instante.</span></button>
       <button class="vt-opcion" data-abrir-pers="idea" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><b>Tengo una idea</b><span>Me contás qué querés y yo la diseño.</span></button>
       <button class="vt-opcion" data-abrir-pers="uniformes" type="button"><span class="vt-op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20a5 5 0 0 1 10 0M11 20a5 5 0 0 1 10 0"/></svg></span><b>Uniformes y grupos</b><span>Equipos, empresas y eventos.</span></button>
@@ -1141,6 +1149,10 @@
           <p>Ambos nos llegan por un formulario (Formspree, un servicio de formularios web). No los vendemos ni los compartimos con nadie más.</p>
           <p><strong>Fotos en Instagram.</strong> Si nos etiquetás en Instagram, podemos compartir esa imagen en las reseñas de la página. Si no querés que aparezca, escribinos y la quitamos.</p>
           <p><strong>Estadísticas.</strong> Contamos visitas con GoatCounter, que no usa cookies ni guarda datos personales. Por eso no te mostramos un aviso de cookies.</p>
+          <p><strong>Tu pedido.</strong> Para hacer y enviar tu pieza necesitamos tu nombre, tu número y la dirección de envío: quedan en el chat donde nos los das, y la dirección la recibe Correos de Costa Rica (o el mensajero que elijas) para entregarte. En nuestro registro interno, que es privado, anotamos solo el pedido: qué pieza, talla, color y precio.</p>
+          <p><strong>Si preguntás.</strong> Cuando nos escribís por Instagram o WhatsApp guardamos tu nombre o usuario y qué buscabas, para poder responderte. A veces puede contestarte primero un asistente automático con precios, tallas y tiempos; los pagos y las cotizaciones de personalizadas siempre los confirma una persona.</p>
+          <p><strong>Tu diseño.</strong> El archivo que subís en «Armá tu personalizada» se queda en tu teléfono o computadora hasta que nos lo mandás por WhatsApp. Lo usamos solo para imprimir tu pieza.</p>
+          <p><strong>Tus derechos.</strong> Podés pedirnos ver, corregir o borrar cualquier dato tuyo: es tu derecho por la Ley 8968 de protección de datos de Costa Rica.</p>
           <p><strong>Salirte.</strong> Para que borremos tu correo o tu número, escribinos a <a href="mailto:thisisdiso.info@gmail.com">thisisdiso.info@gmail.com</a> o por WhatsApp.</p>
         </section>
       </div>
@@ -1369,7 +1381,7 @@
 
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9ht"></script>
-<script src="estudio.js?v=9w"></script>
+<script src="estudio.js?v=9x"></script>
 <script src="prenda3d.js?v=13"></script>
 <script>
 /* =====================================================================
@@ -1788,7 +1800,7 @@ function pintarMenus() {
     itemMega('Catálogo', colCols + prodCol, pieCat) +
     link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
     (nOf ? link('Ofertas de hoy', '#/c/ofertas', { ruta: 'ofertas', top: 'vt-destacado vt-rojo' }) : '') +
-    link('Precios', '#/precios') +
+    link('Diseñar', '#/personalizado/estudio', { cls: 'vt-nav-estudio' }) + link('Precios', '#/precios') +
     link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
     link('El taller', '#/taller', { cls: 'vt-nav-x' }) +
@@ -1798,6 +1810,7 @@ function pintarMenus() {
   // ---------- Cajón móvil ----------
   var m = '<div class="vt-cajon-atajos">' +
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
+    '<a class="vt-principal vt-principal-estudio" href="#/personalizado/estudio">Estudio de diseño<span>Armala vos: texto en arco, efectos y plantillas</span></a>' +
     (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · ' + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
@@ -3200,6 +3213,7 @@ function accionesPaleta() {
   var nB = Number(($('bolsaN') && $('bolsaN').textContent) || 0);
   var l = [
     { t: 'Ver todo el catálogo', s: VISIBLES.length + ' piezas del archivo', href: '#/c/todo', ic: IC.todo, k: 'catalogo todo archivo camisetas ver' },
+    { t: 'Estudio de diseño', s: 'Armala vos: texto, efectos y plantillas', attrs: ' data-abrir-estudio', ic: IC.subir, k: 'estudio editor disenar diseñar texto arco efectos plantillas composicion sticker poster crear' },
     { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
     { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
     { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
@@ -3531,7 +3545,7 @@ function estudioLinkHTML() {
 function estudioCardHTML() {
   var hay = PS.archivos.grande || PS.archivos.pecho;
   return '<button type="button" class="estudio-card" data-p-estudio><span class="ec-brillo"></span><span class="ec-ico">✦</span><span class="ec-txt"><strong>' + (hay ? 'Seguir diseñando en el Estudio' : 'Abrir el Estudio de diseño') + '</strong>' +
-    '<span>Capas, texto con fuentes, varita para quitar fondos, contorno sticker, medidas reales en cm y calidad de impresión en vivo.</span></span><span class="ec-flecha">→</span></button>' +
+    '<span>Composiciones que se arman en un toque, texto en arco, efectos de imagen, elementos y varita para quitar fondos. Todo con medidas reales en cm.</span></span><span class="ec-flecha">→</span></button>' +
     '<p class="nota-paso" style="margin:-4px 0 14px">¿Solo querés subir el archivo? Usá las casillas de abajo.</p>';
 }
 function estudioPiezas() { return PS.opc.layout === 'frente' ? ['pechoGrande'] : ['espalda', 'frente']; }
@@ -3851,6 +3865,13 @@ $('pmDescargar').addEventListener('click', function () {
 });
 $('cerrarPers').addEventListener('click', cerrarPers);
 $('persVelo').addEventListener('click', cerrarPers);
+function abrirEstudioListo(n) { try { abrirEstudioPers(); } catch (e) { if (n < 20) setTimeout(function () { abrirEstudioListo(n + 1); }, 150); } }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-abrir-estudio]'); if (!b) return;
+  e.preventDefault();
+  cerrarCajon(); if ($('buscador').classList.contains('abierta')) cerrarBuscador();
+  if (location.hash === '#/personalizado/estudio') { abrirPers({ estilo: 'propio' }); abrirEstudioListo(0); } else location.hash = '#/personalizado/estudio';
+});
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-abrir-pers]');
   if (!b) return;
@@ -4149,7 +4170,9 @@ function enrutar() {
   var destino = null;
   if (partes[0] === 'personalizado') {
     if (!$('vInicio').classList.contains('activa') && !$('vColeccion').classList.contains('activa') && !$('vProducto').classList.contains('activa') && !$('vAyuda').classList.contains('activa')) mostrarVista('vInicio');
-    abrirPers({ estilo: partes[1] || null });
+    var aEst = partes[1] === 'estudio';
+    abrirPers({ estilo: aEst ? 'propio' : (partes[1] || null) });
+    if (aEst) abrirEstudioListo(0);
     return;
   }
   if ($('pers').classList.contains('abierta')) { $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta'); }

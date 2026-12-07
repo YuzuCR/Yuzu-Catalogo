@@ -1199,7 +1199,7 @@
 // 1. UTILITARIOS Y CONFIG
 // ============================================================
 function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function plata(n) { return '₡' + Number(n).toLocaleString('es-CR'); }
 
 var COLORES = [
@@ -2779,16 +2779,19 @@ function leerPedido(txt) {
     }
     if (actual && /^Diseño (al frente|atrás)/i.test(s)) { actual.det = s; return; }
     if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); return; }
-    if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)%\)/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
+    if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
   out.items.forEach(function (it) {
     var p = PRODUCTOS.filter(function (x) { return refDe(x) === it.ref; })[0];
     it.p = p || null;
+    if (p && it.precio) { var lista = (p.enDescuento && p.precioDescuento) ? Math.min(p.precio, p.precioDescuento) : p.precio; if (lista && it.precio < lista * 0.79) out.avisos.push('Ojo: el mensaje dice ' + plata(it.precio) + ' por ' + it.nombre + ' y en el catálogo vale ' + plata(lista) + '. Confirmá el precio antes de aceptar.'); }
     if (!p) out.avisos.push(it.ref + ' no existe en el catálogo (se registra solo con el nombre).');
     if (!it.precio) out.avisos.push('No encontré el precio de ' + it.nombre + '.');
     if (!it.talla || !it.color) out.avisos.push('Falta talla o color en ' + it.nombre + '.');
   });
+  if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
+  if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(suma * (1 - (out.pct || 0) / 100)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
   if (out.tipo === 'personalizada' && out.pers) {
     out.pers.det = [out.pers.distribucion, out.pers.logo ? 'Logo Yuzu: ' + out.pers.logo : '', out.pers.tamanos, out.pers.tallas ? 'Tallas: ' + out.pers.tallas : ''].filter(Boolean).join(' · ');
     if (!out.pers.prenda) out.avisos.push('No encontré la prenda.');
@@ -2846,6 +2849,7 @@ function resumenEntradaHTML(e) {
   } else {
     (d.items || []).forEach(function (i) { h += '<div class="lin"><strong>' + i.cant + ' × ' + esc(i.nombre) + '</strong> <span class="mudo">' + esc(i.ref) + '</span><br><span class="mudo">' + esc([i.prenda, i.color, 'Talla ' + i.talla, i.version].filter(Boolean).join(' · ')) + ' · ' + plata(i.precio) + '</span>' + (i.det ? '<br><span class="mudo">' + esc(i.det) + '</span>' : '') + '</div>'; });
     h += '<div class="lin mudo">' + (d.cupon ? 'Cupón ' + esc(d.cupon) + ' −' + d.pct + '% · ' : '') + 'Total ' + plata(d.total || 0) + '</div>';
+    if (d.avisos && d.avisos.length) h += '<div class="lin" style="color:#ffb454;font-size:12px;line-height:1.5">' + d.avisos.map(function (x) { return '⚠ ' + esc(x); }).join('<br>') + '</div>';
   }
   return h;
 }
@@ -3232,9 +3236,9 @@ $('laminas').addEventListener('click', function (e) {
 $('btnRecargarVentas').addEventListener('click', cargarVentas);
 function ventasEnRango(){ var dias=parseInt($('ventaRango').value,10); if(!dias) return VENTAS; var limite=Date.now()-dias*86400000; return VENTAS.filter(function(v){ var t=new Date(v.fecha).getTime(); return isNaN(t)?true:t>=limite; }); }
 function contar(lista,campo){ var m={}; lista.forEach(function(v){ var k=v[campo]||'—'; m[k]=(m[k]||0)+1; }); return Object.keys(m).map(function(k){ return {k:k,n:m[k]}; }).sort(function(a,b){ return b.n-a.n; }); }
-function bloqueRank(tit,filas,total){ if(!filas.length) return ''; var html='<label style="margin-top:18px;">'+tit+'</label><div class="rank">'; filas.slice(0,6).forEach(function(f){ var pct=total?Math.round(f.n/total*100):0; html+='<div class="rank-fila"><span>'+f.k+'</span><span>'+f.n+' · '+pct+'%</span><div class="rank-barra"><i style="width:'+pct+'%"></i></div></div>'; }); return html+'</div>'; }
+function bloqueRank(tit,filas,total){ if(!filas.length) return ''; var html='<label style="margin-top:18px;">'+tit+'</label><div class="rank">'; filas.slice(0,6).forEach(function(f){ var pct=total?Math.round(f.n/total*100):0; html+='<div class="rank-fila"><span>'+esc(f.k)+'</span><span>'+f.n+' · '+pct+'%</span><div class="rank-barra"><i style="width:'+pct+'%"></i></div></div>'; }); return html+'</div>'; }
 function renderTablero(){ var lista=ventasEnRango(); if(!lista.length){ $('tablero').innerHTML='<p class="mini">Sin ventas en este rango.</p>'; return; } var ingreso=lista.reduce(function(s,v){ return s+(v.precio||0); },0); var costo=lista.reduce(function(s,v){ return s+(v.costo||costoUnitario()); },0); var ganancia=ingreso-costo; var margen=ingreso?Math.round(ganancia/ingreso*100):0; var ticket=Math.round(ingreso/lista.length); var html='<div class="kpis">'+'<div class="kpi"><div class="n">'+lista.length+'</div><div class="q">Piezas</div></div>'+'<div class="kpi"><div class="n">'+plata(ingreso)+'</div><div class="q">Ingreso</div></div>'+'<div class="kpi"><div class="n '+(ganancia>=0?'bueno':'malo')+'">'+plata(ganancia)+'</div><div class="q">Ganancia</div></div>'+'<div class="kpi"><div class="n '+(margen>=30?'bueno':'malo')+'">'+margen+'%</div><div class="q">Margen</div></div>'+'<div class="kpi"><div class="n">'+plata(ticket)+'</div><div class="q">Ticket promedio</div></div>'+'<div class="kpi"><div class="n">'+plata(costoUnitario())+'</div><div class="q">Costo por prenda</div></div>'+'</div>'; html+=bloqueRank('Diseños más vendidos', contar(lista,'nombre'), lista.length); html+=bloqueRank('Tallas', contar(lista,'talla'), lista.length); html+=bloqueRank('Colores', contar(lista,'color'), lista.length); html+=bloqueRank('Canales', contar(lista,'canal'), lista.length); $('tablero').innerHTML=html; }
-function renderListaVentas(){ if(!VENTAS.length){ $('listaVentas').innerHTML='<p class="mini">Sin ventas.</p>'; return; } $('listaVentas').innerHTML=VENTAS.slice(0,40).map(function(v,i){ return '<div class="venta-fila"><div><strong>'+esc(v.nombre)+'</strong>'+(v.pedido?' <span class="meta" style="display:inline">'+esc(v.pedido)+'</span>':'')+'<div class="meta">'+v.fecha+' · '+(v.prenda?esc(v.prenda)+' · ':'')+'Talla '+v.talla+' · '+v.color+(v.version?' · '+esc(v.version):'')+(v.det?' · '+esc(v.det):'')+' · '+v.canal+(v.cupon?' · '+esc(v.cupon):'')+(v.nota?' · '+esc(v.nota):'')+'</div></div><div style="display:flex;align-items:center;gap:6px;"><button class="estado '+estadoDe(v)+'" data-estado-venta="'+i+'" title="Cambiar estado">'+estadoDe(v)+'</button><span>'+plata(v.precio)+'</span><button data-borrar-venta="'+i+'">✕</button></div></div>'; }).join(''); }
+function renderListaVentas(){ if(!VENTAS.length){ $('listaVentas').innerHTML='<p class="mini">Sin ventas.</p>'; return; } $('listaVentas').innerHTML=VENTAS.slice(0,40).map(function(v,i){ return '<div class="venta-fila"><div><strong>'+esc(v.nombre)+'</strong>'+(v.pedido?' <span class="meta" style="display:inline">'+esc(v.pedido)+'</span>':'')+'<div class="meta">'+esc(v.fecha)+' · '+(v.prenda?esc(v.prenda)+' · ':'')+'Talla '+esc(v.talla)+' · '+esc(v.color)+(v.version?' · '+esc(v.version):'')+(v.det?' · '+esc(v.det):'')+' · '+esc(v.canal)+(v.cupon?' · '+esc(v.cupon):'')+(v.nota?' · '+esc(v.nota):'')+'</div></div><div style="display:flex;align-items:center;gap:6px;"><button class="estado '+estadoDe(v)+'" data-estado-venta="'+i+'" title="Cambiar estado">'+estadoDe(v)+'</button><span>'+plata(v.precio)+'</span><button data-borrar-venta="'+i+'">✕</button></div></div>'; }).join(''); }
 $('btnCsv').addEventListener('click', function(){ if(!VENTAS.length){ alert('Sin ventas.'); return; } var cab=['fecha','pedido','estado','producto','categoria','talla','color','precio','costo','ganancia','canal','nota']; var filas=VENTAS.map(function(v){ return [v.fecha,v.pedido||'',estadoDe(v),v.nombre,v.categoria,v.talla,v.color,v.precio,v.costo,(v.precio-v.costo),v.canal,(v.nota||'').replace(/[",\n]/g,' ')]; }); var csv=cab.join(',')+'\n'+filas.map(function(f){ return f.map(function(c){ return '"'+String(c==null?'':c)+'"'; }).join(','); }).join('\n'); var url=URL.createObjectURL(new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'})); var a=document.createElement('a'); a.href=url; a.download='yuzu-ventas-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); });
 
 // ============================================================
