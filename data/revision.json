@@ -1,0 +1,493 @@
+{
+ "actualizado": "2026-12-07",
+ "items": [
+  {
+   "archivo": "ab-008-1793665444728-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793665444728,
+   "nombre": "AB 008",
+   "serie": "Angel Beats"
+  },
+  {
+   "archivo": "aki-010-1793664914021-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793664914021,
+   "nombre": "Aki 010",
+   "serie": "Akira"
+  },
+  {
+   "archivo": "aki-014-1793665063876-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793665063876,
+   "nombre": "Aki 014",
+   "serie": "Akira"
+  },
+  {
+   "archivo": "aot-013-1791839230598-v1-espalda.png",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1791839230598,
+   "nombre": "AoT 013",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "aot-034-1791915723349-v1-espalda.png",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1791915723349,
+   "nombre": "AoT 035",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "aot-049-1791934511529-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1791934511529,
+   "nombre": "AoT 049",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "aot-073-1791995208959-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1791995208959,
+   "nombre": "AoT 073",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "aot-107-1794026888779-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1794026888779,
+   "nombre": "AoT 107",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "aot-117-1794026980851-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1794026980851,
+   "nombre": "AoT 117",
+   "serie": "Attack on Titan"
+  },
+  {
+   "archivo": "b-006-1795144547878-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144547878,
+   "nombre": "B 006",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-010-1795144583258-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Blanco en el borde: puede ser fondo sin quitar",
+   "id": 1795144583258,
+   "nombre": "B 010",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-011-1795144603832-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Blanco en el borde: puede ser fondo sin quitar",
+   "id": 1795144603832,
+   "nombre": "B 011",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-018-1795144693294-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Blanco en el borde: puede ser fondo sin quitar",
+   "id": 1795144693294,
+   "nombre": "B 018",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-021-1795144730205-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Blanco en el borde: puede ser fondo sin quitar",
+   "id": 1795144730205,
+   "nombre": "B 021",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-024-1795144758104-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144758104,
+   "nombre": "B 024",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-025-1795144777376-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144777376,
+   "nombre": "B 025",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-026-1795144797350-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144797350,
+   "nombre": "B 026",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-029-1795144835590-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144835590,
+   "nombre": "B 029",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-030-1795144842988-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144842988,
+   "nombre": "B 030",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-031-1795144860843-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144860843,
+   "nombre": "B 031",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "b-033-1795144874838-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795144874838,
+   "nombre": "B 033",
+   "serie": "Bleach"
+  },
+  {
+   "archivo": "ba-006-1794043748186-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1794043748186,
+   "nombre": "Ba 006",
+   "serie": "Baki"
+  },
+  {
+   "archivo": "ba-007-1794043758487-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1794043758487,
+   "nombre": "Ba 007",
+   "serie": "Baki"
+  },
+  {
+   "archivo": "bc-004-1795143248713-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795143248713,
+   "nombre": "BC 004",
+   "serie": "Black Clover"
+  },
+  {
+   "archivo": "be-005-1795147821931-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795147821931,
+   "nombre": "BE 005",
+   "serie": "Blue Exorcist"
+  },
+  {
+   "archivo": "blu-001-1795149278593-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795149278593,
+   "nombre": "Blu 001",
+   "serie": "Bluelock"
+  },
+  {
+   "archivo": "blu-002-1795149285183-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795149285183,
+   "nombre": "Blu 002",
+   "serie": "Bluelock"
+  },
+  {
+   "archivo": "blu-007-1795149336360-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795149336360,
+   "nombre": "Blu 007",
+   "serie": "Bluelock"
+  },
+  {
+   "archivo": "blu-010-1795149359577-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795149359577,
+   "nombre": "Blu 010",
+   "serie": "Bluelock"
+  },
+  {
+   "archivo": "blu-013-1795149393615-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795149393615,
+   "nombre": "Blu 013",
+   "serie": "Bluelock"
+  },
+  {
+   "archivo": "bnh-008-1796338283592-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338283592,
+   "nombre": "BNH 008",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bnh-012-1796338319841-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338319841,
+   "nombre": "BNH 012",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bnh-015-1796338343398-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338343398,
+   "nombre": "BNH 015",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bnh-032-1796338506204-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338506204,
+   "nombre": "BNH 032",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bnh-040-1796338580692-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338580692,
+   "nombre": "BNH 040",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bnh-050-1796338675849-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796338675849,
+   "nombre": "BNH 050",
+   "serie": "Boku no Hero"
+  },
+  {
+   "archivo": "bsd-001-1796353578401-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1796353578401,
+   "nombre": "BSD 001",
+   "serie": "Bungo Stray Dogs"
+  },
+  {
+   "archivo": "cc-004-1796355206002-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Blanco en el borde: puede ser fondo sin quitar",
+   "id": 1796355206002,
+   "nombre": "CC 004",
+   "serie": "Candy Candy"
+  },
+  {
+   "archivo": "dbz-006-1792602885229-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792602885229,
+   "nombre": "DBZ 006",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-111-1792606400318-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792606400318,
+   "nombre": "DBZ 111",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-117-1792606577156-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792606577156,
+   "nombre": "DBZ 117",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-122-1792606752155-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792606752155,
+   "nombre": "DBZ 122",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-142-1792607344993-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792607344993,
+   "nombre": "DBZ 142",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-204-1792680697736-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792680697736,
+   "nombre": "DBZ 204",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "dbz-207-1792680781745-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1792680781745,
+   "nombre": "DBZ 207",
+   "serie": "Dragon Ball Z"
+  },
+  {
+   "archivo": "ds-007-1793125607823-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793125607823,
+   "nombre": "DS 007",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-015-1793125885447-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793125885447,
+   "nombre": "DS 015",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-050-1793126918220-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793126918220,
+   "nombre": "DS 050",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-055-1793127120320-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793127120320,
+   "nombre": "DS 055",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-065-1793127473917-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793127473917,
+   "nombre": "DS 065",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-066-1793127508035-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793127508035,
+   "nombre": "DS 066",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-072-1793127666389-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793127666389,
+   "nombre": "DS 072",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-076-1793127820058-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793127820058,
+   "nombre": "DS 076",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-090-1793128228061-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793128228061,
+   "nombre": "DS 090",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-104-1793128597190-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793128597190,
+   "nombre": "DS 104",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-111-1793128787414-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793128787414,
+   "nombre": "DS 111",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-122-1793129082567-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793129082567,
+   "nombre": "DS 122",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-134-1793135439522-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793135439522,
+   "nombre": "DS 134",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ds-135-1793135448522-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1793135448522,
+   "nombre": "DS 135",
+   "serie": "Demon Slayer"
+  },
+  {
+   "archivo": "ns-014-1795717064981-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795717064981,
+   "nombre": "NS 014",
+   "serie": "Naruto Shippuden"
+  },
+  {
+   "archivo": "ns-020-1795717151853-v1-espalda.webp",
+   "estado": "pendiente",
+   "motivo": "Fondo de color en el borde: revisá si es a propósito",
+   "id": 1795717151853,
+   "nombre": "NS 020",
+   "serie": "Naruto Shippuden"
+  }
+ ]
+}

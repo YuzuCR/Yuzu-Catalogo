@@ -1090,7 +1090,7 @@
       <div class="ayuda-cuerpo">
         <section class="ayuda-sec" id="ay-como-pedir">
           <span class="dato">01</span><h2>Cómo pedir</h2>
-          <ol>
+          <ol id="txComoPedir">
             <li>Elegí la pieza, el <strong>color</strong> y la <strong>talla</strong>.</li>
             <li>Agregala a la bolsa. Podés sumar varias.</li>
             <li>Tocá <strong>Pedir por WhatsApp</strong>: el mensaje sale armado con todo tu pedido.</li>
@@ -1104,8 +1104,8 @@
         </section>
         <section class="ayuda-sec" id="ay-envios">
           <span class="dato">03</span><h2>Envíos y producción</h2>
-          <p>Cada pieza se imprime cuando la pedís. <strong>Producimos los miércoles</strong> y la entrega toma una semana desde que se confirma el pedido.</p>
-          <p>El envío <strong>ya está incluido</strong> en el precio, a cualquier parte de Costa Rica.</p>
+          <div id="txEnvios"><p>Cada pieza se imprime cuando la pedís. <strong>Producimos los miércoles</strong> y la entrega toma una semana desde que se confirma el pedido.</p>
+          <p>El envío <strong>ya está incluido</strong> en el precio, a cualquier parte de Costa Rica.</p></div>
         </section>
         <section class="ayuda-sec" id="ay-tallas">
           <span class="dato">04</span><h2>Guía de tallas</h2>
@@ -1114,8 +1114,8 @@
         </section>
         <section class="ayuda-sec" id="ay-cuidado">
           <span class="dato">05</span><h2>Cuidado de la prenda</h2>
-          <p>100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.</p>
-          <p>Lavá al revés, con agua fría, y no le pases la plancha encima al diseño.</p>
+          <div id="txCuidado"><p>100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.</p>
+          <p>Lavá al revés, con agua fría, y no le pases la plancha encima al diseño.</p></div>
         </section>
         <section class="ayuda-sec" id="ay-faq">
           <span class="dato">06</span><h2>Preguntas frecuentes</h2>
@@ -1492,6 +1492,15 @@ function precioVigente(p) { if (p._ofDia) return p._ofDia; return (p.enDescuento
 // Ofertas del día: unas pocas piezas rebajadas que cambian solas a medianoche (hora de Costa Rica).
 // Rebaja real sobre el precio de siempre; sin cuenta regresiva. Se configura en el admin (tienda.json → ofertaDia).
 var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
+// Textos editables desde Admin → Inicio → «Textos de la tienda» (un renglón = un paso o un párrafo; **así** = resaltado)
+var TEXTOS = {};
+function mdCorto(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function pintarTextos() {
+  var lineas = function (s) { return String(s || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); };
+  if (TEXTOS.comoPedir && $('txComoPedir')) $('txComoPedir').innerHTML = lineas(TEXTOS.comoPedir).map(function (x) { return '<li>' + mdCorto(x) + '</li>'; }).join('');
+  if (TEXTOS.envios && $('txEnvios')) $('txEnvios').innerHTML = lineas(TEXTOS.envios).map(function (x) { return '<p>' + mdCorto(x) + '</p>'; }).join('');
+  if (TEXTOS.cuidado && $('txCuidado')) $('txCuidado').innerHTML = lineas(TEXTOS.cuidado).map(function (x) { return '<p>' + mdCorto(x) + '</p>'; }).join('');
+}
 function aplicarOfertaDia() {
   PRODUCTOS.forEach(function (p) { delete p._ofDia; });
   if (!OFERTA_DIA.activo || !(OFERTA_DIA.piezas > 0) || !(OFERTA_DIA.pct > 0)) return;
@@ -1598,6 +1607,7 @@ function cargar() {
     if (T.drops && T.drops.actual) DROPS = T.drops;
     if (T.banners && T.banners.length) BANNERS = T.banners;
     if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
+    if (T.textos) { TEXTOS = T.textos; pintarTextos(); }
     INICIO = T.inicio || {};
     var P = T.precios || {};
     PRENDAS.forEach(function (pr) { if (P[pr.id] > 0) pr.precio = Number(P[pr.id]); });
@@ -3533,7 +3543,7 @@ function unoPropioHTML() {
     h += '<div class="campo" style="margin-top:16px"><div class="campo-tit"><span class="dato">Logo de Yuzu</span></div><div class="chips-prenda">' +
       chipOpc('data-p-logo', 'pecho', PS.opc.logo === 'pecho' && !frente, 'En el pecho', frente) + chipOpc('data-p-logo', 'nuca', PS.opc.logo === 'nuca', 'En la nuca') + chipOpc('data-p-logo', 'ninguno', PS.opc.logo === 'ninguno', 'Sin logo') + '</div></div>';
   } else if (tengoPecho) h += '<p class="nota-paso">Con tu detalle en el pecho no va el logo de Yuzu.</p>';
-  h += '<div class="aviso-calidad"><strong>Importante.</strong> Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp <u>antes</u> de producir y no se hace nada sin tu aprobación.</div>';
+  h += '<div class="aviso-calidad">' + (TEXTOS.aviso ? mdCorto(TEXTOS.aviso) : '<strong>Importante.</strong> Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp <u>antes</u> de producir y no se hace nada sin tu aprobación.') + '</div>';
   h += '<div class="pers-3d oculto" id="pers3dCaja"><div class="pers-3d-vista" id="pers3dVivo"></div><div class="pers-3d-pie"><span class="dato">Arrastrá para girarla</span><span class="pers-3d-tallas" id="pers3dTallas"></span></div></div>';
   h += '<div id="persPrev" style="margin-top:16px"></div>';
   h += '<div class="estudio-sec">' + estudioLinkHTML() + '</div>';

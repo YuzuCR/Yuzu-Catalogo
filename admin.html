@@ -415,6 +415,11 @@
   .png-slot .wand:hover { background: var(--yuzu2); }
   .png-slot .wandon { position: absolute; bottom: 3px; left: 3px; font-size: 8px; background: var(--yuzu); color: #111; border-radius: 6px; padding: 1px 5px; display: none; }
   .png-slot.conwand .wandon { display: block; }
+  .rev-lista { display: grid; gap: 10px; }
+  .rev-item { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--linea, #333); border-radius: 12px; }
+  .rev-img { width: 96px; height: 96px; border-radius: 8px; background: repeating-conic-gradient(#3a352c 0 25%, #28251f 0 50%) 0 0/14px 14px; display: grid; place-items: center; overflow: hidden; }
+  .rev-img img { max-width: 100%; max-height: 100%; }
+  .rev-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -664,6 +669,33 @@
         <p class="mini" style="margin-top:0">En el orden en que aparecen en la tienda. Desmarcá lo que no querés mostrar por ahora (no se borra nada).</p>
         <div class="check-lista" id="inicioSecciones"></div>
         <div class="status" id="statusSecciones"></div>
+      </div>
+      <div class="card">
+        <h2>Revisión del día</h2>
+        <p class="mini" style="margin-top:0">Somnia revisa los diseños y marca los que pueden tener el fondo sin quitar. Vos decidís: <b>Dejar</b> (está bien así), <b>Corregir</b> (lo arreglo después) u <b>Ocultar</b> (sale de la tienda, no se borra). Para volver a revisar: <code>python scripts/revisar_disenos.py</code>.</p>
+        <div id="revisionLista" class="rev-lista"></div>
+        <div class="status" id="statusRevision"></div>
+      </div>
+      <div class="card">
+        <h2>Ofertas del día</h2>
+        <p class="mini" style="margin-top:0">Unas pocas piezas rebajadas que cambian solas a medianoche. Si marcás descuentos a mano en el catálogo, mandan esos.</p>
+        <label class="check-row"><input type="checkbox" id="ofActivo"><span>Activar las ofertas del día</span></label>
+        <div class="row"><div><label>Piezas por día</label><input type="number" id="ofPiezas" min="1" max="12" step="1"></div><div><label>Descuento (%)</label><input type="number" id="ofPct" min="5" max="50" step="1"></div></div>
+        <p class="mini" id="ofEjemplo"></p>
+        <button class="btn" id="ofGuardar">Guardar ofertas</button>
+        <div class="status" id="statusOfertas"></div>
+      </div>
+      <div class="card">
+        <h2>Textos de la tienda</h2>
+        <p class="mini" style="margin-top:0">Lo que dice la tienda sobre cómo pedir, pagos, envíos y cuidado. Un renglón = un paso o un párrafo. Para resaltar, poné el texto entre **dos asteriscos**.</p>
+        <label>Cómo pedir (un paso por renglón)</label><textarea id="txComoPedir" rows="5"></textarea>
+        <label>Pago (frase corta)</label><textarea id="txPagoCorto" rows="2"></textarea>
+        <label>Cambios y defectos</label><textarea id="txPagoCambios" rows="3"></textarea>
+        <label>Envíos y producción</label><textarea id="txEnvios" rows="3"></textarea>
+        <label>Cuidado de la prenda</label><textarea id="txCuidado" rows="3"></textarea>
+        <label>Aviso de calidad (en «Armá tu personalizada»)</label><textarea id="txAviso" rows="3"></textarea>
+        <button class="btn" id="txGuardar">Guardar textos</button>
+        <div class="status" id="statusTextos"></div>
       </div>
       <div class="card">
         <h2>Fondo de «Camisetas gráficas»</h2>
@@ -3324,7 +3356,7 @@ function vistaImg(url) { return '<div class="vista" style="' + (url ? 'backgroun
 function inicioSlot(tipo, clave, titulo, url) {
   return '<div class="img-fija">' + vistaImg(url) + '<div><strong>' + esc(titulo) + '</strong><div class="row" style="flex-wrap:wrap">' + botonesImagen(tipo, clave, url) + '</div></div></div>';
 }
-var SECCIONES_INICIO = [['secHistoria', 'Cómo funciona en 3D (después de la portada)'], ['secDestacados', 'Selección de hoy / Destacados'], ['secBanners', 'Series en mosaico'], ['secSeries', 'Chips de series populares'], ['secPrecios', 'Tabla de precios'], ['secDrop', 'Recién salidos'], ['bandaPers', 'Armá tu personalizada'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller'], ['granBanner', 'Banner final «Camisetas gráficas»'], ['secComo', 'Pasos en texto (apagado por defecto: lo cuenta la historia 3D)'], ['marqBloque', 'Cinta de texto (apagada por defecto)']];
+var SECCIONES_INICIO = [['secHistoria', 'Cómo funciona en 3D (después de la portada)'], ['secDestacados', 'Selección de hoy / Destacados'], ['secOfertas', 'Ofertas de hoy'], ['secBanners', 'Series en mosaico'], ['secSeries', 'Chips de series populares'], ['secPrecios', 'Tabla de precios'], ['secDrop', 'Recién salidos'], ['bandaPers', 'Armá tu personalizada'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller'], ['granBanner', 'Banner final «Camisetas gráficas»'], ['secComo', 'Pasos en texto (apagado por defecto: lo cuenta la historia 3D)'], ['marqBloque', 'Cinta de texto (apagada por defecto)']];
 // Igual que OCULTAS_DEF en index.html: apagadas si nunca las tocaste
 var OCULTAS_DEF = { marqBloque: true, secComo: true };
 function seccionOculta(I, k) { return I.ocultar[k] === true || (I.ocultar[k] === undefined && !!OCULTAS_DEF[k]); }
@@ -3343,7 +3375,64 @@ function renderInicio() {
   $('inicioMuro').innerHTML = I.muro.length ? I.muro.map(function (u, i) { return '<div class="im-item"><img src="' + htmlAttr(u) + '"><button class="im-rm" data-ini="muro-quitar" data-clave="' + i + '" title="Quitar">✕</button></div>'; }).join('') : '<p class="mini" style="margin:0">Sin fotos: la sección está oculta en la tienda.</p>';
   $('inicioSecciones').innerHTML = SECCIONES_INICIO.map(function (x) { return '<label class="check-row"><input type="checkbox" data-sec-inicio="' + x[0] + '"' + (seccionOculta(I, x[0]) ? '' : ' checked') + '><span>' + esc(x[1]) + '</span></label>'; }).join('');
   $('heroEtiq').value = I.heroEtiqueta || ''; $('heroTitulo').value = I.heroTitulo || '';
+  renderTextosOfertas(); renderRevision();
 }
+// ---------- Ofertas del día, textos de la tienda y revisión del día ----------
+var TEXTOS_DEF = {
+  comoPedir: 'Elegí la pieza, el **color** y la **talla**.\nAgregala a la bolsa. Podés sumar varias.\nTocá **Pedir por WhatsApp**: el mensaje sale armado con todo tu pedido.\nTe confirmamos por chat y pagás el adelanto para producir.',
+  envios: 'Cada pieza se imprime cuando la pedís. **Producimos los miércoles** y la entrega toma una semana desde que se confirma el pedido.\nEl envío **ya está incluido** en el precio, a cualquier parte de Costa Rica.',
+  cuidado: '100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.\nLavá al revés, con agua fría, y no le pases la plancha encima al diseño.',
+  aviso: '**Importante.** Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp antes de producir y no se hace nada sin tu aprobación.'
+};
+var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', cambios: 'Si la impresión sale con un defecto, la reponemos sin costo. Como se hace a pedido, no hay cambios por talla: usá la calculadora de talla antes de pedir.' };
+function renderTextosOfertas() {
+  var O = Object.assign({ activo: true, piezas: 3, pct: 15 }, TIENDA.ofertaDia || {});
+  $('ofActivo').checked = !!O.activo; $('ofPiezas').value = O.piezas; $('ofPct').value = O.pct;
+  var ej = function () { var pc = Number($('ofPct').value) || 0; $('ofEjemplo').textContent = 'Ejemplo: ₡17 500 queda en ₡' + (Math.round(17500 * (1 - pc / 100) / 100) * 100).toLocaleString('es-CR') + '.'; };
+  ej(); $('ofPct').oninput = ej;
+  var X = Object.assign({}, TEXTOS_DEF, TIENDA.textos || {}), P = Object.assign({}, PAGO_DEF, TIENDA.pago || {});
+  $('txComoPedir').value = X.comoPedir; $('txEnvios').value = X.envios; $('txCuidado').value = X.cuidado; $('txAviso').value = X.aviso;
+  $('txPagoCorto').value = P.corto; $('txPagoCambios').value = P.cambios;
+}
+document.addEventListener('click', function (e) {
+  if (e.target.id === 'ofGuardar') {
+    TIENDA.ofertaDia = { activo: $('ofActivo').checked, piezas: Math.max(1, Math.min(12, Number($('ofPiezas').value) || 3)), pct: Math.max(5, Math.min(50, Number($('ofPct').value) || 15)) };
+    inicioGuardar('Ofertas guardadas.', 'statusOfertas');
+  } else if (e.target.id === 'txGuardar') {
+    TIENDA.textos = { comoPedir: $('txComoPedir').value.trim(), envios: $('txEnvios').value.trim(), cuidado: $('txCuidado').value.trim(), aviso: $('txAviso').value.trim() };
+    TIENDA.pago = Object.assign({}, TIENDA.pago || {}, { corto: $('txPagoCorto').value.trim(), cambios: $('txPagoCambios').value.trim() });
+    inicioGuardar('Textos guardados.', 'statusTextos');
+  }
+});
+var REVISION = null;
+function renderRevision() {
+  var cont = $('revisionLista'); if (!cont) return;
+  var pintar = function () {
+    var l = (REVISION && REVISION.items || []).filter(function (x) { return x.estado === 'pendiente'; });
+    l.sort(function (a, b) { return (/Blanco/.test(b.motivo) ? 1 : 0) - (/Blanco/.test(a.motivo) ? 1 : 0); });
+    var hoy = l.slice(0, 8);
+    cont.innerHTML = hoy.length ? '<p class="mini">' + l.length + ' por revisar · hoy te muestro ' + hoy.length + '</p>' + hoy.map(function (x) {
+      return '<div class="rev-item"><div class="rev-img"><img loading="lazy" src="images/disenos/' + htmlAttr(x.archivo) + '"></div><div class="rev-txt"><b>' + esc(x.nombre || x.archivo) + '</b><span>' + esc(x.serie || '') + '</span><span class="mini">' + esc(x.motivo) + '</span>' +
+        '<div class="row" style="margin-top:6px"><button class="btn btn-sec btn-sm" data-rev="ok" data-a="' + htmlAttr(x.archivo) + '">Dejar</button><button class="btn btn-sec btn-sm" data-rev="corregir" data-a="' + htmlAttr(x.archivo) + '">Corregir</button><button class="btn btn-sm" style="background:#c8412f;border-color:#c8412f;color:#fff" data-rev="oculta" data-a="' + htmlAttr(x.archivo) + '">Ocultar</button></div></div></div>';
+    }).join('') : '<p class="mini">Nada pendiente. Todo revisado.</p>';
+  };
+  if (REVISION) { pintar(); return; }
+  fetch('data/revision.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : { items: [] }; }).catch(function () { return { items: [] }; }).then(function (d) { REVISION = d; pintar(); });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-rev]'); if (!b || !REVISION) return;
+  var est = b.getAttribute('data-rev'), arch = b.getAttribute('data-a'), it = REVISION.items.filter(function (x) { return x.archivo === arch; })[0]; if (!it) return;
+  it.estado = est; it.decidido = new Date().toISOString().slice(0, 10);
+  var cad = Promise.resolve();
+  if (est === 'oculta' && it.id != null) {
+    var i = PRODUCTOS.findIndex(function (p) { return String(p.id) === String(it.id); });
+    if (i !== -1 && !PRODUCTOS[i].oculto) cad = Promise.resolve(alternarVisible(i));
+  }
+  statusDe('statusRevision', 'loading', 'Guardando…');
+  cad.then(function () { return guardarJSON('data/revision.json', REVISION, 'Revisión: ' + (it.nombre || arch) + ' → ' + est); })
+    .then(function () { statusDe('statusRevision', 'ok', (est === 'ok' ? 'Queda como está: ' : est === 'corregir' ? 'Anotado para corregir: ' : 'Oculta de la tienda: ') + (it.nombre || arch)); renderRevision(); })
+    .catch(function (er) { statusDe('statusRevision', 'err', er.message); });
+});
 function inicioGuardar(msg, st) {
   st = st || 'statusInicio';
   statusDe(st, 'loading', 'Guardando…');
