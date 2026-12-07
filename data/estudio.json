@@ -355,7 +355,7 @@
             "Antes de enviar, publicar, pagar o borrar algo, me pide permiso con un botón."
           ],
           "herramientas": "Python, Whisper, Telegram y Claude",
-          "imagen": "images/estudio/somnia-v2.webp",
+          "imagen": "images/estudio/somnia-v2.webp?v=2",
           "alt": "Centro de Mando con las tareas del día, un mensaje de Somnia en Telegram pidiendo permiso para programar un reel y una orden por voz",
           "enlaces": [],
           "zona": [
@@ -405,7 +405,7 @@
               "alt": "Pestaña Agentes del Centro de Mando: tarjetas de Yuzu, Director de Reels, VEGAS, Buscador y más, cada una con un campo para delegar una tarea"
             },
             {
-              "imagen": "images/estudio/cdm-hoy.webp",
+              "imagen": "images/estudio/cdm-hoy.webp?v=2",
               "texto": "Hoy · tres post-its y su versión mínima",
               "alt": "Pestaña Hoy del Centro de Mando con tres post-its del día"
             },
