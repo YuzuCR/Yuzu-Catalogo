@@ -99,7 +99,7 @@
     o += '<g transform="translate(0 ' + n(-liftI / K) + ')">' + ruta(M.piernaI) + '</g>';
     o += '<g transform="translate(0 ' + n(-liftD / K) + ')">' + ruta(M.piernaD) + '</g>';
     o += '<g transform="' + arriba + '">';
-    o += '<path class="tela" d="' + M.camiseta + '"/>' + ruta(M.cuerpo) + ruta(M.cabeza) + (OJOS[ojos] || OJOS.pastilla);
+    o += '<path class="tela" d="' + M.camiseta + '"/>' + ruta(M.cuerpo) + ruta(M.cabeza) + (OJOS[ojos] || OJOS.xchica);
     o += '<g transform="rotate(' + n(gorro) + ' ' + PX + ' 330)">' + ruta(M.gorro) + '</g>';
     o += '</g></g>';
     if (carga) o += camiseta(x, SUELO - b - 21, 0.95, carga === 'estampada');
@@ -144,7 +144,7 @@
     else if (fase === 'suelta') { mira = -1; brazos = k < .5 ? 'carga' : 'agacha'; carga = k < .5 ? 'estampada' : null; }
     if (enPlancha) o += '<g>' + camiseta(G.xPl - 2, SUELO - 27, 0.75, enPlancha === 'estampada') + '</g>';
     o += plancha(G.xPl, cierre, calor);
-    var ojos = fase === 'calor' ? 'x' : fase === 'sube' ? 'xchica' : ((ms % 3400) < 150 ? 'cerrados' : 'pastilla');
+    var ojos = fase === 'calor' ? 'x' : fase === 'sube' ? 'pastilla' : ((ms % 3400) < 150 ? 'cerrados' : 'xchica'); // ojos de siempre: las x chicas (la favorita de Andre)
     var vel = (fase === 'ida' || fase === 'vuelta') ? 1 : 0;
     o += mini(x, mira, paso, brazos, carga, ojos, vel);
     g.innerHTML = o;
