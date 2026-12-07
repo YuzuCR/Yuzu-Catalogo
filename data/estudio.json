@@ -209,13 +209,13 @@
         },
         {
           "titulo": "SANTA ROSA SCHOOL",
-          "descripcion": "Photoshop - Illustrator",
+          "descripcion": "Photoshop - Illustrator - Gemini (Gems & Labs)",
           "enlace": "https://www.behance.net/gallery/255123279/SANTA-ROSA-SCHOOL",
           "imagen": "https://mir-s3-cdn-cf.behance.net/projects/max_808/843c46255123279.Y3JvcCwxNDAwLDEwOTUsMCw1NzU1.jpg",
           "estadistica": "",
           "tipo": "behance",
           "align": "left",
-          "sinIA": true
+          "sinIA": false
         },
         {
           "titulo": "MINI OUTLET GIRASOLD",
