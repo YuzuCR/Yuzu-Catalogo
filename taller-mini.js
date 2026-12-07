@@ -94,18 +94,20 @@
     // cabeza grande: solo la parte que asoma bajo el gorro
     var cy = g - 45, f = 1.2, by = g - 54, ty = g - 79; // f: la cara mira un poquito hacia donde camina
     o += '<path d="M-13.2 ' + n(by) + ' A16 16 0 1 0 13.2 ' + n(by) + '"/>';
+    // orejitas a los lados
+    o += '<path d="M-15.6 ' + n(cy - 1) + ' C-21 ' + n(cy - 1) + ' -21 ' + n(cy + 9) + ' -14.6 ' + n(cy + 8) + ' M15.6 ' + n(cy - 1) + ' C21 ' + n(cy - 1) + ' 21 ' + n(cy + 9) + ' 14.6 ' + n(cy + 8) + '"/>';
     // cejas en «Y» (la Y de Yuzu): dos arcos que bajan al centro y una línea entre los ojos
     o += '<path d="M' + n(f - 10) + ' ' + n(cy - 1) + ' C' + n(f - 8) + ' ' + n(cy - 7) + ' ' + n(f - 2) + ' ' + n(cy - 7) + ' ' + n(f) + ' ' + n(cy + 1) + ' C' + n(f + 2) + ' ' + n(cy - 7) + ' ' + n(f + 8) + ' ' + n(cy - 7) + ' ' + n(f + 10) + ' ' + n(cy - 1) + ' M' + n(f) + ' ' + n(cy + 1) + ' L' + n(f) + ' ' + n(cy + 10) + '" stroke-width="2.2"/>';
     var ey = cy + 2;
     if (ojos === 'x') {
       [-5, 5].forEach(function (d) { var ex = f + d, yy = ey + 3.5; o += '<path d="M' + n(ex - 2.6) + ' ' + n(yy - 2.6) + ' L' + n(ex + 2.6) + ' ' + n(yy + 2.6) + ' M' + n(ex + 2.6) + ' ' + n(yy - 2.6) + ' L' + n(ex - 2.6) + ' ' + n(yy + 2.6) + '" stroke-width="2.2"/>'; });
     } else if (ojos === 'cerrados') {
-      o += '<path d="M' + n(f - 7.4) + ' ' + n(ey + 4.5) + ' L' + n(f - 2.6) + ' ' + n(ey + 4.5) + ' M' + n(f + 2.6) + ' ' + n(ey + 4.5) + ' L' + n(f + 7.4) + ' ' + n(ey + 4.5) + '"/>';
+      o += '<path d="M' + n(f - 8.4) + ' ' + n(ey + 4.5) + ' L' + n(f - 2.8) + ' ' + n(ey + 4.5) + ' M' + n(f + 2.8) + ' ' + n(ey + 4.5) + ' L' + n(f + 8.4) + ' ' + n(ey + 4.5) + '" stroke-width="3"/>';
     } else {
       o += '<rect x="' + n(f - 7.4) + '" y="' + n(ey) + '" width="4.6" height="7.6" rx="2.1"/><rect x="' + n(f + 2.8) + '" y="' + n(ey) + '" width="4.6" height="7.6" rx="2.1"/>';
     }
     // cachetes en rulito
-    o += '<path d="M' + n(f - 9.5) + ' ' + n(cy + 11) + ' q1.6 1.8 3.4 0 M' + n(f + 6.1) + ' ' + n(cy + 11) + ' q1.6 1.8 3.4 0"/>';
+    o += '<path d="M' + n(f) + ' ' + n(cy + 10) + ' C' + n(f - 1) + ' ' + n(cy + 12.5) + ' ' + n(f - 4) + ' ' + n(cy + 12.5) + ' ' + n(f - 6) + ' ' + n(cy + 11) + ' M' + n(f) + ' ' + n(cy + 10) + ' C' + n(f + 1) + ' ' + n(cy + 12.5) + ' ' + n(f + 4) + ' ' + n(cy + 12.5) + ' ' + n(f + 6) + ' ' + n(cy + 11) + '" stroke-width="1.4"/>';
     // gorro de lana, más ancho que la cabeza, con costillas onduladas que suben al nudo
     var punta = (camina ? -2.5 : 0) + (camina ? Math.sin(paso * 0.5) : 0);
     o += '<path d="M-17 ' + n(by) + ' Q-17.5 ' + n(by - 9) + ' -13 ' + n(ty + 10) + ' Q' + n(punta - 6) + ' ' + n(ty + 1) + ' ' + n(punta) + ' ' + n(ty) + ' Q' + n(punta + 6) + ' ' + n(ty + 1) + ' 13 ' + n(ty + 10) + ' Q17.5 ' + n(by - 9) + ' 17 ' + n(by) + ' Z"/>';
