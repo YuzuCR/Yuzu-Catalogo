@@ -2,13 +2,13 @@
    MINI ANDRE — un muñequito de trazo blanco que vive en el borde inferior
    de la foto «Se hace aquí mismo»: toma una camiseta lisa, la lleva a la
    plancha, la estampa y vuelve con ella. El borde de la foto es su suelo.
-   Se pausa fuera de pantalla y respeta «reducir movimiento».
+   Se pausa fuera de pantalla.
    ===================================================================== */
 (function () {
   var caja = document.getElementById('detrasFoto');
   if (!caja) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var H = 120, W = 400, SUELO = H - 5;
+  var H = 138, W = 400, SUELO = H - 5;
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'mini-taller');
   svg.setAttribute('aria-hidden', 'true');
@@ -68,34 +68,53 @@
     }
     return o;
   }
-  // El muñequito. paso: fase de caminar (rad); brazos: 'abajo' | 'carga' | 'alto'
-  function mini(x, mira, paso, brazos, carga) {
-    var cad = SUELO - 24, hom = SUELO - 44, cab = SUELO - 54;
-    var bob = brazos === 'quieto' ? 0 : Math.abs(Math.sin(paso)) * 1.6;
-    cad -= bob; hom -= bob; cab -= bob;
-    var a = Math.sin(paso) * 9;
+  // Yuzito: la mascota dibujada por Andre. Gorro de lana con costillas, cejas en «Y»,
+  // ojos de pastilla, cachetes en rulito, camiseta negra, manos de mitón y patitas cortas.
+  // paso: fase de caminar (rad); brazos: 'quieto' | 'carga' | 'alto' | 'agacha'; ojos: 'pastilla' | 'x' | 'cerrados'
+  function mini(x, mira, paso, brazos, carga, ojos, vel) {
+    var gS = SUELO, camina = brazos !== 'quieto' && vel > 0;
+    var b = camina ? Math.abs(Math.sin(paso)) * 2.2 : 0;          // rebote al pisar
+    var g = gS - b;                                                // todo el cuerpo sube con el rebote
+    var liftI = camina ? Math.max(0, Math.sin(paso)) * 3.5 : 0;
+    var liftD = camina ? Math.max(0, -Math.sin(paso)) * 3.5 : 0;
     var o = '<g transform="translate(' + n(x) + ' 0) scale(' + mira + ' 1)">';
-    o += '<circle cx="0" cy="' + n(cab) + '" r="7"/>';                                       // cabeza
-    o += '<path d="M3 ' + n(cab - 2) + ' L5 ' + n(cab - 2) + '"/>';                          // un ojo, mira hacia adelante
-    o += '<path d="M-7 ' + n(cab - 2) + ' Q -2 ' + n(cab - 12) + ' 7 ' + n(cab - 4) + '"/>'; // gorra
-    o += '<path d="M7 ' + n(cab - 4) + ' L12 ' + n(cab - 3) + '"/>';                          // visera
-    o += '<path d="M0 ' + n(cab + 7) + ' L0 ' + n(cad) + '"/>';                               // torso
-    o += '<path d="M0 ' + n(cad) + ' L' + n(a) + ' ' + SUELO + '"/>';                         // pierna
-    o += '<path d="M0 ' + n(cad) + ' L' + n(-a) + ' ' + SUELO + '"/>';                        // pierna
-    if (brazos === 'carga') {
-      o += '<path d="M0 ' + n(hom) + ' L9 ' + n(hom + 8) + ' L17 ' + n(hom + 4) + '"/>';
-      o += '<path d="M0 ' + n(hom) + ' L7 ' + n(hom + 10) + ' L17 ' + n(hom + 8) + '"/>';
-    } else if (brazos === 'alto') {
-      o += '<path d="M0 ' + n(hom) + ' L10 ' + n(hom - 4) + ' L16 ' + n(hom - 12) + '"/>';
-      o += '<path d="M0 ' + n(hom) + ' L8 ' + n(hom - 2) + ' L15 ' + n(hom - 10) + '"/>';
-    } else if (brazos === 'agacha') {
-      o += '<path d="M0 ' + n(hom) + ' L8 ' + n(hom + 12) + ' L14 ' + n(hom + 22) + '"/>';
-      o += '<path d="M0 ' + n(hom) + ' L6 ' + n(hom + 13) + ' L12 ' + n(hom + 23) + '"/>';
+    // patitas (siempre tocan el suelo real cuando no se levantan)
+    o += '<path d="M-8 ' + n(g - 12) + ' L-8 ' + n(gS - 3 - liftI) + ' Q-8 ' + n(gS - liftI) + ' -5 ' + n(gS - liftI) + ' L-2 ' + n(gS - liftI) + ' Q1 ' + n(gS - liftI) + ' 1 ' + n(gS - 3 - liftI) + ' L1 ' + n(g - 12) + '"/>';
+    o += '<path d="M3 ' + n(g - 12) + ' L3 ' + n(gS - 3 - liftD) + ' Q3 ' + n(gS - liftD) + ' 6 ' + n(gS - liftD) + ' L8 ' + n(gS - liftD) + ' Q11 ' + n(gS - liftD) + ' 11 ' + n(gS - 3 - liftD) + ' L11 ' + n(g - 12) + '"/>';
+    // camiseta negra (como en el dibujo), con borde blanco
+    o += '<path class="lleno" d="M-7 ' + n(g - 31) + ' Q0 ' + n(g - 28.5) + ' 7 ' + n(g - 31) + ' L15 ' + n(g - 25) + ' L12 ' + n(g - 19.5) + ' L10.5 ' + n(g - 20.5) + ' L10.5 ' + n(g - 11) + ' L-10.5 ' + n(g - 11) + ' L-10.5 ' + n(g - 20.5) + ' L-12 ' + n(g - 19.5) + ' L-15 ' + n(g - 25) + ' Z"/>';
+    // manos de mitón
+    var sw = camina ? Math.sin(paso) * 2.5 : 0, mI, mD;
+    if (brazos === 'carga') { mI = [12, g - 24]; mD = [21, g - 22]; }
+    else if (brazos === 'alto') { mI = [14, g - 34]; mD = [19, g - 30]; }
+    else if (brazos === 'agacha') { mI = [11, gS - 7]; mD = [17, gS - 6]; }
+    else { mI = [-15, g - 15 + sw]; mD = [15, g - 15 - sw]; }
+    if (carga) o += camiseta(17, g - 23, 0.8, carga === 'estampada');
+    o += '<circle cx="' + n(mI[0]) + '" cy="' + n(mI[1]) + '" r="4.3"/><circle cx="' + n(mD[0]) + '" cy="' + n(mD[1]) + '" r="4.3"/>';
+    // cabeza grande: solo la parte que asoma bajo el gorro
+    var cy = g - 45, f = 1.2, by = g - 54, ty = g - 79; // f: la cara mira un poquito hacia donde camina
+    o += '<path d="M-13.2 ' + n(by) + ' A16 16 0 1 0 13.2 ' + n(by) + '"/>';
+    // cejas en «Y» (la Y de Yuzu): dos arcos que bajan al centro y una línea entre los ojos
+    o += '<path d="M' + n(f - 10) + ' ' + n(cy - 1) + ' C' + n(f - 8) + ' ' + n(cy - 7) + ' ' + n(f - 2) + ' ' + n(cy - 7) + ' ' + n(f) + ' ' + n(cy + 1) + ' C' + n(f + 2) + ' ' + n(cy - 7) + ' ' + n(f + 8) + ' ' + n(cy - 7) + ' ' + n(f + 10) + ' ' + n(cy - 1) + ' M' + n(f) + ' ' + n(cy + 1) + ' L' + n(f) + ' ' + n(cy + 10) + '" stroke-width="2.2"/>';
+    var ey = cy + 2;
+    if (ojos === 'x') {
+      [-5, 5].forEach(function (d) { var ex = f + d, yy = ey + 3.5; o += '<path d="M' + n(ex - 2.6) + ' ' + n(yy - 2.6) + ' L' + n(ex + 2.6) + ' ' + n(yy + 2.6) + ' M' + n(ex + 2.6) + ' ' + n(yy - 2.6) + ' L' + n(ex - 2.6) + ' ' + n(yy + 2.6) + '" stroke-width="2.2"/>'; });
+    } else if (ojos === 'cerrados') {
+      o += '<path d="M' + n(f - 7.4) + ' ' + n(ey + 4.5) + ' L' + n(f - 2.6) + ' ' + n(ey + 4.5) + ' M' + n(f + 2.6) + ' ' + n(ey + 4.5) + ' L' + n(f + 7.4) + ' ' + n(ey + 4.5) + '"/>';
     } else {
-      o += '<path d="M0 ' + n(hom) + ' L' + n(-a * 0.6) + ' ' + n(hom + 18) + '"/>';
-      o += '<path d="M0 ' + n(hom) + ' L' + n(a * 0.6) + ' ' + n(hom + 18) + '"/>';
+      o += '<rect x="' + n(f - 7.4) + '" y="' + n(ey) + '" width="4.6" height="7.6" rx="2.1"/><rect x="' + n(f + 2.8) + '" y="' + n(ey) + '" width="4.6" height="7.6" rx="2.1"/>';
     }
-    if (carga) o += camiseta(18, hom + 6, 0.8, carga === 'estampada');
+    // cachetes en rulito
+    o += '<path d="M' + n(f - 9.5) + ' ' + n(cy + 11) + ' q1.6 1.8 3.4 0 M' + n(f + 6.1) + ' ' + n(cy + 11) + ' q1.6 1.8 3.4 0"/>';
+    // gorro de lana, más ancho que la cabeza, con costillas onduladas que suben al nudo
+    var punta = (camina ? -2.5 : 0) + (camina ? Math.sin(paso * 0.5) : 0);
+    o += '<path d="M-17 ' + n(by) + ' Q-17.5 ' + n(by - 9) + ' -13 ' + n(ty + 10) + ' Q' + n(punta - 6) + ' ' + n(ty + 1) + ' ' + n(punta) + ' ' + n(ty) + ' Q' + n(punta + 6) + ' ' + n(ty + 1) + ' 13 ' + n(ty + 10) + ' Q17.5 ' + n(by - 9) + ' 17 ' + n(by) + ' Z"/>';
+    [-11, -5.5, 0, 5.5, 11].forEach(function (c, i) {
+      var x0 = c, y0 = by, x1 = punta + c * 0.12, y1 = ty + 2.5, w = (i % 2 ? 1.1 : -1.1);
+      var ym = (y0 + y1) / 2, xm = (x0 + x1) / 2;
+      o += '<path d="M' + n(x0) + ' ' + n(y0) + ' Q' + n((x0 + xm) / 2 + w) + ' ' + n((y0 + ym) / 2) + ' ' + n(xm) + ' ' + n(ym) + ' T' + n(x1) + ' ' + n(y1) + '" stroke-width="1.3"/>';
+    });
+    o += '<circle cx="' + n(punta) + '" cy="' + n(ty - 1.2) + '" r="1.5"/>';
     return o + '</g>';
   }
 
@@ -133,7 +152,9 @@
     else if (fase === 'suelta') { mira = -1; brazos = k < .5 ? 'carga' : 'agacha'; carga = k < .5 ? 'estampada' : null; }
     if (enPlancha) o += '<g>' + camiseta(G.xPl - 2, SUELO - 27, 0.75, enPlancha === 'estampada') + '</g>';
     o += plancha(G.xPl, cierre, calor);
-    o += mini(x, mira, paso, brazos, carga);
+    var ojos = fase === 'calor' ? 'x' : ((ms % 3400) < 140 ? 'cerrados' : 'pastilla');
+    var vel = (fase === 'ida' || fase === 'vuelta') ? 1 : 0;
+    o += mini(x, mira, paso, brazos, carga, ojos, vel);
     g.innerHTML = o;
   }
 
@@ -145,7 +166,7 @@
     raf = requestAnimationFrame(bucle);
   }
   medir();
-  if (reducir) { G = guion(); t0 = 0; cuadro(G.fases[0][1] + 900); return; } // una pose quieta a medio camino
+  // Con «reducir movimiento» igual camina (es pequeño y lento), pero sin rebote exagerado.
   if ('ResizeObserver' in window) new ResizeObserver(function () { var w = W; medir(); if (w !== W) G = null; }).observe(caja);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) {
