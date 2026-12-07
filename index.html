@@ -930,6 +930,14 @@
     <div class="carril" id="carrilDest"><div class="hueco card"></div><div class="hueco card"></div><div class="hueco card"></div></div>
   </section>
 
+  <section class="seccion envoltura oculto vt-ofertas" id="secOfertas" data-riel="Ofertas">
+    <div class="sec-cab">
+      <div><span class="dato">Mañana cambian por otras</span><h2>Ofertas de hoy</h2></div>
+      <div class="sec-der"><a class="btn btn-hueco" href="#/c/ofertas">Ver las ofertas</a></div>
+    </div>
+    <div class="rejilla vt-ofertas-rejilla" id="ofertasInicio"></div>
+  </section>
+
   <section class="seccion envoltura" id="secBanners" data-riel="Series">
     <div class="sec-cab">
       <div><span class="dato">Más de 150 series en el archivo</span><h2>Explorá por serie</h2></div>
@@ -1480,7 +1488,24 @@ function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').repla
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function esManifiesto(p) { return !!p && p.categoria === MANIFIESTO.categoria; }
 function precioNormal(p) { return p.precio || PRECIO_BASE; }
-function precioVigente(p) { return (p.enDescuento && p.precioDescuento) ? p.precioDescuento : precioNormal(p); }
+function precioVigente(p) { if (p._ofDia) return p._ofDia; return (p.enDescuento && p.precioDescuento) ? p.precioDescuento : precioNormal(p); }
+// Ofertas del día: unas pocas piezas rebajadas que cambian solas a medianoche (hora de Costa Rica).
+// Rebaja real sobre el precio de siempre; sin cuenta regresiva. Se configura en el admin (tienda.json → ofertaDia).
+var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
+function aplicarOfertaDia() {
+  PRODUCTOS.forEach(function (p) { delete p._ofDia; });
+  if (!OFERTA_DIA.activo || !(OFERTA_DIA.piezas > 0) || !(OFERTA_DIA.pct > 0)) return;
+  if (VISIBLES.some(function (p) { return p.enDescuento && p.precioDescuento; })) return;   // si hay ofertas puestas a mano, mandan esas
+  var d = new Date(Date.now() - 6 * 3600e3), semilla = 7919 + d.getUTCFullYear() * 1000 + Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
+  var azar = function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; };
+  var l = VISIBLES.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(azar() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; }
+  var series = {}, n = 0;
+  l.forEach(function (p) {
+    if (n >= OFERTA_DIA.piezas || series[p.subcategoria]) return;
+    series[p.subcategoria] = 1; n++;
+    p._ofDia = Math.round(precioNormal(p) * (1 - OFERTA_DIA.pct / 100) / 100) * 100;
+  });
+}
 function enOferta(p) { return precioVigente(p) < precioNormal(p); }
 function esNuevo(p) { return (Date.now() - Number(p.id)) < DIAS_NUEVO * 864e5 && (Date.now() - Number(p.id)) > 0; }
 function hexDe(nombre) { for (var i = 0; i < COLORES.length; i++) if (COLORES[i].name === nombre) return COLORES[i].hex; return '#888'; }
@@ -1572,6 +1597,7 @@ function cargar() {
     if (T.busqueda && T.busqueda.alias) Object.keys(T.busqueda.alias).forEach(function (k) { ALIAS[k] = T.busqueda.alias[k]; });
     if (T.drops && T.drops.actual) DROPS = T.drops;
     if (T.banners && T.banners.length) BANNERS = T.banners;
+    if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
     INICIO = T.inicio || {};
     var P = T.precios || {};
     PRENDAS.forEach(function (pr) { if (P[pr.id] > 0) pr.precio = Number(P[pr.id]); });
@@ -1582,6 +1608,7 @@ function cargar() {
     CATEGORIAS = r[1] || {};
     RESENAS = Array.isArray(r[2]) ? r[2].filter(function (x) { return x && (x.texto || x.captura); }) : [];
     VISIBLES = PRODUCTOS.filter(function (p) { return !p.oculto && !vencido(p); }).sort(ordenDestacados);
+    aplicarOfertaDia();
     // Sin destacados marcados en el admin: orden por defecto «Más nuevos» y sin fila de Destacados en la home (repetía «Recién salidos»)
     if (!VISIBLES.some(function (p) { return p.destacado; })) {
       ORDEN_DEF = 'nuevo'; COL.orden = 'nuevo';
@@ -1715,10 +1742,10 @@ function pintarMenus() {
   var html =
     itemMega('Catálogo', colCols + prodCol, pieCat) +
     link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
+    (nOf ? link('Ofertas de hoy', '#/c/ofertas', { ruta: 'ofertas', top: 'vt-destacado vt-rojo' }) : '') +
     link('Precios', '#/precios') +
     link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
-    (nOf ? link('Ofertas', '#/c/ofertas', { ruta: 'ofertas' }) : '') +
     link('El taller', '#/taller', { cls: 'vt-nav-x' }) +
     link('Estudio', 'estudio.html', { cls: 'vt-nav-x' });
   $('navDesk').innerHTML = html;
@@ -1726,6 +1753,7 @@ function pintarMenus() {
   // ---------- Cajón móvil ----------
   var m = '<div class="vt-cajon-atajos">' +
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
+    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · −' + OFERTA_DIA.pct + ' %</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a></div>';
@@ -1994,6 +2022,12 @@ function pintarInicio() {
     var ocultar = oc[id] === true || (oc[id] === undefined && OCULTAS_DEF[id]);
     if ($(id)) $(id).classList.toggle('oculto', !!ocultar);
   });
+  // Ofertas de hoy (después de la selección)
+  var ofs = VISIBLES.filter(enOferta).slice(0, 4);
+  $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('');
+  $('ofertasInicio').style.setProperty('--n', Math.max(1, ofs.length));
+  $('secOfertas').classList.toggle('oculto', !ofs.length || !!oc.secOfertas);
+  var subOf = $('secOfertas').querySelector('.sec-cab h2'); if (subOf && ofs.length && !ofs.some(function (p) { return p._ofDia; })) { subOf.textContent = 'Ofertas'; $('secOfertas').querySelector('.dato').textContent = 'Precio rebajado, misma prenda'; }
   pintarPrecios();
   if (window.YuzuVitrina) YuzuVitrina.riel();
 }
@@ -2088,7 +2122,7 @@ var COL = { clave: '', lista: [], filtros: { colores: [], impresion: '', min: ''
 function resolverColeccion(a, b) {
   var r = { titulo: '', tituloHTML: '', desc: '', migas: [['Inicio', '#/']], lista: [], cat: null, sub: null, cita: '' };
   if (!a || a === 'todo') { r.titulo = 'Todo el archivo'; r.desc = 'Camisetas oversized · hechas a pedido'; r.lista = VISIBLES.slice(); }
-  else if (a === 'ofertas') { r.titulo = 'Ofertas'; r.desc = 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta); }
+  else if (a === 'ofertas') { var hoyOf = VISIBLES.some(function (p) { return p._ofDia; }); r.titulo = hoyOf ? 'Ofertas de hoy' : 'Ofertas'; r.desc = hoyOf ? 'Rebajadas ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambian por otras.' : 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta); }
   else if (a === 'destacados') { r.titulo = 'Destacados'; r.desc = 'Selección del taller'; r.lista = VISIBLES.filter(function (p) { return p.destacado; }); }
   else if (a === 'espalda') { r.titulo = 'Estampado en espalda'; r.desc = IMPRESION.espalda; r.lista = VISIBLES.filter(function (p) { return p.impresion !== 'pecho'; }); }
   else if (a === 'pecho') { r.titulo = 'Estampado en pecho'; r.desc = IMPRESION.pecho; r.lista = VISIBLES.filter(function (p) { return p.impresion === 'pecho'; }); }

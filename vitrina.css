@@ -427,3 +427,10 @@ html.vt-en-inicio .vt-riel { display: flex; }
   #vInicio .vt-confianza b { font-size: 12px; }
   #vInicio .vt-confianza span { display: none; }
 }
+
+/* Ofertas de hoy */
+.nav-top.vt-rojo::before { background: #e0533d; box-shadow: 0 0 0 3px rgba(224, 83, 61, .22); }
+.vt-cajon-atajos .vt-rojo { border-color: rgba(224, 83, 61, .55); }
+.vt-cajon-atajos .vt-rojo span { color: #e0533d; }
+#vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 960px) { #vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
