@@ -1,5 +1,5 @@
 {
-  "titulo": "Director Creativo",
+  "titulo": "Diseñador gráfico & director creativo",
   "subtitulo": "San José, Costa Rica",
   "descripcion": "Diseño gráfico, dirección de arte y contenido. Trabajo entre la ilustración, el video y la marca: lo que se ve, lo que se dice y lo que se vende son la misma decisión. Y cuando falta una herramienta, la construyo con IA.",
   "cifras": [
@@ -39,7 +39,7 @@
         },
         {
           "titulo": "Anti-Aging Experts CR",
-          "descripcion": "Photoshop - Ilustrator - Sony Vegas Pro",
+          "descripcion": "Photoshop - Illustrator - Sony Vegas Pro",
           "enlace": "https://www.behance.net/gallery/254982017/CLINICA-ANTI-AGING-EXPERTS",
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f851f9254982017.6a932efd1656f.png",
           "estadistica": "",
@@ -58,7 +58,7 @@
           "sinIA": false
         },
         {
-          "titulo": "HOTEL MARRIOT",
+          "titulo": "HOTEL MARRIOTT",
           "descripcion": "Canon EOS Rebel T6 - Adobe Lightroom",
           "enlace": "https://www.behance.net/gallery/254987627/HOTEL-MARRIOT",
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/193008254987627.6a937347dbc98.jpg",
@@ -560,6 +560,10 @@
         {
           "texto": "Correo · thisisdiso.info@gmail.com",
           "url": "mailto:thisisdiso.info@gmail.com?subject=Proyecto%20desde%20tu%20portafolio"
+        },
+        {
+          "texto": "Behance · eilgash",
+          "url": "https://www.behance.net/eilgash"
         }
       ]
     }
