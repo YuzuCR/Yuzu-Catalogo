@@ -81,6 +81,8 @@
     }).join('');
   }
   var OJOS = { pastilla: ruta(M.ojos), x: ojosAlt(M.ojosX, 0.62), cerrados: ojosAlt(M.ojosBarra, 0.55), xchica: ojosAlt(M.ojosx, 1.25) };
+  // La mascota que brinca por el catálogo (mascota-salta.js) usa este mismo dibujo.
+  window.YZ_MASCOTA = { M: M, OJOS: OJOS, PX: PX, PY: PY };
   function mini(x, mira, paso, brazos, carga, ojos, vel) {
     var camina = vel > 0;
     var b = camina ? Math.abs(Math.sin(paso)) * 2.4 : 0;               // rebote, en píxeles de pantalla

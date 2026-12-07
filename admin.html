@@ -678,7 +678,7 @@
       </div>
       <div class="card">
         <h2>Ofertas del día</h2>
-        <p class="mini" style="margin-top:0">Unas pocas piezas rebajadas que cambian solas a medianoche. Si marcás descuentos a mano en el catálogo, mandan esos.</p>
+        <p class="mini" style="margin-top:0">Unas pocas piezas rebajadas que cambian solas a medianoche. Si además marcás descuentos a mano en camisetas seleccionadas, se suman: las tuyas se quedan y las del día se eligen entre las demás.</p>
         <label class="check-row"><input type="checkbox" id="ofActivo"><span>Activar las ofertas del día</span></label>
         <div class="row"><div><label>Piezas por día</label><input type="number" id="ofPiezas" min="1" max="12" step="1"></div><div><label>Descuento (%)</label><input type="number" id="ofPct" min="5" max="50" step="1"></div></div>
         <p class="mini" id="ofEjemplo"></p>
@@ -3037,8 +3037,36 @@ function renderProduccion() {
   if (!pen.length) { $('prodResumen').innerHTML = '<p class="mini">No hay nada por producir. Cuando marqués «Se vendió» en la Bandeja, aparece acá.</p>'; $('prodCompras').innerHTML = ''; return; }
   var porPedido = {};
   pen.forEach(function (v) { var k = v.pedido || 'Sin número'; (porPedido[k] = porPedido[k] || []).push(v); });
-  $('prodResumen').innerHTML = '<p class="mini" style="margin-top:0">' + pen.length + ' pieza(s) en ' + Object.keys(porPedido).length + ' pedido(s).</p>' +
-    Object.keys(porPedido).map(function (k) { var l = porPedido[k]; return '<div class="ped-item"><strong>' + esc(k) + '</strong> <span class="meta">' + esc(l[0].fecha || '') + '</span>' + l.map(function (v) { return '<div class="meta">' + esc(v.nombre) + ' · ' + esc([v.prenda || 'Boxy oversize', v.color, 'Talla ' + v.talla, v.version, v.det].filter(Boolean).join(' · ')) + '</div>'; }).join('') + '</div>'; }).join('');
+  // Vista previa: cada pieza con su mockup (en el color pedido) y el diseño que hay que imprimir
+  var piezaHTML = function (v) {
+    var prod = v.productoId ? PRODUCTOS.filter(function (x) { return String(x.id) === String(v.productoId); })[0] : null;
+    var fotos = [];
+    if (prod) {
+      var mk = prod.mockups && prod.mockups[v.color]; mk = mk ? (typeof mk === 'string' ? mk : mk[0]) : '';
+      fotos.push({ src: mk || portadaDe(prod), pie: mk ? 'Así queda' : 'Portada (otro color)' });
+      var ver = (prod.versiones || [])[v.versionI >= 0 ? v.versionI : 0] || (prod.versiones || [])[0];
+      if (ver) ['espalda', 'frente', 'pecho', 'lado', 'costado'].forEach(function (c) { if (typeof ver[c] === 'string' && ver[c]) fotos.push({ src: ver[c], pie: 'Diseño · ' + c, dis: 1 }); });
+    }
+    fotos = fotos.filter(function (f) { return f.src; }).slice(0, 3);
+    var datos = [['Prenda', v.prenda || 'Boxy oversize'], ['Color', v.color], ['Talla', v.talla], ['Versión', v.version], ['Detalle', v.det]].filter(function (d) { return d[1]; });
+    return '<div class="prod-pieza">' +
+      '<div class="prod-fotos">' + (fotos.length ? fotos.map(function (f) { return '<a href="' + esc(f.src) + '" target="_blank" rel="noopener" class="' + (f.dis ? 'dis' : '') + '" title="Abrir en grande"><img loading="lazy" src="' + esc(f.src) + '" alt=""><span>' + esc(f.pie) + '</span></a>'; }).join('') :
+        '<div class="prod-sinfoto">' + (v.ref === 'PERS' ? 'Personalizada: el diseño lo manda el cliente por WhatsApp' : 'Sin foto: este diseño ya no está en el catálogo') + '</div>') + '</div>' +
+      '<div class="prod-datos"><strong>' + esc(v.nombre) + '</strong>' + datos.map(function (d) { return '<div><span>' + esc(d[0]) + '</span>' + esc(d[1]) + '</div>'; }).join('') +
+      (prod ? '<a class="prod-ver" href="index.html#/p/' + esc(refDe(prod)) + '" target="_blank" rel="noopener">Ver en la tienda</a>' : '') + '</div></div>';
+  };
+  $('prodResumen').innerHTML = '<p class="mini" style="margin-top:0">' + pen.length + ' pieza(s) en ' + Object.keys(porPedido).length + ' pedido(s). Llegan acá solo cuando alguien toca «Se vendió» en la Bandeja con esta cuenta; la tienda no las agrega sola.</p>' +
+    Object.keys(porPedido).map(function (k) { var l = porPedido[k]; return '<div class="prod-pedido"><div class="prod-cab"><strong>' + esc(k) + '</strong><span>marcado vendido el ' + esc(l[0].fecha || '¿?') + ' · ' + l.length + ' pieza(s)</span><button type="button" class="prod-ir" data-ir-bandeja="1">¿No era venta? Verlo en Bandeja</button><button type="button" class="prod-listo" data-prod-hecho="' + esc(k) + '">Ya lo produje</button></div>' + l.map(piezaHTML).join('') + '</div>'; }).join('');
+  Array.prototype.forEach.call($('prodResumen').querySelectorAll('[data-ir-bandeja]'), function (b) { b.onclick = function () { var chips = document.querySelectorAll('button, a'); for (var i = 0; i < chips.length; i++) if (chips[i].textContent.trim() === 'Bandeja') { chips[i].click(); break; } var f = document.querySelector('[data-bf="vendidos"]'); if (f) f.click(); }; });
+  // Marcar un solo pedido como producido (antes solo se podía marcar todo junto)
+  Array.prototype.forEach.call($('prodResumen').querySelectorAll('[data-prod-hecho]'), function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute('data-prod-hecho'), l = pendientes().filter(function (v) { return (v.pedido || 'Sin número') === k; });
+      if (!l.length || !confirm('¿Marcar ' + l.length + ' pieza(s) de ' + k + ' como producidas?')) return;
+      l.forEach(function (v) { v.estado = 'producido'; });
+      guardarVentas('Producido ' + k, 'statusProd'); renderProduccion();
+    };
+  });
   var grupos = {};
   pen.forEach(function (v) { var k = (v.prenda || 'Boxy oversize') + '|' + v.color + '|' + v.talla; grupos[k] = (grupos[k] || 0) + 1; });
   var orden = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
@@ -3384,7 +3412,7 @@ var TEXTOS_DEF = {
   cuidado: '100% algodón de 190 g. La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse.\nLavá al revés, con agua fría, y no le pases la plancha encima al diseño.',
   aviso: '**Importante.** Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp antes de producir y no se hace nada sin tu aprobación.'
 };
-var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
+var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function renderTextosOfertas() {
   var O = Object.assign({ activo: true, piezas: 3, pct: 15 }, TIENDA.ofertaDia || {});
   $('ofActivo').checked = !!O.activo; $('ofPiezas').value = O.piezas; $('ofPct').value = O.pct;
@@ -4328,7 +4356,7 @@ $('btnGuardarAlias').addEventListener('click', function () {
 });
 
 // ---------- Pago y cambios (tienda.json → pago) ----------
-var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
+var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%? Apenas lo haga te mando el comprobante por aquí.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function renderPago() {
   var c = Object.assign({}, PAGO_DEF, TIENDA.pago || {});
   $('pagoCorto').value = c.corto; $('pagoMensaje').value = c.mensaje; $('pagoCambios').value = c.cambios;
@@ -5930,6 +5958,28 @@ details.carpeta > summary .n { font-family: var(--mono); font-size: 11px; backgr
 #hoyKpis .kpi[data-ir="numeros"] { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2019V10M10%2019V5M16%2019v-7M22%2019H2%22/%3E%3C/svg%3E"); --c: #18302f; }
 #hoyKpis .kpi[data-ir="productos/Productos"] { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203L3%206l2%204%202-1v11h10V9l2%201%202-4-5-3c-1%202-5%202-6%200z%22/%3E%3C/svg%3E"); --c: #2c2a15; }
 #hoyKpis .kpi[data-ir="numeros"]:nth-of-type(5) { --c: #1e2b22; } #hoyKpis .kpi[data-ir="numeros"]:nth-of-type(6) { --c: #33300f; }
+
+  /* Producción: vista previa de cada pieza por producir */
+  .prod-pedido { border-top: 1px solid var(--linea); padding: 14px 0 4px; }
+  .prod-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+  .prod-cab strong { font-size: 15px; letter-spacing: .02em; }
+  .prod-cab span { color: var(--mudo); font-size: 12px; }
+  .prod-listo { border: 1px solid var(--linea); background: none; color: inherit; font: inherit; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .prod-listo:hover { background: var(--yuzu, #c3c24d); color: #0b0b0a; border-color: transparent; }
+  .prod-ir { margin-left: auto; background: none; border: 0; padding: 0; color: var(--mudo); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .prod-pieza { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+  .prod-fotos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .prod-fotos a { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: #0c0c0c; aspect-ratio: 3 / 4; }
+  .prod-fotos a.dis { background: #1b1b1b; background-image: linear-gradient(45deg, #242424 25%, transparent 25%, transparent 75%, #242424 75%), linear-gradient(45deg, #242424 25%, transparent 25%, transparent 75%, #242424 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+  .prod-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prod-fotos a.dis img { object-fit: contain; padding: 8px; }
+  .prod-fotos span { position: absolute; left: 6px; bottom: 6px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 10px; }
+  .prod-sinfoto { border: 1px dashed var(--linea); border-radius: 12px; padding: 18px 14px; color: var(--mudo); font-size: 12px; }
+  .prod-datos strong { display: block; font-size: 17px; margin-bottom: 6px; }
+  .prod-datos div { font-size: 13px; padding: 4px 0; border-bottom: 1px solid var(--linea); }
+  .prod-datos div span { display: inline-block; min-width: 68px; color: var(--mudo); font-size: 11px; }
+  .prod-ver { display: inline-block; margin-top: 8px; font-size: 12px; color: inherit; }
+  @media (max-width: 620px) { .prod-pieza { grid-template-columns: 1fr; } }
 </style>
 <script id="yzs-js">
 (function () {

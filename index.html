@@ -981,7 +981,7 @@
     <div class="sec-cab"><div><span class="dato">Así de simple</span><h2>Cómo funciona</h2></div></div>
     <ol class="pasos">
       <li><strong>Elegís</strong><span>Un diseño del archivo o el tuyo, con prenda, color y talla.</span></li>
-      <li><strong>Pedís por WhatsApp</strong><span>Te confirmamos el pedido. <span data-pago="corto">Pagás 50% por SINPE Móvil para producir y el resto antes del envío.</span></span></li>
+      <li><strong>Pedís por WhatsApp</strong><span>Te confirmamos el pedido. <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></span></li>
       <li><strong>Llega en una semana</strong><span>Producimos los miércoles. El envío ya está incluido a todo Costa Rica.</span></li>
     </ol>
   </section>
@@ -1097,12 +1097,12 @@
             <li>Elegí la pieza, el <strong>color</strong> y la <strong>talla</strong>.</li>
             <li>Agregala a la bolsa. Podés sumar varias.</li>
             <li>Tocá <strong>Pedir por WhatsApp</strong>: el mensaje sale armado con todo tu pedido.</li>
-            <li>Te confirmamos por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil para producir y el resto antes del envío.</span></li>
+            <li>Te confirmamos por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></li>
           </ol>
         </section>
         <section class="ayuda-sec" id="ay-pagos">
           <span class="dato">02</span><h2>Pagos y cambios</h2>
-          <p><strong>Pago:</strong> <span data-pago="corto">Pagás 50% por SINPE Móvil para producir y el resto antes del envío.</span></p>
+          <p><strong>Pago:</strong> <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></p>
           <p><strong>Cambios:</strong> <span data-pago="cambios">Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.</span></p>
         </section>
         <section class="ayuda-sec" id="ay-envios">
@@ -1126,7 +1126,7 @@
         </section>
         <section class="ayuda-sec" id="ay-terminos">
           <span class="dato">07</span><h2>Términos de venta</h2>
-          <p><strong>Pedido.</strong> Cada pieza se imprime cuando la pedís. El pedido queda confirmado cuando recibimos el adelanto por SINPE Móvil y lo confirmamos por WhatsApp; el resto se paga antes del envío.</p>
+          <p><strong>Pedido.</strong> Cada pieza se imprime cuando la pedís. El pedido queda confirmado cuando hacés el adelanto por SINPE Móvil, nos mandás el comprobante por WhatsApp y te lo confirmamos en ese mismo chat; el resto se paga antes del envío.</p>
           <p><strong>Precios.</strong> En colones costarricenses y con el envío incluido. El precio que vale es el que ves al pedir; las ofertas del día duran ese día.</p>
           <p><strong>Envío.</strong> Toda compra incluye envío gratis por Correos de Costa Rica a cualquier parte del país. Si preferís otro servicio de mensajería, la coordinación y cualquier inconveniente con ese servicio quedan fuera de nuestra responsabilidad.</p>
           <p><strong>Defectos.</strong> Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp. Te compensamos con un <strong>2x1 en camisetas sin mangas con diseño mediano adelante</strong> en tu siguiente compra.</p>
@@ -1363,7 +1363,7 @@
     <div class="total"><span class="dato">Total</span><span class="total-n" id="bolsaTotal">&#8353;0</span></div>
     <p class="bolsa-corte oculto" data-corte="linea"></p>
     <button class="btn btn-ancho" id="btnPedir">Pedir por WhatsApp</button>
-    <p class="dato nota">Te confirmamos el pedido por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil para producir y el resto antes del envío.</span></p>
+    <p class="dato nota">Te confirmamos el pedido por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></p>
   </div>
 </aside>
 
@@ -1462,7 +1462,7 @@ var COLORES = [
 ];
 
 // Pago y cambios: valores por defecto; el admin los cambia en Tienda → Urgencia → Pago y cambios (tienda.json → pago)
-var PAGO = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
+var PAGO = { corto: 'Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%? Apenas lo haga te mando el comprobante por aquí.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function pintarPago() {
   var n = document.querySelectorAll('[data-pago]'); for (var i = 0; i < n.length; i++) n[i].textContent = PAGO[n[i].getAttribute('data-pago')] || '';
 }
@@ -1529,18 +1529,24 @@ function pintarTextos() {
 function aplicarOfertaDia() {
   PRODUCTOS.forEach(function (p) { delete p._ofDia; });
   if (!OFERTA_DIA.activo || !(OFERTA_DIA.piezas > 0) || !(OFERTA_DIA.pct > 0)) return;
-  if (VISIBLES.some(function (p) { return p.enDescuento && p.precioDescuento; })) return;   // si hay ofertas puestas a mano, mandan esas
+  // Las rebajas puestas a mano (camisetas seleccionadas) se quedan: las del día se SUMAN, eligiendo entre las que no están rebajadas.
   var d = new Date(Date.now() - 6 * 3600e3), semilla = 7919 + d.getUTCFullYear() * 1000 + Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
   var azar = function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; };
   var l = VISIBLES.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(azar() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; }
   var series = {}, n = 0;
   l.forEach(function (p) {
-    if (n >= OFERTA_DIA.piezas || series[p.subcategoria]) return;
+    if (n >= OFERTA_DIA.piezas || series[p.subcategoria] || (p.enDescuento && p.precioDescuento)) return;
     series[p.subcategoria] = 1; n++;
     p._ofDia = Math.round(precioNormal(p) * (1 - OFERTA_DIA.pct / 100) / 100) * 100;
   });
 }
 function enOferta(p) { return precioVigente(p) < precioNormal(p); }
+// «−15 %» si todas las ofertas rebajan lo mismo; «hasta −20 %» si hay mezcla (las del día + las seleccionadas)
+function pctOfertas() {
+  var min = 100, max = 0;
+  VISIBLES.filter(enOferta).forEach(function (p) { var x = Math.round((1 - precioVigente(p) / precioNormal(p)) * 100); if (x < min) min = x; if (x > max) max = x; });
+  return max ? (min === max ? '−' + max + ' %' : 'hasta −' + max + ' %') : '';
+}
 function esNuevo(p) { return (Date.now() - Number(p.id)) < DIAS_NUEVO * 864e5 && (Date.now() - Number(p.id)) > 0; }
 function hexDe(nombre) { for (var i = 0; i < COLORES.length; i++) if (COLORES[i].name === nombre) return COLORES[i].hex; return '#888'; }
 function evento(n, d) { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'evento/' + n + (d && (d.method || d.ref || d.talla) ? '/' + (d.method || d.ref || d.talla) : ''), title: n, event: true }); } catch (e) {} }
@@ -1792,7 +1798,7 @@ function pintarMenus() {
   // ---------- Cajón móvil ----------
   var m = '<div class="vt-cajon-atajos">' +
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
-    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · −' + OFERTA_DIA.pct + ' %</span></a>' : '') +
+    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · ' + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a></div>';
@@ -2162,7 +2168,7 @@ var COL = { clave: '', lista: [], filtros: { colores: [], impresion: '', min: ''
 function resolverColeccion(a, b) {
   var r = { titulo: '', tituloHTML: '', desc: '', migas: [['Inicio', '#/']], lista: [], cat: null, sub: null, cita: '' };
   if (!a || a === 'todo') { r.titulo = 'Todo el archivo'; r.desc = 'Camisetas oversized · hechas a pedido'; r.lista = VISIBLES.slice(); }
-  else if (a === 'ofertas') { var hoyOf = VISIBLES.some(function (p) { return p._ofDia; }); r.titulo = hoyOf ? 'Ofertas de hoy' : 'Ofertas'; r.desc = hoyOf ? 'Rebajadas ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambian por otras.' : 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta); }
+  else if (a === 'ofertas') { var hoyOf = VISIBLES.some(function (p) { return p._ofDia; }); r.titulo = hoyOf ? 'Ofertas de hoy' : 'Ofertas'; var fijas = VISIBLES.some(function (p) { return !p._ofDia && enOferta(p); }); r.desc = hoyOf ? (fijas ? 'Las del día (' + OFERTA_DIA.pct + ' %) cambian mañana; las seleccionadas siguen mientras dure la promo.' : 'Rebajadas ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambian por otras.') : 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta).sort(function (x, y) { return (y._ofDia ? 1 : 0) - (x._ofDia ? 1 : 0); }); }
   else if (a === 'destacados') { r.titulo = 'Destacados'; r.desc = 'Selección del taller'; r.lista = VISIBLES.filter(function (p) { return p.destacado; }); }
   else if (a === 'espalda') { r.titulo = 'Estampado en espalda'; r.desc = IMPRESION.espalda; r.lista = VISIBLES.filter(function (p) { return p.impresion !== 'pecho'; }); }
   else if (a === 'pecho') { r.titulo = 'Estampado en pecho'; r.desc = IMPRESION.pecho; r.lista = VISIBLES.filter(function (p) { return p.impresion === 'pecho'; }); }
@@ -4305,7 +4311,8 @@ cargar();
 cargarBoletin();
 </script>
 <script src="motion.js?v=10"></script>
-<script src="taller-mini.js?v=5" defer></script>
+<script src="taller-mini.js?v=6" defer></script>
+<script src="mascota-salta.js?v=1" defer></script>
 <script src="vitrina.js?v=2"></script>
 </body>
 </html>
