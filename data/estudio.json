@@ -400,17 +400,17 @@
           ],
           "capturas": [
             {
-              "imagen": "images/estudio/cdm-agentes.webp",
+              "imagen": "images/estudio/cdm-agentes.webp?v=2",
               "texto": "Centro de Mando · agentes y cola de órdenes",
               "alt": "Pestaña Agentes del Centro de Mando: tarjetas de Yuzu, Director de Reels, VEGAS, Buscador y más, cada una con un campo para delegar una tarea"
             },
             {
-              "imagen": "images/estudio/cdm-hoy.webp?v=2",
+              "imagen": "images/estudio/cdm-hoy.webp?v=3",
               "texto": "Hoy · tres post-its y su versión mínima",
               "alt": "Pestaña Hoy del Centro de Mando con tres post-its del día"
             },
             {
-              "imagen": "images/estudio/cdm-tablero.webp",
+              "imagen": "images/estudio/cdm-tablero.webp?v=2",
               "texto": "Tablero · lo que Somnia tacha cuando termina",
               "alt": "Tablero de post-its de colores del Centro de Mando"
             }
