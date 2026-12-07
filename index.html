@@ -1111,7 +1111,7 @@
         <section class="ayuda-sec" id="ay-pagos">
           <span class="dato">02</span><h2>Pagos y cambios</h2>
           <p><strong>Pago:</strong> <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></p>
-          <p><strong>Cambios:</strong> <span data-pago="cambios">Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.</span></p>
+          <p><strong>Defectos y cancelación:</strong> <span data-pago="cambios">Si tu pieza llega con un defecto de impresión o de la prenda, mandanos una foto por WhatsApp dentro de los 30 días hábiles desde que la recibiste: te la reponemos sin costo o te devolvemos tu dinero. Podés cancelar dentro de los 8 días desde que confirmamos tu pedido. No hacemos cambios de talla: usá la calculadora de talla antes de pedir.</span></p>
         </section>
         <section class="ayuda-sec" id="ay-envios">
           <span class="dato">03</span><h2>Envíos y producción</h2>
@@ -1137,8 +1137,9 @@
           <p><strong>Pedido.</strong> Cada pieza se imprime cuando la pedís. El pedido queda confirmado cuando hacés el adelanto por SINPE Móvil, nos mandás el comprobante por WhatsApp y te lo confirmamos en ese mismo chat; el resto se paga antes del envío.</p>
           <p><strong>Precios.</strong> En colones costarricenses y con el envío incluido. El precio que vale es el que ves al pedir; las ofertas del día duran ese día.</p>
           <p><strong>Envío.</strong> Toda compra incluye envío gratis por Correos de Costa Rica a cualquier parte del país. Si preferís otro servicio de mensajería, la coordinación y cualquier inconveniente con ese servicio quedan fuera de nuestra responsabilidad.</p>
-          <p><strong>Defectos.</strong> Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp. Te compensamos con un <strong>2x1 en camisetas sin mangas con diseño mediano adelante</strong> en tu siguiente compra.</p>
-          <p><strong>Devoluciones.</strong> No hay devoluciones ni cambios de talla: cada pieza se hace a pedido, con tu talla y tu diseño. Antes de pedir, revisá la <a href="#/ayuda/tallas">guía de tallas</a> o usá la calculadora.</p>
+          <p><strong>Defectos.</strong> Si tu pieza llega con un defecto de impresión o de la prenda, mandanos una foto por WhatsApp dentro de los 30 días hábiles desde que la recibiste: te la reponemos sin costo o te devolvemos tu dinero, vos elegís.</p>
+          <p><strong>Cancelación.</strong> Podés cancelar y recibir tu dinero dentro de los 8 días desde que confirmamos tu pedido (derecho de retracto, Ley 7472). No hacemos cambios de talla: revisá la <a href="#/ayuda/tallas">guía</a> antes de pedir.</p>
+          <p><strong>Tu diseño.</strong> Al subir una imagen declarás que tenés derecho a usarla. Podemos rechazar pedidos con marcas, personajes o imágenes de terceros sin permiso.</p>
           <p><strong>Durabilidad.</strong> Estimamos entre 100 y 120 lavadas para el estampado DTF (transferencia directa a película) si seguís los <a href="#/ayuda/cuidado">cuidados</a>. Es un estimado, no una garantía.</p>
           <p><strong>Contacto.</strong> <a href="https://wa.me/50661984904" target="_blank" rel="noopener">WhatsApp 6198 4904</a> o <a href="mailto:thisisdiso.info@gmail.com">thisisdiso.info@gmail.com</a>.</p>
         </section>
@@ -1474,7 +1475,7 @@ var COLORES = [
 ];
 
 // Pago y cambios: valores por defecto; el admin los cambia en Tienda → Urgencia → Pago y cambios (tienda.json → pago)
-var PAGO = { corto: 'Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%? Apenas lo haga te mando el comprobante por aquí.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
+var PAGO = { corto: 'Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%? Apenas lo haga te mando el comprobante por aquí.', cambios: 'Si tu pieza llega con un defecto de impresión o de la prenda, mandanos una foto por WhatsApp dentro de los 30 días hábiles desde que la recibiste: te la reponemos sin costo o te devolvemos tu dinero. Podés cancelar dentro de los 8 días desde que confirmamos tu pedido. No hacemos cambios de talla: usá la calculadora de talla antes de pedir.' };
 function pintarPago() {
   var n = document.querySelectorAll('[data-pago]'); for (var i = 0; i < n.length; i++) n[i].textContent = PAGO[n[i].getAttribute('data-pago')] || '';
 }
@@ -1486,7 +1487,7 @@ var FAQ = [
   ['¿Cuánto cuesta el envío?', 'Nada extra: ya está incluido en el precio, a cualquier parte de Costa Rica.'],
   ['¿Qué talla pido?', 'El corte es oversized. Si querés algo más pegado, bajá una talla. Revisá la guía de tallas con las medidas en plano.'],
   ['¿Hacen diseños personalizados?', 'Sí. Tocá «Construí tu prenda», elegí estilo y prenda y contame tu idea. El diseño se cobra aparte según el estilo y lo ves sumado antes de enviar. Te mando el diseño para aprobarlo antes de imprimir. Uniformes: mínimo 5 piezas; el diseño se cobra una sola vez.'],
-  ['¿Hay devoluciones?', 'No: cada pieza se hace a pedido con tu talla y tu diseño. Si llega con un defecto de impresión, te compensamos con un 2x1 en camisetas sin mangas en tu siguiente compra.'],
+  ['¿Puedo cancelar o devolver?', 'Podés cancelar y recibir tu dinero dentro de los 8 días desde que confirmamos tu pedido. Si tu pieza llega con un defecto de impresión o de la prenda, tenés 30 días hábiles desde que la recibiste: te la reponemos sin costo o te devolvemos tu dinero, vos elegís. No hacemos cambios de talla.'],
   ['¿Cuánto dura el estampado?', 'La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse si la lavás al revés y con agua fría.']
 ];
 
@@ -3529,6 +3530,7 @@ function slotsPersHTML() {
   var frente = PS.opc.layout === 'frente', h = '';
   h += slotHTML('grande', frente ? 'Tu diseño (va al frente)' : 'Tu diseño grande (va atrás)', 'Tocá para subirlo · PNG, JPG o WEBP · hasta ' + ARCHIVO_MAX_MB + ' MB', false);
   if (!frente) h += slotHTML('pecho', 'Detalle pequeño del pecho', 'Si querés algo en el pecho en vez del logo de Yuzu', true);
+  h += '<p class="nota-paso">Al subir una imagen declarás que tenés derecho a usarla.</p>';
   return h;
 }
 function pintarSlotsPers() { var c = $('persSlots'); if (c) c.innerHTML = slotsPersHTML(); var q = $('persAvisoFondo'); if (q) { q.textContent = PS.aviso || ''; q.classList.toggle('oculto', !PS.aviso); } }

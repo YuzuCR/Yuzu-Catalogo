@@ -299,9 +299,10 @@
     },
     {
       "tipo": "casos",
-      "titulo": "Construyo con IA",
+      "titulo": "Vibe coding",
+      "etiqueta": "Construyo con IA",
       "parrafos": [
-        "No soy programador de carrera: soy diseñador y editor. Aprendí a dirigir modelos de IA para construir lo que necesito, y lo pruebo primero en mi propio trabajo.",
+        "No soy programador de carrera: soy diseñador y editor. Hago vibe coding: yo dirijo y decido, los modelos de IA escriben el código. Así construyo lo que necesito, y lo pruebo primero en mi propio trabajo.",
         "Cada proyecto dice en qué punto está: uno ya atiende clientes, otros siguen en pruebas y uno es apenas un prototipo."
       ],
       "casos": [
