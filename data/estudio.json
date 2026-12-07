@@ -240,49 +240,159 @@
           "estado": "Beta privada",
           "nivel": 2,
           "titulo": "Somnia",
-          "texto": "Mi asistente personal. Le hablo por voz o por Telegram y maneja mi computadora; antes de enviar, publicar, pagar o borrar algo, me pide permiso.",
+          "texto": "Mi asistente personal. Le hablo por voz, por Telegram o desde el Centro de Mando, una página propia donde vivo el día: tareas, agenda, agentes y energía. Somnia lee lo mismo que yo veo y trabaja mientras hago otra cosa.",
           "hechos": [
-            "Resuelve primero con reglas, después con IA en mi PC y solo al final con IA en la nube.",
-            "Control remoto desde el celular: pausar, volumen por aplicación y ventanas entre monitores.",
-            "Cada actualización pasa por pruebas y se devuelve sola si algo falla."
+            "Ya maneja mi computadora a distancia: pausa, volumen por aplicación y ventanas entre monitores, desde el celular.",
+            "Delega trabajos largos en agentes de fondo (tienda, reels, código, búsqueda) y me avisa por Telegram cuando terminan.",
+            "Antes de enviar, publicar, pagar o borrar algo, me pide permiso con un botón."
           ],
-          "herramientas": "Python, Whisper y Telegram",
-          "imagen": "images/estudio/somnia.webp",
-          "alt": "Esquema de Somnia: recibe órdenes por voz, Telegram o el Centro de Mando; las entiende con reglas, IA local o IA en la nube; y maneja la PC, lleva la tienda o pide permiso",
-          "enlaces": []
+          "herramientas": "Python, Whisper, Telegram y Claude",
+          "imagen": "images/estudio/somnia-v2.webp",
+          "alt": "Centro de Mando con las tareas del día, un mensaje de Somnia en Telegram pidiendo permiso para programar un reel y una orden por voz",
+          "enlaces": [],
+          "zona": [
+            {
+              "icono": "voz",
+              "color": "#1e2b22",
+              "ancho": true,
+              "titulo": "Le hablo como me quede cómodo",
+              "texto": "Por voz con el headset, por Telegram desde la calle o escribiendo en el Centro de Mando. Es una sola conversación: lo que digo en un lado lo ve en el otro."
+            },
+            {
+              "icono": "capas",
+              "color": "#2a2238",
+              "titulo": "Piensa en tres pisos",
+              "texto": "Primero reglas fijas, luego IA en mi PC y solo al final IA en la nube. Lo simple sale gratis y al instante."
+            },
+            {
+              "icono": "escudo",
+              "color": "#3b2519",
+              "titulo": "Pide permiso",
+              "texto": "Leer y abrir lo hace sola. Enviar, publicar, pagar o borrar espera un ✓ en Telegram."
+            },
+            {
+              "icono": "control",
+              "color": "#172338",
+              "titulo": "Control remoto",
+              "texto": "Desde la cama: siguiente capítulo, volumen de cada app, mover ventanas entre monitores."
+            },
+            {
+              "icono": "red",
+              "color": "#2c2a15",
+              "titulo": "Agentes de fondo",
+              "texto": "Diez agentes con su tarea. Corren hasta dos a la vez sin interrumpir la voz."
+            },
+            {
+              "icono": "reloj",
+              "color": "#18302f",
+              "ancho": true,
+              "titulo": "Trabaja por turnos",
+              "texto": "Rutinas con horario: rota las ofertas de la tienda, revisa pedidos y deja un resumen del día. Lo que hace queda anotado en el tablero."
+            }
+          ],
+          "capturas": [
+            {
+              "imagen": "images/estudio/cdm-agentes.webp",
+              "texto": "Centro de Mando · agentes y cola de órdenes",
+              "alt": "Pestaña Agentes del Centro de Mando: tarjetas de Yuzu, Director de Reels, VEGAS, Buscador y más, cada una con un campo para delegar una tarea"
+            },
+            {
+              "imagen": "images/estudio/cdm-hoy.webp",
+              "texto": "Hoy · tres post-its y su versión mínima",
+              "alt": "Pestaña Hoy del Centro de Mando con tres post-its del día"
+            },
+            {
+              "imagen": "images/estudio/cdm-tablero.webp",
+              "texto": "Tablero · lo que Somnia tacha cuando termina",
+              "alt": "Tablero de post-its de colores del Centro de Mando"
+            }
+          ]
         },
         {
           "estado": "En pruebas",
           "nivel": 2,
           "titulo": "Rafagazo",
-          "texto": "Una extensión para VEGAS Pro que hace la parte aburrida de editar. La uso en mis propios videos.",
+          "texto": "Una extensión para VEGAS Pro que hace la parte aburrida de editar: cortar, subtitular, mezclar y ordenar. La uso en mis propios videos musicales y reels.",
           "hechos": [
             "Quita silencios y muletillas, y baja la música cuando hay voz.",
             "Subtítulos animados palabra por palabra, en 19 estilos.",
+            "Arma la edición con tu propia biblioteca de clips, imágenes y efectos.",
             "Todo corre en la computadora: nada se sube a internet."
           ],
           "herramientas": "C#, Python y Whisper",
-          "imagen": "images/estudio/rafagazo.webp",
-          "alt": "Esquema de una línea de tiempo editada por Rafagazo: subtítulos, visuales, video sin silencios y música",
-          "enlaces": []
+          "imagen": "images/estudio/rafagazo-v2.webp",
+          "alt": "Panel de Rafagazo dentro de VEGAS Pro: vista previa con subtítulo animado, opciones de auto-edición y línea de tiempo con subtítulos, cortes y música que baja cuando hay voz",
+          "enlaces": [],
+          "zona": [
+            {
+              "icono": "tijera",
+              "color": "#3a1d16",
+              "titulo": "Cortes solos",
+              "texto": "Detecta silencios y muletillas y los saca de la línea de tiempo."
+            },
+            {
+              "icono": "texto",
+              "color": "#33300f",
+              "titulo": "Subtítulos que se mueven",
+              "texto": "Palabra por palabra, estilo karaoke, con énfasis en lo importante."
+            },
+            {
+              "icono": "mascara",
+              "color": "#24203a",
+              "titulo": "Máscara, tracking y chroma",
+              "texto": "Recorta a la persona, sigue objetos y limpia el fondo verde."
+            },
+            {
+              "icono": "pc",
+              "color": "#16262c",
+              "titulo": "Sin nube",
+              "texto": "Corre en tu PC. Tus videos no salen de tu computadora."
+            }
+          ]
         },
         {
-          "estado": "Muestras listas",
+          "estado": "Producto en desarrollo",
           "nivel": 2,
-          "titulo": "Páginas para negocios",
-          "texto": "Una página clara para un negocio de barrio: qué ofrece, cuánto cuesta, a qué hora abre y un botón directo a WhatsApp.",
+          "titulo": "Diseño de interfaz para negocios",
+          "texto": "Un servicio de páginas web pensado como SaaS (software como servicio): el negocio llena sus datos y el sistema le arma una interfaz clara, rápida y lista para vender por WhatsApp.",
           "hechos": [
-            "Cinco muestras hechas: taller, soda, barbería, uñas y motos.",
-            "Un generador arma la página de un negocio nuevo a partir de sus datos.",
-            "Pensada para verse bien en el celular."
+            "Un generador arma la página de un negocio nuevo a partir de sus datos: servicios, precios, horario y ubicación.",
+            "Cinco plantillas probadas: taller, soda, barbería, uñas y motos.",
+            "Diseñadas primero para el celular, con un botón directo a WhatsApp."
           ],
           "herramientas": "HTML y Python",
-          "imagen": "images/estudio/web-negocio.webp",
-          "alt": "Página de muestra para un taller mecánico, con servicios, precios y botón para pedir cotización",
+          "imagen": "images/estudio/saas-negocios.webp",
+          "alt": "Concepto de la interfaz: panel donde se llenan los datos de un taller mecánico y, al lado, la página que genera en un celular con precios y botón de WhatsApp",
           "enlaces": [
             {
               "texto": "Pedir una para mi negocio",
               "url": "https://wa.me/50661984904?text=Hola%20Andre%2C%20vi%20tu%20portafolio%20y%20quiero%20una%20p%C3%A1gina%20para%20mi%20negocio."
+            }
+          ],
+          "zona": [
+            {
+              "icono": "plantilla",
+              "color": "#1e2430",
+              "titulo": "Plantillas por rubro",
+              "texto": "Cada oficio tiene su orden: lo que el cliente busca primero va arriba."
+            },
+            {
+              "icono": "rayo",
+              "color": "#33300f",
+              "titulo": "Lista en minutos",
+              "texto": "De los datos del negocio a una página publicada, sin programar."
+            },
+            {
+              "icono": "celular",
+              "color": "#1e2b22",
+              "titulo": "Hecha para el celular",
+              "texto": "Carga rápido con datos móviles y se lee con una mano."
+            },
+            {
+              "icono": "tablero",
+              "color": "#2a2238",
+              "titulo": "Lo que importa, arriba",
+              "texto": "Precios, horario y ubicación a la vista, sin que el cliente tenga que buscarlos."
             }
           ]
         },
@@ -290,15 +400,43 @@
           "estado": "Prototipo",
           "nivel": 1,
           "titulo": "Duck Habits",
-          "texto": "Una app de hábitos para el celular: la constancia hace nacer patos coleccionables.",
+          "texto": "Una app de hábitos para el celular donde la constancia hace nacer patos coleccionables. La idea: que fallar un día no te haga sentir que perdiste todo, y que lo que ganes sea solo por esfuerzo.",
           "hechos": [
-            "Hábitos, calendario semanal, rachas y mapa de calor.",
+            "Hábitos, calendario semanal, rachas y mapa de calor de constancia.",
+            "Cada día cumplido carga la incubadora; el huevo se abre con rarezas: común, rara o épica.",
+            "Un pato guía crece con tu mejor racha y nunca retrocede.",
             "Los patos se ganan solo con esfuerzo: no hay cajas de pago."
           ],
           "herramientas": "React Native y Expo",
-          "imagen": "images/estudio/duckhabits.webp",
-          "alt": "Esquema de Duck Habits: mapa de calor de constancia, rarezas de patos y un huevo por abrirse",
-          "enlaces": []
+          "imagen": "images/estudio/duckhabits-v2.webp",
+          "alt": "Maqueta de tres pantallas de Duck Habits: lista de hábitos con mapa de constancia, la incubadora con un huevo y el bestiario de patos",
+          "enlaces": [],
+          "zona": [
+            {
+              "icono": "huevo",
+              "color": "#3a3215",
+              "titulo": "Incubadora",
+              "texto": "La energía solo cuenta el día de hoy: no se puede hacer trampa llenando días pasados."
+            },
+            {
+              "icono": "corazon",
+              "color": "#3a1f26",
+              "titulo": "Fallo empático",
+              "texto": "Si fallás un día, la app no te castiga ni te borra el progreso: te ayuda a volver."
+            },
+            {
+              "icono": "libro",
+              "color": "#1d2c3a",
+              "titulo": "Bestiario",
+              "texto": "El catálogo de patos por descubrir, cada uno con su rareza."
+            },
+            {
+              "icono": "calendario",
+              "color": "#222a1c",
+              "titulo": "Calendario de vida",
+              "texto": "Tu vida en semanas, para ver la constancia en perspectiva."
+            }
+          ]
         }
       ]
     },
@@ -309,6 +447,10 @@
         {
           "texto": "WhatsApp · 6198 4904",
           "url": "https://wa.me/50661984904?text=Hola%20Andre%2C%20vi%20tu%20portafolio%20y%20quiero%20hablar%20de%20un%20proyecto."
+        },
+        {
+          "texto": "Correo · thisisdiso.info@gmail.com",
+          "url": "mailto:thisisdiso.info@gmail.com?subject=Proyecto%20desde%20tu%20portafolio"
         }
       ]
     }
