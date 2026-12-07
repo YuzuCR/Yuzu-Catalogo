@@ -192,6 +192,7 @@
   .nube .n-display { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
   .nube .n-texto { font-family: var(--texto); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
   .nube .n-mono { font-family: var(--dato); font-weight: 700; font-size: 13px; letter-spacing: .06em; }
+  .sello-mano { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--linea); font-family: var(--dato); font-size: 10px; letter-spacing: .04em; color: var(--tinta-2); }
 </style>
 </head>
 <body>
@@ -339,7 +340,7 @@
             img +
             badgeHtml +
             '<div class="info">' +
-            '<div class="titulo-linea"><h3>' + esc(proy.titulo) + '</h3>' + (proy.descripcion ? '<p>' + esc(proy.descripcion) + '</p>' : '') + '</div>' +
+            '<div class="titulo-linea"><h3>' + esc(proy.titulo) + '</h3>' + (proy.descripcion ? '<p>' + esc(proy.descripcion) + '</p>' : '') + (proy.sinIA ? '<span class="sello-mano">Hecho sin IA</span>' : '') + '</div>' +
             estadisticaHtml +
             enlaceHtml +
             '</div></div>';

@@ -147,7 +147,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f851f9254982017.6a932efd1656f.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "VETERINARIA FEDOR",
@@ -156,7 +157,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/b9c5db254987195.6a936b0a313bc.gif",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": false
         },
         {
           "titulo": "HOTEL MARRIOT",
@@ -165,7 +167,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/193008254987627.6a937347dbc98.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "DELI TOOLS",
@@ -174,7 +177,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/7df507254988299.6a937d764b8d9.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "MV MODELS",
@@ -183,7 +187,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/d9bd52254992135.6a93bf0ab3a88.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "DON ROBERTO",
@@ -192,7 +197,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/c09ba9148252533.62d1d6c8db4ad.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "LA HUERTA DE JULIÁN",
@@ -201,7 +207,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/80a17e138776517.6a949f4fc23d0.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "BUEN CAFÉ",
@@ -210,7 +217,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/4651a8144493495.628d562c2ca24.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "JOYERÍA TRASCIENDE",
@@ -219,7 +227,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/6b6a58175524383.6a94a7ca0fa47.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "SARTENAZOS",
@@ -228,7 +237,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/e15cb8175526063.6a9619fa5cf1d.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "VALLE DE PAZ",
@@ -237,7 +247,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f9a8b0175525315.64b5648d5c784.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "TRICICLO",
@@ -246,7 +257,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/5ffdbf176710635.64c9a8bc60c9d.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "HOTEL VISTA DE GOLF",
@@ -255,7 +267,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/244436255274791.6a9b4a68cd718.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "KA FASHION",
@@ -264,7 +277,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/828017255238125.6a9a5a6cd1075.jpg",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "KAREN MONTES STORE",
@@ -273,7 +287,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/8c743d255392545.6a9f65f762a5d.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         },
         {
           "titulo": "MEMORIAL PETS",
@@ -282,7 +297,8 @@
           "imagen": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/d71804255403149.6aa06b2589a44.png",
           "estadistica": "",
           "tipo": "behance",
-          "align": "left"
+          "align": "left",
+          "sinIA": true
         }
       ]
     },

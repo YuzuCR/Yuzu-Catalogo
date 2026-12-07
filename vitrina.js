@@ -72,7 +72,8 @@ var YuzuVitrina = (function () {
   function historia() {
     var sec = $('secHistoria'); if (!sec || sec.__vt || typeof VISIBLES === 'undefined' || !VISIBLES.length) return;
     sec.__vt = 1;
-    var n = VISIBLES.length;
+    // Cuenta todo el archivo, también lo oculto (se actualiza solo cuando suben o bajan diseños)
+    var n = typeof PRODUCTOS !== 'undefined' && PRODUCTOS.length ? PRODUCTOS.length : VISIBLES.length;
     var caps = [
       ['Elegí un diseño', n + ' diseños listos en el archivo, o subí el tuyo. Cada pieza se imprime cuando la pedís.', '<span class="vt-dato-vivo"><b>' + n + '</b> diseños en el archivo</span>'],
       ['Mirá tu talla', 'Al cambiar de talla la prenda crece y el diseño mantiene su tamaño real, igual que en la vida real.', '<span class="vt-dato-vivo" data-vt-talla>Talla <b>L</b> · 61 × 74 cm</span>'],
@@ -218,6 +219,26 @@ var YuzuVitrina = (function () {
     if (RIEL.classList.contains('quieto')) RIEL.classList.remove('quieto');
     clearTimeout(quietoT); quietoT = setTimeout(function () { RIEL.classList.add('quieto'); }, 1400);
   }
+
+  /* ---------------------------------------------------------------
+     Abrir una camiseta más rápido: al posar el mouse (o tocar) una tarjeta,
+     se adelanta la descarga de sus datos y de su diseño. Al hacer clic ya está todo.
+     --------------------------------------------------------------- */
+  var calientes = {}, tPre = 0;
+  function precalentar(a) {
+    var m = /#\/p\/([^/?#]+)/.exec(a.getAttribute('href') || ''); if (!m || calientes[m[1]]) return; calientes[m[1]] = 1;
+    var p = typeof porRef === 'function' ? porRef(decodeURIComponent(m[1])) : null; if (!p) return;
+    var pre = function () {
+      if (!window.YuzuMockup || typeof esVivo !== 'function' || !esVivo(p)) return;
+      var vs = YuzuMockup.versionesDe(p); if (!vs.length) return;
+      var v = vs[YuzuMockup.recomendada(vs, p.portada || 'Negro')] || vs[0];
+      ['espalda', 'pecho', 'manga'].forEach(function (k) { if (v[k]) { var im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = v[k]; } });
+    };
+    (window.yuzuAsegurarDetalle ? window.yuzuAsegurarDetalle(p) : Promise.resolve(p)).then(pre, function () {});
+  }
+  function tarjetaDe(e) { return e.target && e.target.closest ? e.target.closest('a[href^="#/p/"]') : null; }
+  document.addEventListener('pointerover', function (e) { var a = tarjetaDe(e); if (!a) return; clearTimeout(tPre); tPre = setTimeout(function () { precalentar(a); }, 90); }, { passive: true });
+  document.addEventListener('touchstart', function (e) { var a = tarjetaDe(e); if (a) precalentar(a); }, { passive: true });
 
   /* ---------------------------------------------------------------
      Arranque

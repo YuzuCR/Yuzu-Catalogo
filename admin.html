@@ -2264,6 +2264,7 @@ function renderFormBloque(i, b) {
       html += '<select class="proy-align"><option value="left"'+(p.align==='left'?' selected':'')+'>Izquierda</option><option value="center"'+(p.align==='center'?' selected':'')+'>Centro</option><option value="right"'+(p.align==='right'?' selected':'')+'>Derecha</option></select>';
       html += '<button class="btn btn-sec btn-sm" data-bloque="' + i + '" data-proy="' + pi + '" data-accion="del-proy">Quitar</button></div>';
       html += '<div class="row"><input class="proy-desc" value="' + esc(p.descripcion||'') + '" placeholder="Descripción corta (opcional)" style="width:100%;"></div>';
+      html += '<div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" class="proy-sinia"' + (p.sinIA ? ' checked' : '') + '> Sello «Hecho sin IA»</label></div>';
       html += '</div>';
     });
     html += '<button class="btn btn-sec btn-sm" data-bloque="' + i + '" data-accion="add-proy">+ Añadir proyecto</button></div>';
@@ -2407,7 +2408,8 @@ function guardarBloqueDesdeForm(i) {
         imagen: item.querySelector('.proy-imagen').value.trim(),
         estadistica: item.querySelector('.proy-estadistica').value.trim(),
         tipo: item.querySelector('.proy-tipo').value,
-        align: item.querySelector('.proy-align').value
+        align: item.querySelector('.proy-align').value,
+        sinIA: !!(item.querySelector('.proy-sinia') && item.querySelector('.proy-sinia').checked)
       });
     });
     b.proyectos = nuevos;

@@ -903,7 +903,7 @@
     </div>
     <div class="vt-hero-foto">
       <img id="heroImg" alt="Modelo de Yuzu con una camiseta negra">
-      <a class="vt-hero-chip" href="#/como"><span class="vt-punto" aria-hidden="true"></span>Mirá cómo se hace, en 3D</a>
+      <a class="vt-hero-chip" href="#/como"><span class="vt-punto" aria-hidden="true"></span>Mirá la camiseta en 3D</a>
     </div>
   </section>
 
@@ -1600,6 +1600,16 @@ function cargar() {
 }
 var SELECCION_DIA = false;
 // 9 piezas al azar, pero las mismas para todos durante el día (hora de Costa Rica), de series distintas cuando se puede
+// Enlace de anuncio: …/Yuzu-Catalogo/?ver=YZ-1234 → esa pieza sale primero en «Selección de hoy»
+// (se recuerda durante la visita). Para mandar directo a la pieza: …/Yuzu-Catalogo/#/p/YZ-1234
+function piezaDelAnuncio() {
+  var r = '';
+  try { r = new URLSearchParams(location.search).get('ver') || sessionStorage.getItem('yuzu-anuncio') || ''; } catch (e) {}
+  var p = r ? porRef(String(r).toUpperCase()) : null;
+  if (!p || p.oculto) return null;
+  try { if (sessionStorage.getItem('yuzu-anuncio') !== ref(p)) { sessionStorage.setItem('yuzu-anuncio', ref(p)); evento('llegada_anuncio', { item_id: ref(p) }); } } catch (e) {}
+  return p;
+}
 function seleccionDelDia(n) {
   var d = new Date(Date.now() - 6 * 3600e3), semilla = d.getUTCFullYear() * 1000 + Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
   var azar = function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; };
@@ -1924,7 +1934,9 @@ function pintarInicio() {
 
 
   // ----- Destacados -----
-  var dest = SELECCION_DIA ? seleccionDelDia(9) : VISIBLES.slice(0, 9);
+  var dest = SELECCION_DIA ? seleccionDelDia(12) : VISIBLES.slice(0, 12);
+  // Si la persona llegó desde un anuncio (?ver=REF), esa camiseta va de primera
+  var delAnuncio = piezaDelAnuncio(); if (delAnuncio) dest = [delAnuncio].concat(dest.filter(function (x) { return x !== delAnuncio; })).slice(0, 12);
   if (SELECCION_DIA) { var cab = $('secDestacados').querySelector('.sec-cab'); if (cab) { cab.querySelector('.dato').textContent = 'Cambia todos los días'; cab.querySelector('h2').textContent = 'Selección de hoy'; } }
   $('carrilDest').innerHTML = dest.map(function (p, i) { return tarjeta(p, i); }).join('');
   contarCarril('carrilDest', 'contDest');
@@ -2045,14 +2057,18 @@ function contarCarril(idCarril, idCont) {
   var total = c.children.length;
   function act() {
     var ancho = c.children[0] ? c.children[0].getBoundingClientRect().width + 10 : 1;
+    // Muestra qué piezas se están viendo («1–4 de 12»), así el número llega al total al final del carril
+    var visibles = Math.max(1, Math.min(total, Math.floor((c.clientWidth + 10) / ancho)));
     var i = Math.round(c.scrollLeft / ancho) + 1;
-    var visibles = Math.max(1, Math.round(c.clientWidth / ancho));
     if (c.scrollLeft + c.clientWidth >= c.scrollWidth - 4) i = total - visibles + 1;
-    k.textContent = Math.max(1, Math.min(i, total)) + ' / ' + total;
+    i = Math.max(1, Math.min(i, total - visibles + 1));
+    var ult = Math.min(total, i + visibles - 1);
+    k.textContent = (visibles === 1 ? i : i + '–' + ult) + ' de ' + total;
   }
   c.addEventListener('scroll', act, { passive: true });
   window.addEventListener('resize', act);
-  act();
+  act(); requestAnimationFrame(act); window.addEventListener('load', act);
+  if (window.ResizeObserver) new ResizeObserver(act).observe(c);
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-carril]');
@@ -2122,11 +2138,7 @@ function mostrarColeccion(a, b, query) {
   $('colDesc').textContent = r.desc;
 
   // Subcarpetas de la carpeta actual
-  if (r.cat && r.cat.subs.length) {
-    $('colSubs').innerHTML = '<a class="chip' + (!r.sub ? ' on' : '') + '" href="#/c/' + r.cat.slug + '">Todas</a>' +
-      r.cat.subs.slice().sort(function (a, b) { return b.n - a.n; }).map(function (s) { return '<a class="chip' + (r.sub === s ? ' on' : '') + '" href="' + hrefSub(s) + '">' + esc(nombreColeccion(s.nombre)) + ' <span class="n">' + s.n + '</span></a>'; }).join('');
-    $('colSubs').classList.remove('oculto');
-  } else $('colSubs').classList.add('oculto');
+  pintarSubs();
 
   $('avisoManifiesto').classList.toggle('oculto', !(r.cat && r.cat.nombre === MANIFIESTO.categoria));
   $('colOrden').value = COL.orden;
@@ -2150,6 +2162,22 @@ function pintarTipos() {
   cont.innerHTML = '<button class="chip' + (!COL.filtros.tipo ? ' on' : '') + '" data-f-tipo="">Todo <span class="cnt">' + COL.r.lista.length + '</span></button>' +
     nombres.map(function (t) { return '<button class="chip' + (COL.filtros.tipo === t ? ' on' : '') + '" data-f-tipo="' + esc(t) + '">' + esc(t) + ' <span class="cnt">' + cuenta[t] + '</span></button>'; }).join('');
   cont.classList.remove('oculto');
+}
+
+// Las series (chips de arriba y del panel) siguen el mismo orden que las camisetas:
+// A → Z / Z → A alfabético; con cualquier otro orden, de la serie más grande a la más chica.
+function ordenSeries(nombre, cuenta) {
+  if (COL.orden === 'az') return function (a, b) { return nombre(a).localeCompare(nombre(b), 'es'); };
+  if (COL.orden === 'za') return function (a, b) { return nombre(b).localeCompare(nombre(a), 'es'); };
+  return function (a, b) { return cuenta(b) - cuenta(a) || nombre(a).localeCompare(nombre(b), 'es'); };
+}
+function pintarSubs() {
+  var r = COL.r;
+  if (r.cat && r.cat.subs.length) {
+    $('colSubs').innerHTML = '<a class="chip' + (!r.sub ? ' on' : '') + '" href="#/c/' + r.cat.slug + '">Todas</a>' +
+      r.cat.subs.slice().sort(ordenSeries(function (s) { return nombreColeccion(s.nombre); }, function (s) { return s.n; })).map(function (s) { return '<a class="chip' + (r.sub === s ? ' on' : '') + '" href="' + hrefSub(s) + '">' + esc(nombreColeccion(s.nombre)) + ' <span class="n">' + s.n + '</span></a>'; }).join('');
+    $('colSubs').classList.remove('oculto');
+  } else $('colSubs').classList.add('oculto');
 }
 
 function aplicarFiltros(lista) {
@@ -2185,7 +2213,7 @@ function pintarPanelFiltros() {
   var h = '';
   // Serie: solo cuando la lista mezcla varias (todo el archivo, búsquedas, estampado…)
   var nSer = {}; base.forEach(function (p) { var s = serieDe(p); if (s) nSer[s] = (nSer[s] || 0) + 1; });
-  var series = Object.keys(nSer).sort(function (a, b) { return nSer[b] - nSer[a]; });
+  var series = Object.keys(nSer).sort(ordenSeries(function (s) { return tituloDe(s); }, function (s) { return nSer[s]; }));
   if (series.length > 1) h += '<div class="grupo"><h4 class="dato">Serie</h4><div class="opciones">' +
     series.map(function (s) { return '<button class="chip' + (f.serie === s ? ' on' : '') + '" data-f-serie="' + esc(s) + '">' + esc(tituloDe(s)) + ' <span class="n">' + nSer[s] + '</span></button>'; }).join('') + '</div></div>';
   if (cols.length) h += '<div class="grupo"><h4 class="dato">Color</h4><div class="opciones">' +
@@ -2193,9 +2221,21 @@ function pintarPanelFiltros() {
   if (hayEsp && hayPec) h += '<div class="grupo"><h4 class="dato">Estampado</h4><div class="opciones">' +
     '<button class="chip' + (f.impresion === 'espalda' ? ' on' : '') + '" data-f-imp="espalda">Espalda</button>' +
     '<button class="chip' + (f.impresion === 'pecho' ? ' on' : '') + '" data-f-imp="pecho">Pecho</button></div></div>';
-  h += '<div class="grupo"><h4 class="dato">Precio' + (max ? ' · máximo ' + plata(max) : '') + '</h4><div class="opciones">' +
-    '<div class="rango"><label>₡<input type="number" inputmode="numeric" min="0" step="500" placeholder="Desde" id="fMin" value="' + esc(f.min) + '"></label>' +
-    '<label>₡<input type="number" inputmode="numeric" min="0" step="500" placeholder="Hasta" id="fMax" value="' + esc(f.max) + '"></label></div>' +
+  // Precio: se leen los precios que de verdad hay en esta lista y se ofrecen como opciones.
+  // Con muchos precios distintos (más de 6) se agrupan en tramos; nunca hay que escribir montos.
+  var nPre = {}; precios.forEach(function (x) { if (x) nPre[x] = (nPre[x] || 0) + 1; });
+  var distintos = Object.keys(nPre).map(Number).sort(function (a, b) { return a - b; }), opcPre = [];
+  if (distintos.length > 1 && distintos.length <= 6) opcPre = distintos.map(function (x) { return { min: x, max: x, txt: plata(x), n: nPre[x] }; });
+  else if (distintos.length > 6) {
+    var cortes = [0, 0.34, 0.67, 1].map(function (q) { return distintos[Math.min(distintos.length - 1, Math.round(q * (distintos.length - 1)))]; });
+    for (var k = 0; k < 3; k++) {
+      var lo = k ? cortes[k] + 1 : cortes[0], hi = cortes[k + 1], n = precios.filter(function (x) { return x >= lo && x <= hi; }).length;
+      if (n) opcPre.push({ min: lo, max: hi, txt: k === 0 ? 'Hasta ' + plata(hi) : k === 2 ? 'Desde ' + plata(lo) : plata(lo) + ' – ' + plata(hi), n: n });
+    }
+  }
+  if (distintos.length === 1) h += '<div class="grupo"><h4 class="dato">Precio</h4><div class="opciones"><span class="chip on" style="pointer-events:none">Todas a ' + plata(distintos[0]) + '</span>' + (hayOf ? '<button class="chip' + (f.ofertas ? ' on' : '') + '" data-f-of="1">Solo ofertas</button>' : '') + '</div></div>';
+  else if (opcPre.length || hayOf) h += '<div class="grupo"><h4 class="dato">Precio</h4><div class="opciones">' +
+    opcPre.map(function (o) { var on = String(f.min) === String(o.min) && String(f.max) === String(o.max); return '<button class="chip' + (on ? ' on' : '') + '" data-f-rango="' + o.min + '-' + o.max + '">' + o.txt + ' <span class="n">' + o.n + '</span></button>'; }).join('') +
     (hayOf ? '<button class="chip' + (f.ofertas ? ' on' : '') + '" data-f-of="1">Solo ofertas</button>' : '') + '</div></div>';
   $('panelFiltros').innerHTML = h;
 }
@@ -2220,7 +2260,7 @@ function pintarColeccion(scroll) {
   if (f.ofertas) act.push('<button class="chip" data-f-of="1">Solo ofertas <span class="x">×</span></button>');
   if (f.serie) act.push('<button class="chip" data-f-serie="' + esc(f.serie) + '">' + esc(tituloDe(f.serie)) + ' <span class="x">×</span></button>');
   if (f.tipo) act.push('<button class="chip" data-f-tipo="' + esc(f.tipo) + '">' + esc(f.tipo) + ' <span class="x">×</span></button>');
-  if (f.min !== '' || f.max !== '') act.push('<button class="chip" data-f-precio>' + (f.min !== '' ? plata(f.min) : '₡0') + ' – ' + (f.max !== '' ? plata(f.max) : '∞') + ' <span class="x">×</span></button>');
+  if (f.min !== '' || f.max !== '') act.push('<button class="chip" data-f-precio>' + (String(f.min) === String(f.max) ? plata(f.min) : (f.min !== '' ? plata(f.min) : '₡0') + ' – ' + (f.max !== '' ? plata(f.max) : '∞')) + ' <span class="x">×</span></button>');
   if (act.length) act.push('<button class="quitar-todo" data-f-limpiar>Quitar todo</button>');
   $('filtrosActivos').innerHTML = act.join('');
   $('filtrosTxt').textContent = 'Filtrar' + (act.length ? ' (' + (act.length - 1) + ')' : '');
@@ -2244,7 +2284,7 @@ $('btnFiltros').addEventListener('click', function () {
   var abierto = $('panelFiltros').classList.toggle('abierto');
   this.setAttribute('aria-expanded', abierto ? 'true' : 'false');
 });
-$('colOrden').addEventListener('change', function () { COL.orden = this.value; COL.pagina = 1; pintarColeccion(); });
+$('colOrden').addEventListener('change', function () { COL.orden = this.value; COL.pagina = 1; pintarSubs(); pintarPanelFiltros(); pintarColeccion(); });
 $('vColeccion').addEventListener('click', function (e) {
   var f = COL.filtros, b;
   if ((b = e.target.closest('[data-f-color]'))) {
@@ -2254,6 +2294,7 @@ $('vColeccion').addEventListener('click', function (e) {
     var imp = b.getAttribute('data-f-imp'); f.impresion = f.impresion === imp ? '' : imp;
   } else if ((b = e.target.closest('[data-f-of]'))) { f.ofertas = !f.ofertas; }
   else if ((b = e.target.closest('[data-f-precio]'))) { f.min = ''; f.max = ''; }
+  else if ((b = e.target.closest('[data-f-rango]'))) { var rg = b.getAttribute('data-f-rango').split('-'); if (String(f.min) === rg[0] && String(f.max) === rg[1]) { f.min = ''; f.max = ''; } else { f.min = rg[0]; f.max = rg[1]; } }
   else if ((b = e.target.closest('[data-f-limpiar]'))) { COL.filtros = { colores: [], impresion: '', min: '', max: '', ofertas: false, tipo: '' }; }
   else if ((b = e.target.closest('[data-f-serie]'))) { var se = b.getAttribute('data-f-serie'); f.serie = f.serie === se ? '' : se; }
   else if ((b = e.target.closest('[data-f-tipo]'))) { f.tipo = b.getAttribute('data-f-tipo') === f.tipo ? '' : b.getAttribute('data-f-tipo'); }
