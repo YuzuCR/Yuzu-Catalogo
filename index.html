@@ -1901,11 +1901,25 @@ function vivoFoto(p, color, vista, ancho) {
   var clave = p.id + '|' + color + '|' + vista + '|' + ancho;
   if (VIVO.cache[clave]) return VIVO.cache[clave];
   var vs = YuzuMockup.versionesDe(p);
-  return (VIVO.cache[clave] = YuzuMockup.generar('boxy', color, vista, vs, YuzuMockup.recomendada(vs, color), p.ajuste).then(function (cv) {
+  // v2 (7 dic): el mockup armado se guarda en el celular (Cache Storage): la segunda visita no recalcula píxeles
+  var urlCache = 'vivo-cache/' + encodeURIComponent(clave + '|' + JSON.stringify(vs).length + '|' + (p.ajuste ? JSON.stringify(p.ajuste).length : 0));
+  return (VIVO.cache[clave] = vivoDeCache(urlCache).then(function (u) { return u || vivoArmar(p, color, vista, ancho, vs, urlCache); })
+    .catch(function (e) { delete VIVO.cache[clave]; throw e; }));
+}
+function vivoDeCache(url) {
+  try { if (!window.caches) return Promise.resolve(null);
+    return caches.open('yuzu-vivo-1').then(function (c) { return c.match(url); }).then(function (r) { return r ? r.blob() : null; })
+      .then(function (b) { return b ? URL.createObjectURL(b) : null; }).catch(function () { return null; });
+  } catch (e) { return Promise.resolve(null); }
+}
+function vivoArmar(p, color, vista, ancho, vs, urlCache) {
+  return (YuzuMockup.generar('boxy', color, vista, vs, YuzuMockup.recomendada(vs, color), p.ajuste).then(function (cv) {
     if (!cv) throw new Error('sin vista');
     var t = cv; if (cv.width > ancho) { t = document.createElement('canvas'); t.width = ancho; t.height = Math.round(ancho * cv.height / cv.width); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); }
-    return new Promise(function (ok) { t.toBlob(function (b) { ok(b ? URL.createObjectURL(b) : t.toDataURL('image/jpeg', 0.85)); }, 'image/jpeg', 0.85); });
-  }).catch(function (e) { delete VIVO.cache[clave]; throw e; }));
+    return new Promise(function (ok) { t.toBlob(function (b) {
+      if (b && window.caches) { try { caches.open('yuzu-vivo-1').then(function (c) { return c.put(urlCache, new Response(b, { headers: { 'Content-Type': 'image/jpeg' } })); }).catch(function () {}); } catch (e) {} }
+      ok(b ? URL.createObjectURL(b) : t.toDataURL('image/jpeg', 0.85)); }, 'image/jpeg', 0.85); });
+  }));
 }
 // Una a la vez, para no trabar el celular
 function vivoSiguiente() {
@@ -1914,9 +1928,18 @@ function vivoSiguiente() {
   var d = img.getAttribute('data-vivo').split('|'), p = porId(d[0]); if (!p) { vivoSiguiente(); return; }
   VIVO.ocupado = true;
   vivoFoto(p, d[1], d[2], 640).then(function (u) { img.src = u; img.removeAttribute('data-vivo'); img.classList.add('vivo-listo'); }).catch(function () {})
-    .then(function () { VIVO.ocupado = false; setTimeout(vivoSiguiente, 0); });
+    .then(function () { VIVO.ocupado = false; vivoCuandoQuieto(vivoSiguiente); });
 }
-function vivoPedir(img) { if (img && img.getAttribute('data-vivo') && VIVO.cola.indexOf(img) === -1) { VIVO.cola.push(img); vivoSiguiente(); } }
+// v2 (7 dic): armar un mockup son millones de cuentas por píxel. Nunca mientras el dedo está moviendo la página:
+// se espera a que el scroll se quede quieto 180 ms y a un momento libre del navegador.
+var VIVO_SCROLL = 0;
+addEventListener('scroll', function () { VIVO_SCROLL = Date.now(); }, { passive: true, capture: true });
+function vivoCuandoQuieto(f) {
+  var falta = 180 - (Date.now() - VIVO_SCROLL);
+  if (falta > 0) { setTimeout(function () { vivoCuandoQuieto(f); }, falta + 20); return; }
+  if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 600 }); else setTimeout(f, 30);
+}
+function vivoPedir(img) { if (img && img.getAttribute('data-vivo') && VIVO.cola.indexOf(img) === -1) { VIVO.cola.push(img); vivoCuandoQuieto(vivoSiguiente); } }
 function vivoObservar(raiz) {
   var imgs = (raiz || document).querySelectorAll('img[data-vivo][data-vivo-ver]');
   if (!imgs.length) return;
@@ -4354,6 +4377,6 @@ cargarBoletin();
 <script src="motion.js?v=10"></script>
 <script src="taller-mini.js?v=6" defer></script>
 <script src="mascota-salta.js?v=1" defer></script>
-<script src="vitrina.js?v=2"></script>
+<script src="vitrina.js?v=3"></script>
 </body>
 </html>

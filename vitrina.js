@@ -94,7 +94,7 @@ var YuzuVitrina = (function () {
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); montar3D(); } }, { rootMargin: '700px 0px' });
       io.observe(sec);
-      new IntersectionObserver(function (es) { H.vis = es[0].isIntersecting; if (H.vis) pedirCuadro(); }, { rootMargin: '120px 0px' }).observe(sec);
+      new IntersectionObserver(function (es) { if (!H) return; H.vis = es[0].isIntersecting; if (H.vis) pedirCuadro(); }, { rootMargin: '120px 0px' }).observe(sec);
       new IntersectionObserver(function (es) { html.classList.toggle('vt-en-historia', es[0].isIntersecting && enInicio()); }, { threshold: 0.6 }).observe(pin);
     } else { H.vis = true; montar3D(); }
     cuadro(true);
