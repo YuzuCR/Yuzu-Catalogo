@@ -44435,5 +44435,245 @@
     "colecciones": [
       "Basics"
     ]
+  },
+  {
+    "id": 1796652708359,
+    "nombre": "CB 001",
+    "categoria": "Anime",
+    "subcategoria": "Cowboy Bebop",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cb-001-negro-1796652708359-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cb-001-1796652708359-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cb-001-1796652708359-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "vivo": true
+  },
+  {
+    "id": 1796652720035,
+    "nombre": "CB 002",
+    "categoria": "Anime",
+    "subcategoria": "Cowboy Bebop",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cb-002-negro-1796652720035-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cb-002-1796652720035-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cb-002-1796652720035-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "vivo": true
+  },
+  {
+    "id": 1796652729443,
+    "nombre": "CB 003",
+    "categoria": "Anime",
+    "subcategoria": "Cowboy Bebop",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/cb-003-negro-1796652729443-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cb-003-1796652729443-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cb-003-1796652729443-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "vivo": true
+  },
+  {
+    "id": 1796652738580,
+    "nombre": "CB 004",
+    "categoria": "Anime",
+    "subcategoria": "Cowboy Bebop",
+    "imagenes": [],
+    "mockups": {
+      "Blanco": [
+        "images/cb-004-blanco-1796652738580-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Blanco",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cb-004-1796652738580-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cb-004-1796652738580-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "vivo": true
+  },
+  {
+    "id": 1796652748135,
+    "nombre": "CB 005",
+    "categoria": "Anime",
+    "subcategoria": "Cowboy Bebop",
+    "imagenes": [],
+    "mockups": {
+      "Blanco": [
+        "images/cb-005-blanco-1796652748135-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Blanco",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/cb-005-1796652748135-v1-espalda.png"
+        },
+        "espalda": "images/disenos/cb-005-1796652748135-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "vivo": true
   }
 ]
