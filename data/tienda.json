@@ -1,9 +1,36 @@
 {
   "nombres": {
+    "Akira": {
+      "sigla": "A"
+    },
+    "Another": {
+      "sigla": "AN"
+    },
     "Attack on Titan": {
-      "sigla": "YUZU",
+      "sigla": "AOT",
       "titulo": "Attack on Titan",
       "frase": "Mas allá de la muralla"
+    },
+    "Avatar": {
+      "sigla": "AV"
+    },
+    "Bakemonogatari": {
+      "sigla": "BA"
+    },
+    "Baki": {
+      "sigla": "B"
+    },
+    "Bleach": {
+      "sigla": "BLE"
+    },
+    "Bluelock": {
+      "sigla": "BLU"
+    },
+    "Castlevania": {
+      "sigla": "C"
+    },
+    "Pokemon": {
+      "sigla": "P"
     }
   },
   "drops": {
