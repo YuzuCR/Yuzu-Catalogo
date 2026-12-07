@@ -1345,8 +1345,8 @@
 
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9t"></script>
-<script src="estudio.js?v=9"></script>
-<script src="prenda3d.js?v=12"></script>
+<script src="estudio.js?v=9w"></script>
+<script src="prenda3d.js?v=13"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -1949,7 +1949,8 @@ function pintarInicio() {
   $('heroEtiqueta').textContent = 'Taller en San José · Costa Rica';
   $('heroTit').textContent = 'Hecho a pedido';
   $('heroBtn').href = '#/c/todo';
-  var minimo = Math.min.apply(null, VISIBLES.map(precioVigente).filter(Boolean));
+  // Precio de siempre (sin las ofertas del día): las ofertas se anuncian aparte
+  var minimo = Math.min.apply(null, VISIBLES.map(precioNormal).filter(Boolean));
   $('heroDesde').textContent = isFinite(minimo) ? 'Desde ' + plata(minimo) + ' · envío incluido' : 'Envío incluido a todo Costa Rica';
 
   // ----- Series populares (chips) -----
@@ -2037,7 +2038,7 @@ var PRECIOS_MODO = 'archivo';
 function pintarPrecios() {
   var sec = $('secPrecios'); if (!sec || typeof PRENDAS === 'undefined') return;
   var boxy = prendaPorId('boxy'), propio = estiloPorId('propio');
-  var minArchivo = Math.min.apply(null, VISIBLES.map(precioVigente).filter(Boolean));
+  var minArchivo = Math.min.apply(null, VISIBLES.map(precioNormal).filter(Boolean));
   if (!isFinite(minArchivo)) minArchivo = boxy ? boxy.precio : 0;
   var archivo = PRECIOS_MODO === 'archivo';
   var orden = ['boxy', 'sinmangas', 'mangalarga', 'hoodie'];
@@ -3288,6 +3289,7 @@ function abrirPers(opciones) {
   evento('personalizado_abrir', { estilo: PS.estilo || '', modo: PS.modo, base: opciones.base ? ref(opciones.base) : '' });
 }
 function cerrarPers() {
+  cerrar3DPers();
   $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta');
   desbloquearScroll();
   if (/^#\/personalizado/.test(location.hash)) history.replaceState(null, '', ultimaRuta || '#/');
@@ -3457,6 +3459,7 @@ function pintarPrevPers() {
     (PS.medTxt ? '<p class="dato nota-mini">' + esc(PS.medTxt) + '</p>' : '') +
     '<div class="prev-acciones"><button class="btn btn-hueco" id="persAjustar" type="button" style="min-height:42px">Ajustar tamaño y posición</button><button class="btn btn-hueco" id="persDescMockup" type="button" style="min-height:42px">Descargar mi mockup</button>' + (window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="btn btn-hueco" id="pers3d" type="button" style="min-height:42px">Ver en 3D y por talla</button>' : '') + '</div>' +
     '<p class="nota-paso">Descargá tu mockup para mandarlo de referencia en el chat. Es una vista previa: antes de imprimir te confirmo la ubicación final.</p>';
+  montar3DPers();
 }
 function quitarPersHTML() {
   var q = PS.quitar, hay = Object.keys(PS.archivos).some(function (k) { return PS.archivos[k]; });
@@ -3520,7 +3523,9 @@ function abrirEstudioPers() {
 }
 function unoPropioHTML() {
   var frente = PS.opc.layout === 'frente', tengoPecho = !!PS.archivos.pecho, hayLogo = !!YuzuMockup.logoPara(PS.color);
-  var h = '<div id="persSlots">' + slotsPersHTML() + '</div>';
+  // El camino se elige arriba: subir y listo, o el Estudio con capas, texto y varita. Antes el Estudio quedaba al fondo.
+  var h = '<div class="pers-caminos"><div class="pers-camino on"><b>Subir y listo</b><span>Subís la imagen y la ves puesta al instante.</span></div>' + estudioCardHTML().replace('<p class="nota-paso" style="margin:-4px 0 14px">¿Solo querés subir el archivo? Usá las casillas de abajo.</p>', '') + '</div>';
+  h += '<div id="persSlots">' + slotsPersHTML() + '</div>';
   h += '<p class="aviso-pers oculto" id="persAvisoFondo"></p>';
   h += '<div id="persQuitar">' + quitarPersHTML() + '</div>';
   h += '<div class="campo" style="margin-top:16px"><div class="campo-tit"><span class="dato">Dónde va</span></div><div class="chips-prenda">' + chipOpc('data-p-layout', 'espalda', !frente, 'Grande atrás + detalle adelante') + chipOpc('data-p-layout', 'frente', frente, 'Solo grande al frente') + '</div></div>';
@@ -3529,12 +3534,37 @@ function unoPropioHTML() {
       chipOpc('data-p-logo', 'pecho', PS.opc.logo === 'pecho' && !frente, 'En el pecho', frente) + chipOpc('data-p-logo', 'nuca', PS.opc.logo === 'nuca', 'En la nuca') + chipOpc('data-p-logo', 'ninguno', PS.opc.logo === 'ninguno', 'Sin logo') + '</div></div>';
   } else if (tengoPecho) h += '<p class="nota-paso">Con tu detalle en el pecho no va el logo de Yuzu.</p>';
   h += '<div class="aviso-calidad"><strong>Importante.</strong> Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp <u>antes</u> de producir y no se hace nada sin tu aprobación.</div>';
+  h += '<div class="pers-3d oculto" id="pers3dCaja"><div class="pers-3d-vista" id="pers3dVivo"></div><div class="pers-3d-pie"><span class="dato">Arrastrá para girarla</span><span class="pers-3d-tallas" id="pers3dTallas"></span></div></div>';
   h += '<div id="persPrev" style="margin-top:16px"></div>';
   h += '<div class="estudio-sec">' + estudioLinkHTML() + '</div>';
   return h;
 }
 
+// Vista 3D en vivo dentro del armador (debajo del aviso): se arma con el mismo diseño del mockup
+function cerrar3DPers() { if (PS.v3d) { try { PS.v3d.destruir(); } catch (e) {} PS.v3d = null; PS.v3dClave = ''; } }
+function montar3DPers() {
+  var caja = $('pers3dCaja'), cont = $('pers3dVivo');
+  if (!caja || !cont || !window.YuzuPrenda3D || !YuzuPrenda3D.soportado() || !PS.vistas || !PS.vistas.length) { if (caja) caja.classList.add('oculto'); return; }
+  var vs = psVersiones(), clave = PS.prenda + '|' + PS.color + '|' + JSON.stringify(PS.opc) + '|' + (PS.canvases ? PS.canvases.length : 0) + '|' + PS_TOK;
+  caja.classList.remove('oculto');
+  if (PS.v3d && PS.v3dClave === clave && cont.contains(PS.v3dRaiz)) return;
+  cerrar3DPers(); cont.innerHTML = '';
+  var frente = PS.opc.layout === 'frente';
+  YuzuPrenda3D.montar(cont, { prenda: PS.prenda, color: PS.color, versiones: vs, iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { talla: PS.talla || 'L', angulo: frente ? 0 : Math.PI, giro: false, reposo: true })
+    .then(function (v) {
+      if (!document.body.contains(cont)) { v.destruir(); return; }
+      PS.v3d = v; PS.v3dClave = clave; PS.v3dRaiz = cont.firstChild;
+      var tallas = v.tallas(), t = $('pers3dTallas');
+      if (t) t.innerHTML = tallas.map(function (x) { return '<button type="button" class="chip' + (x === v.tallaActual() ? ' on' : '') + '" data-p3d-talla="' + x + '">' + x + '</button>'; }).join('');
+    }).catch(function () { caja.classList.add('oculto'); });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-p3d-talla]'); if (!b || !PS.v3d) return;
+  var t = b.getAttribute('data-p3d-talla');
+  PS.v3d.talla(t); Array.prototype.forEach.call(document.querySelectorAll('[data-p3d-talla]'), function (x) { x.classList.toggle('on', x === b); });
+});
 function pintarPers() {
+  cerrar3DPers();
   var pr = prendaPorId(PS.prenda), uni = PS.estilo === 'uniformes', propio = PS.modo === 'propio';
   var h = '';
   ESTILOS.filter(function (e) { return e.id === 'uniformes'; })[0].texto = textoUniformes();

@@ -434,3 +434,16 @@ html.vt-en-inicio .vt-riel { display: flex; }
 .vt-cajon-atajos .vt-rojo span { color: #e0533d; }
 #vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 960px) { #vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
+
+/* Armador de personalizadas: elegir el camino arriba + 3D en vivo */
+.pers-caminos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+@media (min-width: 640px) { .pers-caminos { grid-template-columns: .8fr 1.2fr; } }
+.pers-camino { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--vt-r-l); border: 1.5px solid var(--vt-lima); background: rgba(195, 194, 77, .08); }
+.pers-camino b { font-size: 15px; } .pers-camino span { font-size: 13px; color: var(--tinta-2); }
+.pers-caminos .estudio-card { margin: 0; height: 100%; }
+.pers-3d { margin-top: 16px; border-radius: var(--vt-r-l); overflow: hidden; background: var(--vt-malla-suave); border: 1px solid var(--linea-fina); }
+.pers-3d-vista { height: 380px; }
+@media (max-width: 599px) { .pers-3d-vista { height: 320px; } }
+.pers-3d-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--linea-fina); }
+.pers-3d-tallas { display: flex; gap: 6px; flex-wrap: wrap; }
+.pers-3d-tallas .chip { padding: 5px 11px; font-size: 12px; }

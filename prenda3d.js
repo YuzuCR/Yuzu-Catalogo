@@ -272,7 +272,7 @@ var YuzuPrenda3D = (function () {
       // Arrastre: solo horizontal; el vertical sigue siendo scroll de la página
       var ultimoX = 0, ultimoT = 0, movio = false;
       if (op.externo) raiz.style.cursor = 'default', raiz.style.touchAction = 'auto';
-      if (!op.externo) raiz.addEventListener('pointerdown', function (e) { estado.arr = { x: e.clientX, y: e.clientY, a: estado.ang, id: e.pointerId }; ultimoX = e.clientX; ultimoT = performance.now(); movio = false; });
+      if (!op.externo) raiz.addEventListener('pointerdown', function (e) { estado.arr = { x: e.clientX, y: e.clientY, a: estado.ang, id: e.pointerId }; ultimoX = e.clientX; ultimoT = performance.now(); movio = false; bucle(); });
       raiz.addEventListener('pointermove', function (e) {
         var A = estado.arr; if (!A || A.id !== e.pointerId) return;
         var dx = e.clientX - A.x, dy = e.clientY - A.y;
@@ -301,10 +301,16 @@ var YuzuPrenda3D = (function () {
             var oe0 = estado.objEscala, quieto = Math.abs(estado.objAng - estado.ang) < 0.001 && Math.abs(estado.objZoom - estado.zoom) < 0.001 && Math.abs((estado.objMirar || 0) - estado.mirar) < 0.02 && Math.abs(estado.objX - grupo.position.x) < 0.02 && (!oe0 || Math.abs(oe0.sx - cuerpo.scale.x) < 0.0005 && Math.abs(oe0.sy - cuerpo.scale.y) < 0.0005);
             estado.quietos = quieto ? (estado.quietos || 0) + 1 : 0;
           }
-          else { if (!estado.arr) { estado.ang += estado.vel; if (op.giro !== false) estado.vel += ((estado.vel < 0 ? -0.006 : 0.006) - estado.vel) * 0.02; else estado.vel *= 0.95; } grupo.rotation.x = 0.06 + Math.sin(tt / 1800) * 0.015; }
+          else { if (!estado.arr) { estado.ang += estado.vel; if (op.giro !== false) estado.vel += ((estado.vel < 0 ? -0.006 : 0.006) - estado.vel) * 0.02; else estado.vel *= 0.95; } grupo.rotation.x = op.reposo ? 0.06 : 0.06 + Math.sin(tt / 1800) * 0.015; }
           var oe = estado.objEscala; if (oe) { cuerpo.scale.x += (oe.sx - cuerpo.scale.x) * 0.12; cuerpo.scale.y += (oe.sy - cuerpo.scale.y) * 0.12; cuerpo.scale.z = cuerpo.scale.x; }
-          grupo.rotation.y = estado.ang + (estado.ladeo || 0); grupo.position.y = op.externo ? 0 : Math.sin(tt / 1400) * 0.8;
+          grupo.rotation.y = estado.ang + (estado.ladeo || 0); grupo.position.y = op.externo || op.reposo ? 0 : Math.sin(tt / 1400) * 0.8;
           ren.render(escena, cam);
+          // Modo reposo (vista dentro de un panel): sin flotar ni girar solo; deja de dibujar cuando nadie la toca
+          if (op.reposo && !op.externo) {
+            var oeR = estado.objEscala, mueve = estado.arr || Math.abs(estado.vel) > 0.0004 || (oeR && (Math.abs(oeR.sx - cuerpo.scale.x) > 0.0005 || Math.abs(oeR.sy - cuerpo.scale.y) > 0.0005));
+            estado.quietos = mueve ? 0 : (estado.quietos || 0) + 1;
+            if (estado.quietos > 2) { corriendo = false; return; }
+          }
           if (op.externo && estado.quietos > 2) { corriendo = false; return; }
           requestAnimationFrame(cuadro);
         })();
