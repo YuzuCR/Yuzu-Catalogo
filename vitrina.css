@@ -447,3 +447,17 @@ html.vt-en-inicio .vt-riel { display: flex; }
 .pers-3d-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--linea-fina); }
 .pers-3d-tallas { display: flex; gap: 6px; flex-wrap: wrap; }
 .pers-3d-tallas .chip { padding: 5px 11px; font-size: 12px; }
+
+/* Ficha de producto: mismo lenguaje que el resto (esquinas suaves, sin mayúsculas sostenidas) */
+.tallas { gap: 8px; }
+.talla { border-radius: 12px; font-family: var(--texto); font-weight: 600; letter-spacing: 0; }
+.talla.on { background: var(--vt-lima); color: var(--vt-tinta-lima); border-color: var(--vt-lima); }
+.cantidad { border-radius: 999px; overflow: hidden; }
+.corte { border-radius: var(--vt-r-m); }
+.opc-diseno { border: 1px solid var(--linea-fina); border-radius: var(--vt-r-m); padding: 0 14px; margin: 6px 0 14px; }
+.opc-diseno summary { font-family: var(--texto); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.pers-btn-ficha { border-radius: 999px; }
+.compartir, .guia-link, .link-wa { text-transform: none; letter-spacing: 0; font-family: var(--texto); }
+.plegable summary { font-family: var(--texto); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.plegable summary .dato { font-size: 12px; }
+.compartir { font-size: 13px; }

@@ -822,7 +822,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
-<link rel="stylesheet" href="vitrina.css?v=2">
+<link rel="stylesheet" href="vitrina.css?v=3">
 </head>
 <body>
 
@@ -2448,6 +2448,8 @@ function mostrarProducto(r) {
         '<div class="campo"><div class="campo-tit"><span class="dato">Talla · <span class="valor" id="prMedida">elegí una</span></span><span style="display:flex;gap:14px"><button class="guia-link" id="prTalla">¿Qué talla soy?</button><button class="guia-link" id="prGuia">Guía de tallas</button></span></div>' +
           '<div class="tallas" id="prTallas">' + tallasHTML(PR.color, null) + '</div>' +
           '<p class="dato talla-aviso oculto" id="prAvisoTalla">Elegí una talla primero</p></div>' +
+        // Opciones del diseño ANTES de la cantidad y del botón: todo lo que define la pieza se elige antes de comprar
+        ((PR.vs && PR.vs.length > 1) || hayOpcionesFicha() ? '<details class="plegable opc-diseno" id="prOpcDiseno"><summary>Opciones del diseño <span class="dato" style="margin-left:6px">dónde va · logo · tamaño</span></summary><div class="cuerpo-det">' + versionesFichaHTML() + disenoFichaHTML() + '</div></details>' : versionesFichaHTML()) +
         '<div class="campo"><div class="campo-tit"><span class="dato">Cantidad</span></div>' +
           '<div class="cantidad"><button data-cant="-1" aria-label="Menos">−</button><span id="prCant">1</span><button data-cant="1" aria-label="Más">+</button></div></div>' +
         '<div class="corte oculto" data-corte="caja"></div>' +
@@ -2461,8 +2463,6 @@ function mostrarProducto(r) {
           '<li>' + svg('calendario') + esc(PAGO.cambios) + ' <a href="#/ayuda/pagos">Pagos y cambios</a></li>' +
           (RESENAS.length ? '<li>★ ' + RESENAS.length + (RESENAS.length === 1 ? ' reseña real' : ' reseñas reales') + ' de clientes</li>' : '') +
         '</ul>' +
-        // Opciones avanzadas: con valores por defecto, plegadas para no frenar la compra
-        ((PR.vs && PR.vs.length > 1) || hayOpcionesFicha() ? '<details class="plegable opc-diseno" id="prOpcDiseno"><summary>Opciones del diseño <span class="dato" style="margin-left:6px">dónde va · logo · tamaño</span></summary><div class="cuerpo-det">' + versionesFichaHTML() + disenoFichaHTML() + '</div></details>' : versionesFichaHTML()) +
         (hayOpcionesFicha() ? '<div class="mi-mockup oculto" id="prMiMockup"><strong>Tu versión es distinta a la del catálogo.</strong> Descargá tu mockup (o compartilo desde el celular) y mandámelo en el chat junto con el pedido, así veo exactamente lo que elegiste.<br><button class="btn btn-hueco" id="prCompartirMockup" type="button">' + ((navigator.canShare && navigator.share) ? 'Compartir mi mockup' : 'Descargar mi mockup') + '</button><p class="dato nota-mini" id="prMiMockupEstado"></p></div>' : '') +
         '<button class="btn btn-hueco btn-ancho pers-btn-ficha" data-abrir-pers data-pers-base>Personalizá este diseño · desde ' + plata(prendaPorId('boxy').precio + precioDisenoMinimo()) + '</button>' +
         '<div style="display:flex;gap:18px;flex-wrap:wrap"><button class="compartir" id="prCompartir"><span id="prCompartirTxt">' + (navigator.share ? 'Compartir esta pieza' : 'Copiar enlace de esta pieza') + '</span></button><button class="compartir" id="prDescargar">Descargar esta imagen</button></div>' +
