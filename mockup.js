@@ -258,6 +258,47 @@ var YuzuMockup = (function () {
     return { N: N, t: t };
   })();
   function trama(X, Y) { return TRAMA.t[(Y & 127) * 128 + (X & 127)]; }
+  // Felpa (hoodie): algodón perchado, sin las columnas del jersey; grumitos suaves e irregulares.
+  var FELPA = (function () {
+    var N = 128, s = 7654321, a = new Float32Array(N * N), b = new Float32Array(N * N), t = new Float32Array(N * N);
+    var azar = function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    for (var i = 0; i < N * N; i++) a[i] = azar() - 0.5;
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {          // grumos de ~3 px
+      var m = 0; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) m += a[((y + dy + N) % N) * N + (x + dx + N) % N];
+      b[y * N + x] = m / 9;
+    }
+    for (var k = 0; k < N * N; k++) t[k] = b[k] * 2.2 + a[k] * 0.35;    // grumo + pelusa fina
+    return t;
+  })();
+  function felpa(X, Y) { return FELPA[(Y & 127) * 128 + (X & 127)]; }
+  // Desenfoque de caja separable (2 pasadas ≈ gaussiano): luz suave de la tela bajo el diseño
+  function desenfocar(src, w, h, rad) {
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h), x, y, acc, n;
+    for (var pasada = 0; pasada < 2; pasada++) {
+      var de = pasada ? out : src;
+      for (y = 0; y < h; y++) {
+        acc = 0; n = 0;
+        for (x = -rad; x <= rad; x++) if (x >= 0 && x < w) { acc += de[y * w + x]; n++; }
+        for (x = 0; x < w; x++) {
+          tmp[y * w + x] = acc / n;
+          var sale = x - rad, entra = x + rad + 1;
+          if (sale >= 0) { acc -= de[y * w + sale]; n--; }
+          if (entra < w) { acc += de[y * w + entra]; n++; }
+        }
+      }
+      for (x = 0; x < w; x++) {
+        acc = 0; n = 0;
+        for (y = -rad; y <= rad; y++) if (y >= 0 && y < h) { acc += tmp[y * w + x]; n++; }
+        for (y = 0; y < h; y++) {
+          out[y * w + x] = acc / n;
+          var sale2 = y - rad, entra2 = y + rad + 1;
+          if (sale2 >= 0) { acc -= tmp[sale2 * w + x]; n--; }
+          if (entra2 < h) { acc += tmp[entra2 * w + x]; n++; }
+        }
+      }
+    }
+    return out;
+  }
 
   var cacheTela = new Map(); // últimas 8 fotos teñidas
   // foto: Image; tinte: '#hex' | null; capas: [{ img, zona }]
@@ -276,6 +317,7 @@ var YuzuMockup = (function () {
       orig = new Uint8ClampedArray(bd); // luz original (para pliegues y máscara)
     }
     var fondo = lum(orig[0], orig[1], orig[2]);
+    var esFelpa = /hoodie/i.test(foto.src || '');   // la hoodie es felpa: otro tejido, otra forma de agarrar la tinta
     function tela(k) { return clamp((Math.abs(lum(orig[k], orig[k + 1], orig[k + 2]) - fondo) - 12) / 20, 0, 1); }
 
     // Teñido desde la foto blanca
@@ -291,7 +333,7 @@ var YuzuMockup = (function () {
     if (!guardada) {
       for (var k3 = 0, px3 = 0; k3 < bd.length; k3 += 4, px3++) {
         var m3 = tela(k3); if (!m3) continue;
-        var v3 = 1 + trama(px3 % W, (px3 / W) | 0) * 0.07 * m3;
+        var v3 = 1 + (esFelpa ? felpa(px3 % W, (px3 / W) | 0) * 0.03 : trama(px3 % W, (px3 / W) | 0) * 0.07) * m3;
         bd[k3] = clamp(bd[k3] * v3 + 1.2 * (v3 - 1) * 40, 0, 255); bd[k3 + 1] = clamp(bd[k3 + 1] * v3 + 1.2 * (v3 - 1) * 40, 0, 255); bd[k3 + 2] = clamp(bd[k3 + 2] * v3 + 1.2 * (v3 - 1) * 40, 0, 255);
       }
     }
@@ -320,6 +362,7 @@ var YuzuMockup = (function () {
       }
       var tv = document.createElement('canvas'); tv.width = r.w; tv.height = r.h;
       var tctx = tv.getContext('2d'); tctx.imageSmoothingQuality = 'high';
+      if (esFelpa) { try { tctx.filter = 'blur(0.55px)'; } catch (eF) {} }   // en felpa la tinta no queda con filo de vinilo
       if (ang) { tctx.translate(r.w / 2, r.h / 2); tctx.rotate(ang); tctx.drawImage(capa.img, -r0.w / 2, -r0.h / 2, r0.w, r0.h); }
       else tctx.drawImage(capa.img, 0, 0, r.w, r.h);
       var dd = tctx.getImageData(0, 0, r.w, r.h).data;
@@ -334,18 +377,45 @@ var YuzuMockup = (function () {
       var ref = Math.max(12, muestras.length ? muestras[Math.floor(muestras.length / 2)] : 128);
       var osc = oscura !== null ? oscura : ref < 90;
       var fuerza = osc ? 0.55 : 0.9, lo = osc ? 0.72 : 0.55, hi = osc ? 1.35 : 1.12;
+      // Felpa: el estampado copia la textura real de la foto (pelusa y grumos), se dobla con los pliegues
+      // y la luz ancha de la prenda lo sombrea más que en una camiseta.
+      var Lr = null, B2 = null, B8 = null;
+      if (esFelpa) {
+        fuerza = osc ? 0.78 : 0.95; lo = osc ? 0.6 : 0.5; hi = osc ? 1.45 : 1.15;
+        Lr = new Float32Array(r.w * r.h);
+        for (var yy = 0; yy < r.h; yy++) for (var xx = 0; xx < r.w; xx++) {
+          var XX = r.x + xx, YY = r.y + yy;
+          Lr[yy * r.w + xx] = (XX < 0 || YY < 0 || XX >= W || YY >= H) ? ref : luzTela((YY * W + XX) * 4);
+        }
+        B2 = desenfocar(Lr, r.w, r.h, 2); B8 = desenfocar(Lr, r.w, r.h, 8);
+      }
 
       for (var y2 = 0; y2 < r.h; y2++) {
         var Y2 = r.y + y2; if (Y2 < 0 || Y2 >= H) continue;
         for (var x2 = 0; x2 < r.w; x2++) {
           var X2 = r.x + x2; if (X2 < 0 || X2 >= W) continue;
-          var j = (y2 * r.w + x2) * 4, a = dd[j + 3] / 255; if (a <= 0) continue;
+          var j = (y2 * r.w + x2) * 4, idx = y2 * r.w + x2, det = 0;
+          if (Lr) {
+            // Desplazamiento por pliegues: el diseño se corre un poco hacia donde baja la luz
+            var gx = (B8[x2 < r.w - 1 ? idx + 1 : idx] - B8[x2 > 0 ? idx - 1 : idx]), gy = (B8[y2 < r.h - 1 ? idx + r.w : idx] - B8[y2 > 0 ? idx - r.w : idx]);
+            var sx = Math.round(clamp(x2 - gx * 0.35, 0, r.w - 1)), sy = Math.round(clamp(y2 - gy * 0.35, 0, r.h - 1));
+            j = (sy * r.w + sx) * 4;
+            det = (Lr[idx] - B2[idx]) / ref;
+          }
+          var a = dd[j + 3] / 255; if (a <= 0) continue;
           // Borde semitransparente: ahí suele quedar el halo blanco del recorte. Se afina el borde.
           if (a < 0.98) { a = clamp((a - 0.2) / 0.78, 0, 1); if (a <= 0) continue; }
           var q = (Y2 * W + X2) * 4;
           a *= tela(q) * 0.95; if (a <= 0) continue;
-          var f = clamp(luzTela(q) / ref, lo, hi); f = 1 + (f - 1) * fuerza;
-          f *= 1 + trama(X2, Y2) * 0.09;   // el tejido se ve a través de la tinta (DTF sobre algodón)
+          var f;
+          if (Lr) {
+            f = clamp(B8[idx] / ref, lo, hi); f = 1 + (f - 1) * fuerza;
+            f *= 1 + clamp(det, -0.5, 0.5) * 0.95 + felpa(X2, Y2) * 0.07;   // la pelusa de la felpa atraviesa la tinta
+            f *= 0.965;                                                  // acabado mate (algodón, no vinilo)
+          } else {
+            f = clamp(luzTela(q) / ref, lo, hi); f = 1 + (f - 1) * fuerza;
+            f *= 1 + trama(X2, Y2) * 0.09;   // el tejido se ve a través de la tinta (DTF sobre algodón)
+          }
           bd[q] = bd[q] * (1 - a) + clamp(dd[j] * f, 0, 255) * a;
           bd[q + 1] = bd[q + 1] * (1 - a) + clamp(dd[j + 1] * f, 0, 255) * a;
           bd[q + 2] = bd[q + 2] * (1 - a) + clamp(dd[j + 2] * f, 0, 255) * a;

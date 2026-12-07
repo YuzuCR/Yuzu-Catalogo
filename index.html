@@ -1248,7 +1248,7 @@
         <span class="dato">Lista del taller</span>
         <div class="cap-grande" id="capPct1">10% OFF</div>
         <h3 style="margin-top:4px">En tu primer pedido</h3>
-        <p class="bol-texto">Dejá tu correo y el descuento se aplica solo en tu bolsa.</p>
+        <p class="bol-texto" id="capTxt1">Dejá tu correo y el descuento se aplica solo en tu bolsa. En hoodies, 12%.</p>
         <form id="capForm1"><input type="email" id="capCorreo" placeholder="Correo electrónico" autocomplete="email" required><button class="btn" type="submit" id="capBtn1">Quiero mi descuento</button></form>
         <p class="dato bol-legal">Solo descuentos, sin nombre. Podés salirte cuando querás. <a href="#/ayuda/privacidad">Privacidad</a></p>
       </div>
@@ -1368,7 +1368,7 @@
 </aside>
 
 <script src="alias.js?v=9"></script>
-<script src="mockup.js?v=9t"></script>
+<script src="mockup.js?v=9ht"></script>
 <script src="estudio.js?v=9w"></script>
 <script src="prenda3d.js?v=13"></script>
 <script>
@@ -3896,7 +3896,7 @@ setInterval(pintarCorte, 60000);
 /* =====================================================================
    DESCUENTOS: captura por correo/teléfono + código en la bolsa
    ===================================================================== */
-var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 15, codTel: 'VIP15', formspree: '' };
+var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 15, codTel: 'VIP15', formspree: '', pctHoodie: 12 };
 var CUPONES_EXTRA = [];
 var cupon = null;
 try { cupon = JSON.parse(almacen.leer('yuzu-cupon') || 'null'); } catch (e) { cupon = null; }
@@ -3917,10 +3917,27 @@ function aplicarCupon(cod, silencioso) {
 }
 function quitarCupon() { cupon = null; almacen.guardar('yuzu-cupon', 'null'); actualizarBolsa(); }
 function mensajeCupon(t) { var m = $('cuponMsg'); if (!m) return; m.textContent = t; m.classList.toggle('oculto', !t); }
-function etiquetaPct(items) {
+// Cupones de la lista del taller (correo y WhatsApp): en hoodies llevan su propio % (Admin → Precios → Descuentos)
+function esCuponLista(c) { return !!c && CAPTURA.activo && (c.codigo === String(CAPTURA.codCorreo).toUpperCase() || c.codigo === String(CAPTURA.codTel).toUpperCase()); }
+function pctHoodie() { var h = Number(CAPTURA.pctHoodie); return h > 0 ? h : 0; }
+function pctDePrenda(prendaId) {
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
-  var otras = items.some(function (i) { return i.prendaId && i.prendaId !== 'boxy' && !i.manifiesto; });
-  return otras && tope < cupon.pct ? cupon.pct + '% boxy · ' + tope + '% otras prendas' : cupon.pct + '%';
+  if (!prendaId || prendaId === 'boxy') return cupon.pct;
+  if (prendaId === 'hoodie' && esCuponLista(cupon) && pctHoodie()) return pctHoodie();
+  return Math.min(cupon.pct, tope);
+}
+function etiquetaPct(items) {
+  var partes = [], visto = {};
+  items.forEach(function (i) {
+    if (i.manifiesto) return;
+    var id = i.prendaId || 'boxy', k = id === 'boxy' ? 'boxy' : id === 'hoodie' ? 'hoodie' : 'otras';
+    if (visto[k]) return; visto[k] = 1;
+    partes.push({ k: k, pct: pctDePrenda(id) });
+  });
+  var distintos = partes.filter(function (x) { return x.pct !== cupon.pct; }).length;
+  if (!distintos) return cupon.pct + '%';
+  var nom = { boxy: 'boxy', hoodie: 'hoodies', otras: 'otras prendas' };
+  return partes.map(function (x) { return x.pct + '% ' + nom[x.k]; }).join(' · ');
 }
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
@@ -3928,7 +3945,7 @@ function descuentoDe(items) {
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
   var d = items.reduce(function (s, i) {
     if (i.manifiesto) return s;
-    var pct = (i.prendaId && i.prendaId !== 'boxy') ? Math.min(cupon.pct, tope) : cupon.pct;
+    var pct = pctDePrenda(i.prendaId);
     return s + i.precio * (i.cant || 1) * pct / 100;
   }, 0);
   return Math.round(d / 100) * 100;
@@ -3976,6 +3993,7 @@ function enviarFormspree(datos) {
 function iniciarCaptura() {
   $('capTeaserTxt').textContent = CAPTURA.boton || (CAPTURA.pctCorreo + '% OFF');
   $('capPct1').textContent = CAPTURA.pctCorreo + '% OFF';
+  $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() ? ' En hoodies, ' + pctHoodie() + '%.' : '');
   $('capPct2').textContent = CAPTURA.pctTel + '% OFF';
   $('capBtn2').textContent = 'Desbloquear ' + CAPTURA.pctTel + '%';
   $('capTit2').textContent = 'Subí tu ' + CAPTURA.pctCorreo + '% a ' + CAPTURA.pctTel + '%';
