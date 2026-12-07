@@ -3381,10 +3381,10 @@ function renderInicio() {
 var TEXTOS_DEF = {
   comoPedir: 'Elegí la pieza, el **color** y la **talla**.\nAgregala a la bolsa. Podés sumar varias.\nTocá **Pedir por WhatsApp**: el mensaje sale armado con todo tu pedido.\nTe confirmamos por chat y pagás el adelanto para producir.',
   envios: 'Cada pieza se imprime cuando la pedís. **Producimos los miércoles** y la entrega toma una semana desde que se confirma el pedido.\nEl envío **ya está incluido** en el precio, a cualquier parte de Costa Rica.',
-  cuidado: '100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.\nLavá al revés, con agua fría, y no le pases la plancha encima al diseño.',
+  cuidado: '100% algodón de 190 g. La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse.\nLavá al revés, con agua fría, y no le pases la plancha encima al diseño.',
   aviso: '**Importante.** Si la imagen que subís es de baja calidad (borrosa, muy pequeña o con un fondo que no se puede quitar), hay que rehacerla desde cero y eso tiene un costo extra según la complejidad del diseño. Te lo cotizo por WhatsApp antes de producir y no se hace nada sin tu aprobación.'
 };
-var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', cambios: 'Si la impresión sale con un defecto, la reponemos sin costo. Como se hace a pedido, no hay cambios por talla: usá la calculadora de talla antes de pedir.' };
+var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function renderTextosOfertas() {
   var O = Object.assign({ activo: true, piezas: 3, pct: 15 }, TIENDA.ofertaDia || {});
   $('ofActivo').checked = !!O.activo; $('ofPiezas').value = O.piezas; $('ofPct').value = O.pct;
@@ -4328,7 +4328,7 @@ $('btnGuardarAlias').addEventListener('click', function () {
 });
 
 // ---------- Pago y cambios (tienda.json → pago) ----------
-var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si la impresión sale con un defecto, la reponemos sin costo. Como se hace a pedido, no hay cambios por talla: usá la calculadora de talla antes de pedir.' };
+var PAGO_DEF = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function renderPago() {
   var c = Object.assign({}, PAGO_DEF, TIENDA.pago || {});
   $('pagoCorto').value = c.corto; $('pagoMensaje').value = c.mensaje; $('pagoCambios').value = c.cambios;

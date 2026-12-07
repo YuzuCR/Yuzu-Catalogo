@@ -12,13 +12,8 @@
 <meta property="og:image" content="https://yuzucr.github.io/Yuzu-Catalogo/images/portada.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0a">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZRDRT4NEQ3"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-ZRDRT4NEQ3');
-</script>
+<!-- Analítica sin cookies: GoatCounter (yuzucr.goatcounter.com) -->
+<script data-goatcounter="https://yuzucr.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;800&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -439,6 +434,7 @@
   .ayuda-sec ol { padding-left: 20px; }
   .ayuda-sec li { margin-bottom: 8px; }
   .ayuda-sec strong { color: var(--tinta); font-weight: 600; }
+  .ayuda-sec p a, .pie-col p a, .bol-legal a { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
   /* ================= PIE ================= */
   footer { border-top: 1px solid var(--linea); padding-top: 48px; padding-bottom: 30px; }
@@ -1086,6 +1082,8 @@
         <a class="chip" href="#/ayuda/tallas">Tallas</a>
         <a class="chip" href="#/ayuda/cuidado">Cuidado</a>
         <a class="chip" href="#/ayuda/faq">Preguntas</a>
+        <a class="chip" href="#/ayuda/terminos">Términos de venta</a>
+        <a class="chip" href="#/ayuda/privacidad">Privacidad</a>
       </nav>
       <div class="ayuda-cuerpo">
         <section class="ayuda-sec" id="ay-como-pedir">
@@ -1100,7 +1098,7 @@
         <section class="ayuda-sec" id="ay-pagos">
           <span class="dato">02</span><h2>Pagos y cambios</h2>
           <p><strong>Pago:</strong> <span data-pago="corto">Pagás 50% por SINPE Móvil para producir y el resto antes del envío.</span></p>
-          <p><strong>Cambios:</strong> <span data-pago="cambios">Si la impresión sale con un defecto, la reponemos sin costo. Como se hace a pedido, no hay cambios por talla: usá la calculadora de talla antes de pedir.</span></p>
+          <p><strong>Cambios:</strong> <span data-pago="cambios">Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.</span></p>
         </section>
         <section class="ayuda-sec" id="ay-envios">
           <span class="dato">03</span><h2>Envíos y producción</h2>
@@ -1114,12 +1112,31 @@
         </section>
         <section class="ayuda-sec" id="ay-cuidado">
           <span class="dato">05</span><h2>Cuidado de la prenda</h2>
-          <div id="txCuidado"><p>100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.</p>
+          <div id="txCuidado"><p>100% algodón de 190 g. La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse.</p>
           <p>Lavá al revés, con agua fría, y no le pases la plancha encima al diseño.</p></div>
         </section>
         <section class="ayuda-sec" id="ay-faq">
           <span class="dato">06</span><h2>Preguntas frecuentes</h2>
           <div id="ayudaFaq"></div>
+        </section>
+        <section class="ayuda-sec" id="ay-terminos">
+          <span class="dato">07</span><h2>Términos de venta</h2>
+          <p><strong>Pedido.</strong> Cada pieza se imprime cuando la pedís. El pedido queda confirmado cuando recibimos el adelanto por SINPE Móvil y lo confirmamos por WhatsApp; el resto se paga antes del envío.</p>
+          <p><strong>Precios.</strong> En colones costarricenses y con el envío incluido. El precio que vale es el que ves al pedir; las ofertas del día duran ese día.</p>
+          <p><strong>Envío.</strong> Toda compra incluye envío gratis por Correos de Costa Rica a cualquier parte del país. Si preferís otro servicio de mensajería, la coordinación y cualquier inconveniente con ese servicio quedan fuera de nuestra responsabilidad.</p>
+          <p><strong>Defectos.</strong> Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp. Te compensamos con un <strong>2x1 en camisetas sin mangas con diseño mediano adelante</strong> en tu siguiente compra.</p>
+          <p><strong>Devoluciones.</strong> No hay devoluciones ni cambios de talla: cada pieza se hace a pedido, con tu talla y tu diseño. Antes de pedir, revisá la <a href="#/ayuda/tallas">guía de tallas</a> o usá la calculadora.</p>
+          <p><strong>Durabilidad.</strong> Estimamos entre 100 y 120 lavadas para el estampado DTF (transferencia directa a película) si seguís los <a href="#/ayuda/cuidado">cuidados</a>. Es un estimado, no una garantía.</p>
+          <p><strong>Contacto.</strong> <a href="https://wa.me/50661984904" target="_blank" rel="noopener">WhatsApp 6198 4904</a> o <a href="mailto:thisisdiso.info@gmail.com">thisisdiso.info@gmail.com</a>.</p>
+        </section>
+        <section class="ayuda-sec" id="ay-privacidad">
+          <span class="dato">08</span><h2>Privacidad</h2>
+          <p><strong>Tu correo.</strong> Si lo dejás, lo usamos solo para mandarte descuentos. No te pedimos nombre ni apellidos.</p>
+          <p><strong>Tu teléfono.</strong> Si lo dejás, solo te escribimos por WhatsApp para avisarte de colecciones nuevas.</p>
+          <p>Ambos nos llegan por un formulario (Formspree, un servicio de formularios web). No los vendemos ni los compartimos con nadie más.</p>
+          <p><strong>Fotos en Instagram.</strong> Si nos etiquetás en Instagram, podemos compartir esa imagen en las reseñas de la página. Si no querés que aparezca, escribinos y la quitamos.</p>
+          <p><strong>Estadísticas.</strong> Contamos visitas con GoatCounter, que no usa cookies ni guarda datos personales. Por eso no te mostramos un aviso de cookies.</p>
+          <p><strong>Salirte.</strong> Para que borremos tu correo o tu número, escribinos a <a href="mailto:thisisdiso.info@gmail.com">thisisdiso.info@gmail.com</a> o por WhatsApp.</p>
         </section>
       </div>
     </div>
@@ -1136,6 +1153,8 @@
       <a href="#/ayuda/tallas">Guía de tallas</a>
       <a href="#/ayuda/cuidado">Cuidado de la prenda</a>
       <a href="#/ayuda/faq">Preguntas frecuentes</a>
+      <a href="#/ayuda/terminos">Términos de venta</a>
+      <a href="#/ayuda/privacidad">Privacidad</a>
       <a href="https://wa.me/50661984904" target="_blank" rel="noopener">WhatsApp · 6198 4904</a>
     </div>
     <div class="pie-col">
@@ -1150,7 +1169,7 @@
     </div>
     <div class="pie-col">
       <h4>Lista del taller</h4>
-      <p>Dejá tu correo y tu descuento de bienvenida queda aplicado en la bolsa.</p>
+      <p>Dejá tu correo y tu descuento de bienvenida queda aplicado en la bolsa. Solo descuentos, sin nombre. <a href="#/ayuda/privacidad">Privacidad</a></p>
       <form class="pie-form" id="pieForm">
         <label class="sr" for="pieCorreo">Correo electrónico</label>
         <input type="email" id="pieCorreo" placeholder="Correo electrónico" autocomplete="email" required>
@@ -1163,7 +1182,7 @@
   <div class="pie-marca">Yuzu</div>
   <div class="pie-base">
     <span class="dato" id="pieAnio">© Yuzu · San José, Costa Rica</span>
-    <span class="dato">Pedido y pago coordinados por WhatsApp</span>
+    <span class="dato"><a href="#/ayuda/terminos">Términos</a> · <a href="#/ayuda/privacidad">Privacidad</a> · <a href="mailto:thisisdiso.info@gmail.com">Contacto</a></span>
   </div>
 </footer>
 
@@ -1226,7 +1245,7 @@
         <h3 style="margin-top:4px">En tu primer pedido</h3>
         <p class="bol-texto">Dejá tu correo y el descuento se aplica solo en tu bolsa.</p>
         <form id="capForm1"><input type="email" id="capCorreo" placeholder="Correo electrónico" autocomplete="email" required><button class="btn" type="submit" id="capBtn1">Quiero mi descuento</button></form>
-        <p class="dato bol-legal">Podés salirte cuando querás.</p>
+        <p class="dato bol-legal">Solo descuentos, sin nombre. Podés salirte cuando querás. <a href="#/ayuda/privacidad">Privacidad</a></p>
       </div>
       <div class="cap-paso" id="capPaso2">
         <span class="dato">Descuento exclusivo</span>
@@ -1438,7 +1457,7 @@ var COLORES = [
 ];
 
 // Pago y cambios: valores por defecto; el admin los cambia en Tienda → Urgencia → Pago y cambios (tienda.json → pago)
-var PAGO = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si la impresión sale con un defecto, la reponemos sin costo. Como se hace a pedido, no hay cambios por talla: usá la calculadora de talla antes de pedir.' };
+var PAGO = { corto: 'Pagás 50% por SINPE Móvil para producir y el resto antes del envío.', mensaje: '¿Me pasás los datos de SINPE Móvil para el adelanto del 50%?', cambios: 'Si tu pieza llega con un defecto de impresión, mandanos una foto por WhatsApp y te compensamos con un 2x1 en camisetas sin mangas con diseño mediano adelante en tu siguiente compra. Como cada pieza se hace a pedido, no hay devoluciones ni cambios de talla: usá la calculadora de talla antes de pedir.' };
 function pintarPago() {
   var n = document.querySelectorAll('[data-pago]'); for (var i = 0; i < n.length; i++) n[i].textContent = PAGO[n[i].getAttribute('data-pago')] || '';
 }
@@ -1450,7 +1469,8 @@ var FAQ = [
   ['¿Cuánto cuesta el envío?', 'Nada extra: ya está incluido en el precio, a cualquier parte de Costa Rica.'],
   ['¿Qué talla pido?', 'El corte es oversized. Si querés algo más pegado, bajá una talla. Revisá la guía de tallas con las medidas en plano.'],
   ['¿Hacen diseños personalizados?', 'Sí. Tocá «Construí tu prenda», elegí estilo y prenda y contame tu idea. El diseño se cobra aparte según el estilo y lo ves sumado antes de enviar. Te mando el diseño para aprobarlo antes de imprimir. Uniformes: mínimo 5 piezas; el diseño se cobra una sola vez.'],
-  ['¿Cuánto dura el estampado?', 'La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse si la lavás al revés y con agua fría.']
+  ['¿Hay devoluciones?', 'No: cada pieza se hace a pedido con tu talla y tu diseño. Si llega con un defecto de impresión, te compensamos con un 2x1 en camisetas sin mangas en tu siguiente compra.'],
+  ['¿Cuánto dura el estampado?', 'La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse si la lavás al revés y con agua fría.']
 ];
 
 /* =====================================================================
@@ -1518,7 +1538,11 @@ function aplicarOfertaDia() {
 function enOferta(p) { return precioVigente(p) < precioNormal(p); }
 function esNuevo(p) { return (Date.now() - Number(p.id)) < DIAS_NUEVO * 864e5 && (Date.now() - Number(p.id)) > 0; }
 function hexDe(nombre) { for (var i = 0; i < COLORES.length; i++) if (COLORES[i].name === nombre) return COLORES[i].hex; return '#888'; }
-function evento(n, d) { try { if (typeof gtag === 'function') gtag('event', n, d || {}); } catch (e) {} }
+function evento(n, d) { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'evento/' + n + (d && (d.method || d.ref || d.talla) ? '/' + (d.method || d.ref || d.talla) : ''), title: n, event: true }); } catch (e) {} }
+// GoatCounter: cuenta cada vista del router por hash (#/c/…, #/p/…)
+function contarVista() { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: location.pathname + (location.hash || '#/').replace(/\?.*$/, '') }); } catch (e) {} }
+window.addEventListener('hashchange', contarVista);
+window.addEventListener('load', function () { setTimeout(contarVista, 300); });
 
 var PALABRAS_VACIAS = ['de', 'del', 'la', 'las', 'los', 'el', 'y'];
 function siglaDe(nombre) {
@@ -2475,7 +2499,7 @@ function mostrarProducto(r) {
           '<details class="plegable" id="prMedidas"><summary>Guía de tallas</summary><div class="cuerpo-det">' + tablaTallas() +
             '<p style="margin-top:12px">Medidas de la prenda en plano. El corte es oversized: si querés algo más pegado, bajá una talla.</p></div></details>' +
           '<details class="plegable"><summary>Material y cuidado</summary><div class="cuerpo-det">' +
-            '<p>100% algodón de 190 g. La impresión es DTF: aguanta entre 100 y 120 lavadas sin agrietarse.</p>' +
+            '<p>100% algodón de 190 g. La impresión es DTF: aguanta, según nuestro estimado, entre 100 y 120 lavadas sin agrietarse.</p>' +
             '<p>Lavá al revés, con agua fría, y no le pases la plancha encima al diseño.</p></div></details>' +
           '<details class="plegable"><summary>Producción y envío</summary><div class="cuerpo-det">' +
             '<p>Cada pieza se imprime cuando la pedís. Producimos los miércoles y la entrega toma una semana desde que se confirma el pedido.</p>' +
