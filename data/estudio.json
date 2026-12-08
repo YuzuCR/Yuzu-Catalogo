@@ -8,16 +8,16 @@
       "q": "Años publicando"
     },
     {
-      "n": "26",
-      "q": "Proyectos"
-    },
-    {
       "n": "1.167",
       "q": "Piezas publicadas"
     },
     {
       "n": "245",
       "q": "Videos editados"
+    },
+    {
+      "n": "350K+",
+      "q": "Vistas en un solo TikTok"
     }
   ],
   "bloques": [
@@ -553,6 +553,10 @@
       "tipo": "contacto",
       "titulo": "Hablemos",
       "enlaces": [
+        {
+          "texto": "CV · PDF de una página",
+          "url": "cv/CV-Arley-Andre-Bolanos.pdf"
+        },
         {
           "texto": "WhatsApp · 6198 4904",
           "url": "https://wa.me/50661984904?text=Hola%20Andre%2C%20vi%20tu%20portafolio%20y%20quiero%20hablar%20de%20un%20proyecto."

@@ -628,7 +628,7 @@
     return a.join(' · ');
   }
 
-  function htmlCima(d, wa) {
+  function htmlCima(d, wa, cv) {
     var tt = partirTitulo(d.titulo);
     var h = '<section class="cima"><div class="w cima-g"><div>';
     h += '<p class="vivo"><b><i></i>Disponible para proyectos y tiempo completo</b>' + (d.subtitulo ? '<span class="pt"></span><span>' + esc(d.subtitulo) + '</span>' : '') + '<span class="pt"></span><span id="hora"></span></p>';
@@ -638,6 +638,7 @@
     if (d.descripcion) h += '<p class="lead">' + esc(d.descripcion) + '</p>';
     h += '<div class="acc"><a class="btn p baja" href="#trabajo">Ver el trabajo <span class="o">' + I.abajo + '</span></a>';
     if (wa) h += '<a class="btn" href="' + esc(wa) + '"' + externo(wa) + '>Escribime <span class="o">' + I.ne + '</span></a>';
+    if (cv) h += '<a class="btn" href="' + esc(cv) + '" target="_blank" rel="noopener">CV en PDF <span class="o">' + I.abajo + '</span></a>';
     h += '</div></div>';
     h += '<div class="cols" id="cols" aria-hidden="true"></div></div>';
     if (d.cifras && d.cifras.length) {
@@ -761,7 +762,7 @@
     h += '<p>Contame qué necesitás y para cuándo.</p><div class="vias">';
     en.forEach(function (e) {
       var u = dir(e.url), p = String(e.texto).split(/\s+·\s+/);
-      h += '<a class="via" href="' + esc(u) + '"' + externo(u) + '><span><small>' + esc(p.length > 1 ? p[0] : 'Enlace') + '</small><strong>' + esc(p.length > 1 ? p.slice(1).join(' · ') : p[0]) + '</strong></span><span class="o">' + I.ne + '</span></a>';
+      h += '<a class="via" href="' + esc(u) + '"' + (/\.pdf(\?|$)/i.test(u) ? ' target="_blank" rel="noopener"' : externo(u)) + '><span><small>' + esc(p.length > 1 ? p[0] : 'Enlace') + '</small><strong>' + esc(p.length > 1 ? p.slice(1).join(' · ') : p[0]) + '</strong></span><span class="o">' + I.ne + '</span></a>';
     });
     return h + '</div></div></div></section>';
   }
@@ -769,9 +770,9 @@
   function pintar(d) {
     proys.forEach(function (p) { if (p.b) { totalI += p.b.i.length; totalV += p.b.v.length; } });
     var contacto = (d.bloques || []).filter(function (b) { return b.tipo === 'contacto'; })[0];
-    var wa = '';
-    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); });
-    var h = htmlCima(d, wa) + htmlMarcas();
+    var wa = '', cv = '';
+    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); if (!cv && /\.pdf(\?|$)/i.test(e.url || '')) cv = dir(e.url); });
+    var h = htmlCima(d, wa, cv) + htmlMarcas();
     var hechoTrabajo = false;
     (d.bloques || []).forEach(function (bl) {
       var t = bl.tipo || 'texto';
