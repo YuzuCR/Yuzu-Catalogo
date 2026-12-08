@@ -232,7 +232,7 @@
   .chip .ic { width: 12px; height: 12px; }
   .chip.mano { border-style: dashed; }
 
-  /* ===== VIBE CODING (casos) ===== */
+  /* ===== CONSTRUYO CON IA (casos) ===== */
   .vc-p0 { max-width: 62ch; color: var(--tx-2); margin-bottom: 12px; }
   .vc { display: grid; gap: 14px; margin-top: 26px; }
   .vc-l { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad); }
@@ -385,7 +385,7 @@
     <nav class="pill nav-links" aria-label="Secciones">
       <a href="#trabajo" data-sec="trabajo">Trabajo</a>
       <a href="#reels" data-sec="reels">Video</a>
-      <a href="#vibe" data-sec="vibe">Vibe coding</a>
+      <a href="#ia" data-sec="ia">Con IA</a>
       <a href="#contacto" data-sec="contacto">Contacto</a>
     </nav>
     <div class="pill nav-acc">
@@ -407,7 +407,7 @@
 <nav class="muelle" aria-label="Secciones">
   <a href="#trabajo" data-sec="trabajo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Trabajo</a>
   <a href="#reels" data-sec="reels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.500z"/></svg>Video</a>
-  <a href="#vibe" data-sec="vibe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>Vibe</a>
+  <a href="#ia" data-sec="ia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>IA</a>
   <a href="#contacto" data-sec="contacto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Contacto</a>
 </nav>
 
@@ -693,7 +693,7 @@
   function nivelHtml(n) { var h = '<span class="niv" aria-hidden="true">'; for (var k = 1; k <= 3; k++) h += '<i' + (k <= n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
   function htmlCasos(bl) {
     casos = (bl.casos || []).filter(function (c) { return c && c.titulo; });
-    var h = '<section class="sec" id="vibe"><div class="w"><div class="sec-h rv"><div>' + (bl.etiqueta ? '<span class="eti">' + esc(bl.etiqueta) + '</span>' : '') + '<h2 class="t2">' + esc(bl.titulo || '') + '</h2></div><div></div></div>';
+    var h = '<section class="sec" id="ia"><div class="w"><div class="sec-h rv"><div>' + (bl.etiqueta ? '<span class="eti">' + esc(bl.etiqueta) + '</span>' : '') + '<h2 class="t2">' + esc(bl.titulo || '') + '</h2></div><div></div></div>';
     if (bl.descripcion) h += '<p class="vc-p0 rv">' + esc(bl.descripcion) + '</p>';
     (bl.parrafos || []).forEach(function (p) { if (p) h += '<p class="vc-p0 rv">' + esc(p) + '</p>'; });
     if (casos.length) {
@@ -770,7 +770,7 @@
     });
     h += '<footer><div class="w"><div class="pie-marca" aria-hidden="true">Arley Andre</div><div class="pie-fila"><span>Arley Andre · Estudio de diseño · ' + esc(d.subtitulo || 'San José, Costa Rica') + '</span><span><a href="https://www.behance.net/eilgash" target="_blank" rel="noopener">Behance</a> &nbsp;·&nbsp; <a href="index.html">Tienda Yuzu</a></span></div></div></footer>';
     main.innerHTML = h;
-    ['trabajo', 'reels', 'vibe', 'contacto'].forEach(function (id) { if (!document.getElementById(id)) $$('[data-sec="' + id + '"]').forEach(function (a) { a.style.display = 'none'; }); });
+    ['trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { if (!document.getElementById(id)) $$('[data-sec="' + id + '"]').forEach(function (a) { a.style.display = 'none'; }); });
   }
 
   // ============================================================
@@ -916,7 +916,7 @@
     var ojo = new IntersectionObserver(function (ents) {
       ents.forEach(function (e) { if (e.isIntersecting) $$('[data-sec]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-sec') === e.target.id); }); });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['trabajo', 'reels', 'vibe', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) ojo.observe(el); });
+    ['trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) ojo.observe(el); });
     var cima = $('.cima');
     if (cima) new IntersectionObserver(function (es) { if (es[0].isIntersecting) $$('[data-sec]').forEach(function (a) { a.classList.remove('on'); }); }, { rootMargin: '-45% 0px -50% 0px' }).observe(cima);
   }
