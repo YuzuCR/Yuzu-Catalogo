@@ -529,7 +529,8 @@ var YuzuMockup = (function () {
   }
 
   // Genera una vista → canvas (o null si no hay diseño para esa vista)
-  function generar(prenda, color, vista, versiones, iVersion, ajuste, opc) {
+  // tr (opcional): función (rect, pieza, vista) → rect para mostrar otra talla; la arma YuzuPrenda3D.ajusteTalla
+  function generar(prenda, color, vista, versiones, iVersion, ajuste, opc, tr) {
     var f = fuente(prenda, color, vista);
     if (!f) return Promise.resolve(null);
     opc = normOpc(opc);
@@ -545,6 +546,7 @@ var YuzuMockup = (function () {
         var libre = nu.rect.y + nu.rect.h + 10, falta = libre - es.rect.y, L = limitesPieza(prenda, 'espalda');
         if (falta > 0 && L) es.rect.y = Math.round(Math.min(es.rect.y + falta, L.region.y + L.region.h - es.rect.h));
       }
+      if (tr) capas.forEach(function (c) { if (c.rect) c.rect = tr(c.rect, c.pz, vista) || c.rect; });
       return componer(r[0], f.tinte, capas.filter(function (c) { return c.rect; }));
     });
   }
@@ -554,13 +556,13 @@ var YuzuMockup = (function () {
     return cargar(f.foto).then(function (foto) { return componer(foto, f.tinte, []); });
   }
   // Todas las vistas con diseño, en orden espalda → frente → lado
-  function generarTodas(prenda, color, versiones, iVersion, ajuste, opc) {
-    return Promise.all(VISTAS.map(function (v) { return generar(prenda, color, v, versiones, iVersion, ajuste, opc).catch(function () { return null; }); }))
+  function generarTodas(prenda, color, versiones, iVersion, ajuste, opc, tr) {
+    return Promise.all(VISTAS.map(function (v) { return generar(prenda, color, v, versiones, iVersion, ajuste, opc, tr).catch(function () { return null; }); }))
       .then(function (cvs) { return cvs.filter(Boolean); });
   }
   // Mismas vistas pero con su nombre: [{ vista, canvas }]
-  function generarVistas(prenda, color, versiones, iVersion, ajuste, opc) {
-    return Promise.all(VISTAS.map(function (v) { return generar(prenda, color, v, versiones, iVersion, ajuste, opc).then(function (cv) { return cv ? { vista: v, canvas: cv } : null; }).catch(function () { return null; }); }))
+  function generarVistas(prenda, color, versiones, iVersion, ajuste, opc, tr) {
+    return Promise.all(VISTAS.map(function (v) { return generar(prenda, color, v, versiones, iVersion, ajuste, opc, tr).then(function (cv) { return cv ? { vista: v, canvas: cv } : null; }).catch(function () { return null; }); }))
       .then(function (l) { return l.filter(Boolean); });
   }
 

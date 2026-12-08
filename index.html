@@ -1381,9 +1381,9 @@
 </aside>
 
 <script src="alias.js?v=9"></script>
-<script src="mockup.js?v=9ht"></script>
+<script src="mockup.js?v=9hu"></script>
 <script src="estudio.js?v=9x"></script>
-<script src="prenda3d.js?v=13"></script>
+<script src="prenda3d.js?v=14"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -3501,7 +3501,35 @@ function psCalidad() {
   });
   return out;
 }
-var PS_TOK = 0, PS_T = null;
+var PS_TOK = 0, PS_T = null, PS_PLANA = 0;
+// Talla que muestra la vista previa (la 3D y la plana, siempre la misma): la que tocaste en la 3D; si no, la del pedido; si no, L, que es la de la foto.
+function psTallaVista() {
+  var t = PS.tallaVista || PS.talla || 'L';
+  try { if (window.YuzuPrenda3D && YuzuPrenda3D.tallasDe && YuzuPrenda3D.tallasDe(PS.prenda).indexOf(t) === -1) t = 'L'; } catch (e) { t = 'L'; }
+  return t;
+}
+// Vistas planas a esa talla, con el mismo encuadre que la textura de la 3D (el diseño conserva sus cm)
+function psVistasPlanas(talla) {
+  var vs = psVersiones();
+  var aj = window.YuzuPrenda3D && YuzuPrenda3D.ajusteTalla ? YuzuPrenda3D.ajusteTalla(PS.prenda, talla).catch(function () { return null; }) : Promise.resolve(null);
+  return aj.then(function (tr) { return YuzuMockup.generarVistas(PS.prenda, PS.color, vs, 0, { v: 2, cliente: true }, PS.opc, tr); }).then(function (lista) {
+    if (PS.opc.layout === 'frente') lista.sort(function (a, b) { return (a.vista === 'frente' ? 0 : 1) - (b.vista === 'frente' ? 0 : 1); });
+    return lista;
+  });
+}
+function psPonerVistas(lista, talla) {
+  PS.canvases = lista; PS.tallaMock = talla;
+  PS.vistas = lista.map(function (x) { return { vista: x.vista, url: x.canvas.toDataURL('image/jpeg', 0.85) }; });
+}
+// Al tocar una talla en la 3D: se rehace solo la plana, a esa talla (la 3D no se desmonta ni pierde el giro)
+function persPlana() {
+  if (PS.modo !== 'propio' || !PS.vistas || !PS.vistas.length) return;
+  var tok = PS_TOK, k = ++PS_PLANA, talla = psTallaVista();
+  psVistasPlanas(talla).then(function (lista) {
+    if (tok !== PS_TOK || k !== PS_PLANA || !lista.length) return;
+    PS.descargado = false; psPonerVistas(lista, talla); pintarPrevPers();
+  }).catch(function () {});
+}
 function persMockup(demora) { PS.descargado = false;
   clearTimeout(PS_T);
   PS_T = setTimeout(function () {
@@ -3509,11 +3537,10 @@ function persMockup(demora) { PS.descargado = false;
     if (PS.modo !== 'propio' || !vs.length) { PS.vistas = []; PS.medidas = []; PS.calidad = []; PS.medTxt = ''; pintarPrevPers(); return; }
     if (!YuzuMockup.disponible(PS.prenda, PS.color)) { PS.vistas = []; PS.sinFoto = true; pintarPrevPers(); return; }
     PS.sinFoto = false;
-    YuzuMockup.generarVistas(PS.prenda, PS.color, vs, 0, { v: 2, cliente: true }, PS.opc).then(function (lista) {
+    var talla = psTallaVista();
+    psVistasPlanas(talla).then(function (lista) {
       if (tok !== PS_TOK) return;
-      if (PS.opc.layout === 'frente') lista.sort(function (a, b) { return (a.vista === 'frente' ? 0 : 1) - (b.vista === 'frente' ? 0 : 1); });
-      PS.canvases = lista;
-      PS.vistas = lista.map(function (x) { return { vista: x.vista, url: x.canvas.toDataURL('image/jpeg', 0.85) }; });
+      psPonerVistas(lista, talla);
       return psMedidas().then(function (m) { if (tok !== PS_TOK) return; PS.medidas = m; PS.medTxt = psTxtMedidas(); PS.calidad = psCalidad(); pintarPrevPers(); pintarSlotsPers(); });
     }).catch(function () { if (tok === PS_TOK) { PS.vistas = []; pintarPrevPers(); } });
   }, demora === undefined ? 60 : demora);
@@ -3539,8 +3566,9 @@ function pintarPrevPers() {
   if (!Object.keys(PS.archivos).some(function (k) { return PS.archivos[k]; })) { c.innerHTML = '<p class="nota-paso">Subí tu diseño y acá ves cómo queda en la prenda.</p>'; return; }
   if (PS.sinFoto) { c.innerHTML = '<p class="nota-paso">Todavía no tengo foto de ' + esc(prendaPorId(PS.prenda).nombre.toLowerCase()) + ' en ' + esc(PS.color.toLowerCase()) + '. Elegí otro color o mandame igual el pedido y te lo muestro yo.</p>'; return; }
   if (!PS.vistas.length) { c.innerHTML = '<p class="nota-paso">Armando tu mockup…</p>'; return; }
-  c.innerHTML = '<div class="prev-grid">' + PS.vistas.map(function (v) { return '<figure><img src="' + v.url + '" alt="' + esc(YuzuMockup.NOMBRE_VISTA[v.vista]) + '"><figcaption class="dato">' + esc(YuzuMockup.NOMBRE_VISTA[v.vista]) + '</figcaption></figure>'; }).join('') + '</div>' +
-    (PS.medTxt ? '<p class="dato nota-mini">' + esc(PS.medTxt) + '</p>' : '') +
+  var deTalla = PS.tallaMock && window.YuzuPrenda3D && YuzuPrenda3D.ajusteTalla ? ' · talla ' + PS.tallaMock : '';
+  c.innerHTML = '<div class="prev-grid">' + PS.vistas.map(function (v) { return '<figure><img src="' + v.url + '" alt="' + esc(YuzuMockup.NOMBRE_VISTA[v.vista] + deTalla) + '"><figcaption class="dato">' + esc(YuzuMockup.NOMBRE_VISTA[v.vista] + deTalla) + '</figcaption></figure>'; }).join('') + '</div>' +
+    (PS.medTxt ? '<p class="dato nota-mini">' + esc(PS.medTxt) + (deTalla ? '. El tamaño impreso es el mismo en todas las tallas.' : '') + '</p>' : '') +
     '<div class="prev-acciones"><button class="btn btn-hueco" id="persAjustar" type="button" style="min-height:42px">Ajustar tamaño y posición</button><button class="btn btn-hueco" id="persDescMockup" type="button" style="min-height:42px">Descargar mi mockup</button>' + (window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="btn btn-hueco" id="pers3d" type="button" style="min-height:42px">Ver en 3D y por talla</button>' : '') + '</div>' +
     '<p class="nota-paso">Descargá tu mockup para mandarlo de referencia en el chat. Es una vista previa: antes de imprimir te confirmo la ubicación final.</p>';
   montar3DPers();
@@ -3634,7 +3662,7 @@ function montar3DPers() {
   if (PS.v3d && PS.v3dClave === clave && cont.contains(PS.v3dRaiz)) return;
   cerrar3DPers(); cont.innerHTML = '';
   var frente = PS.opc.layout === 'frente';
-  YuzuPrenda3D.montar(cont, { prenda: PS.prenda, color: PS.color, versiones: vs, iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { talla: PS.talla || 'L', angulo: frente ? 0 : Math.PI, giro: false, reposo: true })
+  YuzuPrenda3D.montar(cont, { prenda: PS.prenda, color: PS.color, versiones: vs, iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { talla: psTallaVista(), angulo: frente ? 0 : Math.PI, giro: false, reposo: true })
     .then(function (v) {
       if (!document.body.contains(cont)) { v.destruir(); return; }
       PS.v3d = v; PS.v3dClave = clave; PS.v3dRaiz = cont.firstChild;
@@ -3646,6 +3674,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-p3d-talla]'); if (!b || !PS.v3d) return;
   var t = b.getAttribute('data-p3d-talla');
   PS.v3d.talla(t); Array.prototype.forEach.call(document.querySelectorAll('[data-p3d-talla]'), function (x) { x.classList.toggle('on', x === b); });
+  PS.tallaVista = t; persPlana();   // la vista plana muestra la misma talla que la 3D
 });
 function pintarPers() {
   cerrar3DPers();
@@ -3748,7 +3777,7 @@ function actualizarResumenPers() {
 function canvasABlob(cv, tipo, calidad) { return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, tipo || 'image/jpeg', calidad || 0.9); }); }
 function psArchivosExport(solo) {
   var nom = 'yuzu-' + slug(prendaPorId(PS.prenda).nombre) + '-' + slug(PS.color), jobs = [];
-  if (solo !== 'diseno') (PS.canvases || []).forEach(function (x, i) { jobs.push(canvasABlob(x.canvas, 'image/jpeg', 0.92).then(function (b) { return { nombre: nom + '-mockup-' + x.vista + '.jpg', blob: b }; })); });
+  if (solo !== 'diseno') (PS.canvases || []).forEach(function (x, i) { jobs.push(canvasABlob(x.canvas, 'image/jpeg', 0.92).then(function (b) { return { nombre: nom + '-mockup-' + x.vista + (PS.tallaMock ? '-talla-' + PS.tallaMock : '') + '.jpg', blob: b }; })); });
   if (solo !== 'mockup') Object.keys(PS.archivos).forEach(function (k) { var a = PS.archivos[k]; if (a && a.file) jobs.push(Promise.resolve({ nombre: (k === 'pecho' ? 'detalle-pecho-' : 'diseno-') + a.nombre, blob: a.file })); });
   return Promise.all(jobs);
 }
@@ -3766,7 +3795,7 @@ $('persCuerpo').addEventListener('click', function (e) {
   var b;
   if (e.target.closest('#pers3d')) {
     evento('ver_3d', { origen: 'personalizada' });
-    YuzuPrenda3D.abrir({ prenda: PS.prenda, color: PS.color, versiones: psVersiones(), iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { titulo: 'Tu diseño en 3D', talla: PS.talla || 'L', vista: 'espalda' });
+    YuzuPrenda3D.abrir({ prenda: PS.prenda, color: PS.color, versiones: psVersiones(), iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { titulo: 'Tu diseño en 3D', talla: psTallaVista(), vista: 'espalda' });
     return;
   }
   if (e.target.closest('#persAjustar')) {
@@ -3801,7 +3830,7 @@ $('persCuerpo').addEventListener('click', function (e) {
     PS.color = b.getAttribute('data-p-color');
     if (PS.talla && !tallaDisponible(prendaPorId(PS.prenda), PS.talla, PS.color)) PS.talla = null;
   } else if ((b = e.target.closest('[data-p-talla]'))) {
-    PS.talla = b.getAttribute('data-p-talla');
+    PS.talla = b.getAttribute('data-p-talla'); PS.tallaVista = null;   // la vista previa pasa a la talla del pedido
   } else if ((b = e.target.closest('[data-p-cant]'))) {
     PS.cant = Math.max(MINIMO_UNIFORMES, Math.min(500, PS.cant + Number(b.getAttribute('data-p-cant'))));
   } else return;
@@ -3868,6 +3897,7 @@ $('persEnviar').addEventListener('click', function () {
   if (!propio) { window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank'); return; }
   // Con diseño propio: primero tiene que guardar el mockup y el diseño; recién después se abre WhatsApp
   PS.pend = { msg: msg, pedido: pedido };
+  if (PS.talla && PS.tallaVista && PS.tallaVista !== PS.talla) { PS.tallaVista = null; persMockup(0); }   // el mockup que se manda es el de la talla pedida
   $('pmOk').classList.toggle('oculto', !PS.descargado); $('pmWsp').classList.toggle('oculto', !PS.descargado);
   $('pmDescargar').textContent = PS.descargado ? 'Descargar otra vez' : 'Descargar mockup y diseño'; $('pmEstado').textContent = '';
   $('persModal').classList.add('abierta');

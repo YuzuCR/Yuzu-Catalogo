@@ -147,6 +147,29 @@ var YuzuPrenda3D = (function () {
     return g;
   }
 
+  // ---------- El diseño a su tamaño en cm para una talla ----------
+  // La foto es siempre la de la talla L y el diseño conserva sus cm: en una talla más chica ocupa más prenda
+  // y en una más grande, menos. Lo usan la textura de la 3D y la vista plana, para que las dos muestren lo mismo.
+  function rectTalla(rc, e, cuello) {
+    var cx = rc.x + rc.w / 2, w = rc.w / e.sx, h = rc.h / e.sx;
+    return { x: Math.round(W / 2 + (cx - W / 2) / e.sx - w / 2), y: Math.round(cuello + (rc.y - cuello) / e.sy), w: Math.round(w), h: Math.round(h) };
+  }
+  function tallasDe(prenda) { return Object.keys(tablaDe(prenda || 'boxy')); }
+  // Para YuzuMockup.generarVistas(…, tr): promesa con la función que lleva cada pieza a esa talla,
+  // o con null si es la talla de la foto (no hay nada que mover). La vista de lado no existe en 3D: ahí solo cambia el tamaño.
+  function ajusteTalla(prenda, talla) {
+    prenda = prenda || 'boxy';
+    if (!talla || talla === REF || !tablaDe(prenda)[talla]) return Promise.resolve(null);
+    var e = escalaTalla(prenda, talla);
+    return silueta(prenda).then(function (S) {
+      return function (rc, pz, vista) {
+        if (vista === 'frente' || vista === 'espalda') return rectTalla(rc, e, S.cuello);
+        var w = rc.w / e.sx, h = rc.h / e.sx;
+        return { x: Math.round(rc.x + rc.w / 2 - w / 2), y: Math.round(rc.y + rc.h / 2 - h / 2), w: Math.round(w), h: Math.round(h) };
+      };
+    });
+  }
+
   // ---------- Texturas: mockup real, con el diseño a su tamaño en cm para la talla ----------
   function textura(cfg, vista, talla, S) {
     var prenda = cfg.prenda || 'boxy', color = cfg.color || 'Negro', f = YuzuMockup.fuente(prenda, color, vista);
@@ -156,10 +179,8 @@ var YuzuPrenda3D = (function () {
       var e = escalaTalla(prenda, talla), info = [];
       var capas = piezas.map(function (it, k) {
         var rc = YuzuMockup.rectPieza(prenda, color, it.pz, r[k + 1], cfg.ajuste, cfg.opc); if (!rc) return null;
-        var cx = rc.x + rc.w / 2, w = rc.w / e.sx, h = rc.h / e.sx;
-        var x = W / 2 + (cx - W / 2) / e.sx - w / 2, y = S.cuello + (rc.y - S.cuello) / e.sy;
         info.push({ pz: it.pz, cm: [rc.w * cmPx(prenda), rc.h * cmPx(prenda)] });
-        return { pz: it.pz, img: r[k + 1], rect: { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }, rot: ((YuzuMockup.ZONAS[prenda] || {})[it.pz] || {}).rot || 0 };
+        return { pz: it.pz, img: r[k + 1], rect: rectTalla(rc, e, S.cuello), rot: ((YuzuMockup.ZONAS[prenda] || {})[it.pz] || {}).rot || 0 };
       }).filter(Boolean);
       var cv = YuzuMockup.componer(r[0], f.tinte, capas);
       return { canvas: sangrar(cv, S.alfa[vista], YuzuMockup.HEX[color] || '#888'), info: info };
@@ -371,5 +392,5 @@ var YuzuPrenda3D = (function () {
     return { cerrar: cerrar };
   }
 
-  return { montar: montar, abrir: abrir, soportado: soportado, TALLAS: TALLAS, escalaTalla: escalaTalla, precargar: function () { return three(); } };
+  return { montar: montar, abrir: abrir, soportado: soportado, TALLAS: TALLAS, REF: REF, escalaTalla: escalaTalla, tallasDe: tallasDe, ajusteTalla: ajusteTalla, precargar: function () { return three(); } };
 })();
