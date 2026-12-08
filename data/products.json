@@ -45169,5 +45169,101 @@
     "destacado": false,
     "oculto": false,
     "vivo": true
+  },
+  {
+    "id": 1796695403086,
+    "nombre": "CSM 011",
+    "categoria": "Anime",
+    "subcategoria": "ChainsawMan",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/csm-011-negro-1796695403086-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/csm-011-1796695403086-v1-espalda.png"
+        },
+        "espalda": "images/disenos/csm-011-1796695403086-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": false,
+    "vivo": true
+  },
+  {
+    "id": 1796695412096,
+    "nombre": "CSM 012",
+    "categoria": "Anime",
+    "subcategoria": "ChainsawMan",
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/csm-012-negro-1796695412096-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Café",
+      "Gris grafito",
+      "Azul marino",
+      "Verde musgo"
+    ],
+    "precio": 17500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "portada": "Negro",
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/csm-012-1796695412096-v1-espalda.png"
+        },
+        "espalda": "images/disenos/csm-012-1796695412096-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": false,
+    "vivo": true
   }
 ]
