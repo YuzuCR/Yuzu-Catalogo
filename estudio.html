@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f482ae255442189.6aa0711395d32.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0b0a">
+<script data-goatcounter="https://thisisdiso.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://mir-s3-cdn-cf.behance.net">
@@ -97,6 +98,7 @@
   .muelle a .ic { width: 18px; height: 18px; stroke-width: 1.7; }
   .muelle a.on { background: var(--tx); color: var(--bg); }
   @media (min-width: 980px) { .muelle { display: none; } }
+  @media (max-width: 979px) { body::before, body::after { content: ''; position: fixed; left: 0; right: 0; z-index: 69; pointer-events: none; } body::before { top: 0; height: 84px; background: linear-gradient(var(--bg) 45%, transparent); } body::after { bottom: 0; height: 96px; background: linear-gradient(transparent, var(--bg) 62%); } }
 
   /* ===== CIMA ===== */
   .cima { position: relative; padding: clamp(104px, 12vw, 148px) 0 0; }
@@ -106,6 +108,7 @@
   .vivo i { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #4ade80; animation: pulso 2.2s infinite; }
   .vivo b { font-weight: 400; color: var(--tx); }
   .vivo .pt { width: 3px; height: 3px; border-radius: 50%; background: var(--tx-2); opacity: .6; }
+  @media (max-width: 599px) { .vivo { letter-spacing: .05em; font-size: 10px; } .vivo b { white-space: nowrap; } .vivo b + .pt { display: none; } }
   .t1 { margin-top: 22px; font-family: var(--fd); font-stretch: 80%; font-weight: 600; font-size: clamp(46px, 8.3vw, 108px); line-height: .9; letter-spacing: -.035em; text-transform: uppercase; }
   .t1 .a { display: block; animation: entra 1s var(--e) .18s backwards; }
   .t1 .b { display: block; margin-top: .18em; animation: entra 1s var(--e) .3s backwards; }
@@ -158,14 +161,14 @@
   @media (min-width: 860px) { .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .cf { min-height: 150px; padding: 22px 24px 20px; } }
 
   /* Cinta de marcas */
-  .marcas { margin-top: clamp(40px, 6vw, 76px); border-block: 1px solid var(--ln); padding: 20px 0; overflow: hidden; }
-  .cinta { display: flex; width: max-content; animation: izq 90s linear infinite; }
+  .marcas { margin-top: clamp(40px, 6vw, 76px); border-block: 1px solid var(--ln); padding: 20px 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .marcas.tirando { cursor: grabbing; }
+  .cinta { display: flex; width: max-content; will-change: transform; }
   .cinta .gr { display: flex; align-items: center; gap: clamp(26px, 3.4vw, 46px); padding-right: clamp(26px, 3.4vw, 46px); }
   .cinta span { white-space: nowrap; font: 600 clamp(19px, 2.3vw, 30px)/1 var(--fd); font-stretch: 80%; text-transform: uppercase; letter-spacing: -.01em; color: var(--tx-2); }
   .cinta span:nth-of-type(even) { font: italic 400 clamp(23px, 2.8vw, 36px)/1 var(--fs); text-transform: none; letter-spacing: -.01em; color: var(--tx); }
   .cinta i { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); flex: none; }
   .marcas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  @media (hover: hover) { .marcas:hover .cinta { animation-play-state: paused; } }
 
   /* ===== SECCIONES ===== */
   .sec { padding-top: clamp(72px, 10vw, 140px); scroll-margin-top: 10px; }
@@ -232,6 +235,14 @@
   a.chip:hover { background: var(--tx); color: var(--bg); border-color: var(--tx); }
   .chip .ic { width: 12px; height: 12px; }
   .chip.mano { border-style: dashed; }
+  @media (max-width: 759px) {
+    .rl { width: 52vw; }
+    .riel-pie { flex-wrap: nowrap; align-items: flex-end; }
+    .mas-v { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-left: calc(var(--pad) * -1); padding-left: var(--pad); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .mas-v::-webkit-scrollbar { display: none; }
+    .mas-v > * { flex: none; }
+    .flechas { display: none; }
+  }
 
   /* ===== CONSTRUYO CON IA (casos) ===== */
   .vc-p0 { max-width: 62ch; color: var(--tx-2); margin-bottom: 12px; }
@@ -370,7 +381,6 @@
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
     .rv { opacity: 1 !important; transform: none !important; }
     .col { animation: none !important; }
-    .cinta { animation: izq 240s linear infinite !important; }
   }
 </style>
 </head>
@@ -818,14 +828,14 @@
       ents.forEach(function (e) {
         if (!e.isIntersecting) return;
         ojo.unobserve(e.target);
-        var el = e.target, m = /^(\D*)(\d+)(.*)$/.exec(el.getAttribute('data-n') || '');
+        var el = e.target, m = /^(\D*)([\d.]+?)(\D*)$/.exec(el.getAttribute('data-n') || '');
         if (!m) return;
-        var fin = parseInt(m[2], 10), t0 = null;
+        var fin = parseInt(m[2].replace(/\./g, ''), 10), t0 = null;
         if (!(fin > 1)) return;
         (function paso(t) {
           if (t0 === null) t0 = t;
           var p = Math.min(1, (t - t0) / 1300), q = 1 - Math.pow(1 - p, 4);
-          el.textContent = m[1] + Math.round(fin * q) + m[3];
+          el.textContent = m[1] + miles(Math.round(fin * q)) + m[3];
           if (p < 1) requestAnimationFrame(paso);
         })(performance.now());
       });
@@ -891,12 +901,36 @@
     $('#rielSig').addEventListener('click', function () { mover(1); });
   }
 
-  // Cinta de marcas: velocidad constante sin importar cuántas marcas haya (px por segundo)
+  // Cinta de marcas: carrusel que avanza solo y se puede arrastrar con el dedo o el ratón.
   function cinta() {
-    var c = $('.cinta'); if (!c) return;
-    var mitad = c.scrollWidth / 2, vel = quieto ? 14 : (innerWidth < 700 ? 45 : 55);
-    c.style.animationDuration = Math.max(12, mitad / vel).toFixed(1) + 's';
-    if (quieto) c.style.setProperty('animation', 'izq ' + (mitad / vel).toFixed(1) + 's linear infinite', 'important');
+    var m = $('.marcas'), c = $('.cinta'); if (!m || !c) return;
+    var mitad = 0, x = 0, vel = quieto ? 12 : (innerWidth < 700 ? 40 : 50), t0 = null, quieta = false, visible = true;
+    var tir = null, ultX = 0, ultT = 0, inercia = 0;
+    var medir = function () { mitad = c.scrollWidth / 2; };
+    var poner = function () { if (mitad) { x = ((x % mitad) + mitad) % mitad; } c.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)'; };
+    medir(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+    window.addEventListener('resize', medir);
+    (function paso(t) {
+      var dt = t0 === null ? 0 : Math.min(.05, (t - t0) / 1000); t0 = t;
+      if (!tir && visible) {
+        if (Math.abs(inercia) > 4) { x += inercia * dt; inercia *= Math.pow(.04, dt); }
+        else if (!quieta) x += vel * dt;
+        poner();
+      }
+      requestAnimationFrame(paso);
+    })(performance.now());
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(m);
+    if (window.matchMedia('(hover: hover)').matches) { m.addEventListener('mouseenter', function () { quieta = true; }); m.addEventListener('mouseleave', function () { quieta = false; }); }
+    m.addEventListener('pointerdown', function (e) { tir = { x0: e.clientX, x: x }; ultX = e.clientX; ultT = performance.now(); inercia = 0; m.classList.add('tirando'); try { m.setPointerCapture(e.pointerId); } catch (er) {} });
+    m.addEventListener('pointermove', function (e) {
+      if (!tir) return;
+      var ahora = performance.now();
+      x = tir.x - (e.clientX - tir.x0); poner();
+      if (ahora > ultT) inercia = -(e.clientX - ultX) / ((ahora - ultT) / 1000);
+      ultX = e.clientX; ultT = ahora;
+    });
+    var soltar = function () { if (!tir) return; tir = null; m.classList.remove('tirando'); if (performance.now() - ultT > 120) inercia = 0; inercia = Math.max(-2500, Math.min(2500, inercia)); };
+    m.addEventListener('pointerup', soltar); m.addEventListener('pointercancel', soltar);
   }
 
   function vibe() {
