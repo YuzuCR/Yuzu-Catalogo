@@ -2512,7 +2512,7 @@ function buscarHuerfanos() {
   });
   Promise.all([arbol, Promise.all(datos), Promise.all(paginas)]).then(function (r) {
     var texto = r[1].join('\n') + '\n' + r[2].join('\n');
-    var refs = {}; PRODUCTOS.forEach(function (p) { refs['p/YZ-' + String(p.id).slice(-4) + '.html'] = 1; });
+    var refs = {}; PRODUCTOS.forEach(function (p) { refs['p/' + yzRef(p) + '.html'] = 1; });
     var fijas = {}; IMGS_FIJAS.forEach(function (f) { fijas[f.ruta] = 1; });
     HUERFANOS = (r[0].tree || []).filter(function (f) {
       if (f.type !== 'blob') return false;
@@ -2741,7 +2741,21 @@ $('ventaRango').addEventListener('change', renderTablero);
 // ============================================================
 var BANDEJA_FILTRO = 'abiertos';
 var ETAPAS = [['recibido', 'Recibido'], ['cotizado', 'Cotizado'], ['aprobado', 'Aprobado'], ['pagado', 'Pagado'], ['produccion', 'En producción'], ['entregado', 'Entregado']];
-function refDe(p) { return 'YZ-' + String(p.id).slice(-4); }
+// Referencia única (misma regla que la tienda y scripts/indice.py): la pieza más vieja conserva «YZ-0149» y las siguientes
+// llevan letra («YZ-0149B»). Se calcula sobre TODAS las piezas y no se guarda en products.json.
+var YZ_REFS = { n: -1, ult: 0, m: {} };
+function yzRef(p) {
+  var L = (typeof PRODUCTOS !== 'undefined' && PRODUCTOS) || [], ult = L.length ? L[L.length - 1].id : 0;
+  if (YZ_REFS.n !== L.length || YZ_REFS.ult !== ult) {
+    var n = {}, m = {};
+    L.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (x) {
+      var b = 'YZ-' + String(x.id).slice(-4); n[b] = (n[b] || 0) + 1; m[x.id] = n[b] > 1 ? b + String.fromCharCode(64 + n[b]) : b;
+    });
+    YZ_REFS = { n: L.length, ult: ult, m: m };
+  }
+  return (p && YZ_REFS.m[p.id]) || 'YZ-' + String(p.id).slice(-4);
+}
+function refDe(p) { return yzRef(p); }
 function numeroDe(t) { return parseInt(String(t || '').replace(/\D/g, ''), 10) || 0; }
 // Lee el mensaje de WhatsApp de la tienda: pedido de catálogo o personalizada
 function leerPedido(txt) {
@@ -3248,7 +3262,7 @@ var TIENDA = { nombres: {}, drops: null, banners: [], precios: {}, mockup: {} };
 var RESENAS = [], resEditando = -1, resImagenNueva = null;
 
 function hoyLocal() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-function refDe(p) { return 'YZ-' + String(p.id).slice(-4); }
+function refDe(p) { return yzRef(p); }
 function statusDe(id, t, m) { var el = $(id); el.className = 'status show ' + t; el.textContent = m; }
 function leerJSON(path, porDefecto) {
   return ghGet(path).then(function (r) { return r; }).catch(function () { return { content: porDefecto, sha: null }; });
@@ -4260,7 +4274,7 @@ $('btnDisRegenerar').addEventListener('click', function () { guardarDisenos(true
 
 // ---------- Vista previa al compartir (páginas p/YZ-xxxx.html) ----------
 function urlTienda() { var c = getConfig(); return 'https://' + String(c.owner).toLowerCase() + '.github.io/' + c.repo + '/'; }
-function refDeP(p) { return 'YZ-' + String(p.id).slice(-4); }
+function refDeP(p) { return yzRef(p); }
 function htmlAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 function escribirPaginaProducto(p) {
   if (!p || !p.id) return Promise.resolve();

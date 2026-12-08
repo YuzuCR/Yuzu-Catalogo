@@ -1521,7 +1521,17 @@ try { var guardada = almacen.leer('yuzu-bolsa'); if (guardada) bolsa = JSON.pars
 bolsa.forEach(function (i) { if (!i.cant) i.cant = 1; });
 
 function plata(n) { return '₡' + Number(n).toLocaleString('es-CR'); }
-function ref(p) { return 'YZ-' + String(p.id).slice(-4); }
+// Referencia única. Los ids son fechas y sus últimas 4 cifras se repiten (dic 2026: 72 piezas abrían otra al tocarlas).
+// La pieza más vieja conserva «YZ-0149»; las siguientes llevan letra («YZ-0149B»). El índice (scripts/indice.py) ya trae p.ref;
+// sin índice se calcula aquí con la misma regla. Los enlaces viejos siguen abriendo la misma pieza que antes.
+function ref(p) { return p.ref || 'YZ-' + String(p.id).slice(-4); }
+function asignarRefs(lista) {
+  var n = {};
+  lista.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (p) {
+    var b = 'YZ-' + String(p.id).slice(-4); n[b] = (n[b] || 0) + 1;
+    if (n[b] > 1) p.ref = b + String.fromCharCode(64 + n[b]); else delete p.ref;
+  });
+}
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function esManifiesto(p) { return !!p && p.categoria === MANIFIESTO.categoria; }
@@ -1662,6 +1672,7 @@ function cargar() {
     if (P.estilos) ESTILOS.forEach(function (e) { var v = P.estilos[e.id]; if (v !== undefined && v !== '' && v >= 0) e.precio = Number(v); });
     if (P.uniMinimo > 0) MINIMO_UNIFORMES = Number(P.uniMinimo);
     PRODUCTOS = Array.isArray(r[0]) ? r[0] : [];
+    if (!MODO_INDICE) asignarRefs(PRODUCTOS);
     prepararNombres();
     CATEGORIAS = r[1] || {};
     RESENAS = Array.isArray(r[2]) ? r[2].filter(function (x) { return x && (x.texto || x.captura); }) : [];

@@ -57,11 +57,22 @@ def miniatura(ruta):
 CAMPOS = ['id', 'nombre', 'categoria', 'subcategoria', 'colores', 'precio', 'enDescuento', 'precioDescuento',
           'impresion', 'destacado', 'hasta', 'colecciones', 'prendas', 'vivo']
 
+def refs_unicas(productos):
+    """Referencia de cada pieza. Los ids son fechas y sus últimas 4 cifras se repiten: la pieza más vieja conserva
+    «YZ-0149» y las siguientes llevan letra («YZ-0149B», «YZ-0149C»). Misma regla en index.html y admin.html."""
+    n, out = {}, {}
+    for p in sorted((p for p in productos if isinstance(p, dict) and 'id' in p), key=lambda p: p['id']):
+        b = 'YZ-' + str(p['id'])[-4:]
+        n[b] = n.get(b, 0) + 1
+        out[p['id']] = b if n[b] == 1 else b + chr(64 + n[b])
+    return out
+
 def main():
     with open(os.path.join(RAIZ, 'data/products.json'), encoding='utf-8') as f:
         productos = json.load(f)
     visibles = [p for p in productos if isinstance(p, dict) and not p.get('oculto')]
     indice, series = [], {}
+    refs = refs_unicas(productos)
     for p in visibles:
         sx = slug(p.get('subcategoria') or p.get('categoria') or 'otros')
         series.setdefault(sx, []).append(p)
@@ -71,6 +82,7 @@ def main():
         if color: e['portada'] = color
         if base: e['mockups'] = {color or '_': [mini or base]}
         if not base and p.get('imagenes'): e['imagenes'] = p['imagenes'][:1]
+        if refs.get(p['id'], '') != 'YZ-' + str(p['id'])[-4:]: e['ref'] = refs[p['id']]  # solo las que llevan letra
         e['_ix'] = sx
         indice.append(e)
     destino = os.path.join(RAIZ, 'data/series')
