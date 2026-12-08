@@ -164,7 +164,8 @@
   .cinta span { white-space: nowrap; font: 600 clamp(19px, 2.3vw, 30px)/1 var(--fd); font-stretch: 80%; text-transform: uppercase; letter-spacing: -.01em; color: var(--tx-2); }
   .cinta span:nth-of-type(even) { font: italic 400 clamp(23px, 2.8vw, 36px)/1 var(--fs); text-transform: none; letter-spacing: -.01em; color: var(--tx); }
   .cinta i { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); flex: none; }
-  .marcas:hover .cinta { animation-play-state: paused; }
+  .marcas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  @media (hover: hover) { .marcas:hover .cinta { animation-play-state: paused; } }
 
   /* ===== SECCIONES ===== */
   .sec { padding-top: clamp(72px, 10vw, 140px); scroll-margin-top: 10px; }
@@ -368,7 +369,8 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
     .rv { opacity: 1 !important; transform: none !important; }
-    .col, .cinta { animation: none !important; }
+    .col { animation: none !important; }
+    .cinta { animation: izq 240s linear infinite !important; }
   }
 </style>
 </head>
@@ -889,6 +891,14 @@
     $('#rielSig').addEventListener('click', function () { mover(1); });
   }
 
+  // Cinta de marcas: velocidad constante sin importar cuántas marcas haya (px por segundo)
+  function cinta() {
+    var c = $('.cinta'); if (!c) return;
+    var mitad = c.scrollWidth / 2, vel = quieto ? 14 : (innerWidth < 700 ? 45 : 55);
+    c.style.animationDuration = Math.max(12, mitad / vel).toFixed(1) + 's';
+    if (quieto) c.style.setProperty('animation', 'izq ' + (mitad / vel).toFixed(1) + 's linear infinite', 'important');
+  }
+
   function vibe() {
     var p = $('#vcp');
     if (!p || !casos.length) return;
@@ -1129,7 +1139,7 @@
       prepararBehance(r[1]);
       prepararProyectos(r[0] || {});
       pintar(r[0] || {});
-      columnas(); cifras(); seleccion(); reloj(); filtros(); riel(); vibe(); activa(); sigue(); fichaEventos();
+      columnas(); cinta(); cifras(); seleccion(); reloj(); filtros(); riel(); vibe(); activa(); sigue(); fichaEventos();
       vigilarVideos(main);
       revelar();
       if (/^#\/p\//.test(location.hash)) ruta();
