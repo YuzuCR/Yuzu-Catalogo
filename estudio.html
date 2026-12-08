@@ -325,6 +325,14 @@
   .f-tabs .w { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .f-tabs .gr { display: flex; gap: 8px; }
   .f-cuerpo { padding: 16px 0 30px; min-height: 50vh; }
+  .en-sitio { margin: 0 0 26px; }
+  .en-sitio .eti { display: block; margin-bottom: 12px; }
+  .en-sitio-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: start; }
+  .en-sitio-g figure { margin: 0; border-radius: 14px; overflow: hidden; background: var(--bg-2); aspect-ratio: 3 / 4; }
+  .en-sitio-g img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s var(--e); }
+  .en-sitio-g figure:hover img { transform: scale(1.03); }
+  .en-sitio p { margin: 10px 0 0; font: 400 12px var(--fm); color: var(--tx-2); }
+  @media (max-width: 720px) { .en-sitio-g { grid-template-columns: repeat(2, 1fr); } }
   .mz { display: flex; gap: 10px; align-items: flex-start; }
   .mz-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .mz button { display: block; width: 100%; border: 0; padding: 0; background: var(--bg-2); border-radius: 14px; overflow: hidden; cursor: zoom-in; }
@@ -547,6 +555,7 @@
         k: String(p.k || ''),
         t: (p.t || []).map(String),
         cl: dir(p.cl),
+        f: (p.f || []).filter(function (x) { return x && /^images\/estudio\/[\w\/.-]+\.(jpe?g|png|webp)$/i.test(String(x[0])); }).map(function (x) { return [String(x[0]), +x[1] || 900, +x[2] || 1200, String(x[3] || '')]; }),
         i: (p.i || []).filter(function (it) { return it && RX_ARCH.test(it[0]) && it[1] > 0 && it[2] > 0; }),
         v: (p.v || []).filter(function (v) { return v && RX_VIDEO.test(v[0]) && v[1] > 0 && v[2] > 0; })
       };
@@ -1027,7 +1036,9 @@
     $$('.fl[data-tab]', fSc).forEach(function (bt) { var on = bt.getAttribute('data-tab') === tabActual; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     if (tabActual === 'v') { visibles = 0; c.innerHTML = '<div class="vg' + (b.v[0][1] > b.v[0][2] ? ' h' : '') + '" id="vg"></div><div class="mas" id="masV"></div>'; masVideos(); return; }
     var n = columnasPiezas(b), cols = [], k;
-    c.innerHTML = '<div class="mz" id="mz" data-n="' + n + '"></div>';
+    var fotos = (b.f || []).filter(function (x) { return x && dir(x[0]); });   // fotos propias en el repo (por ahora, la tienda de Deli)
+    c.innerHTML = (fotos.length ? '<section class="en-sitio" aria-label="En la tienda"><span class="eti">Donde se usa · en la tienda</span><div class="en-sitio-g">' + fotos.map(function (x) { return '<figure><img loading="lazy" decoding="async" width="' + (+x[1] || 900) + '" height="' + (+x[2] || 1200) + '" alt="' + esc(x[3] || pr.t) + '" src="' + esc(dir(x[0])) + '"></figure>'; }).join('') + '</div><p>Fotos mías en la tienda del cliente.</p></section>' : '') +
+      '<div class="mz" id="mz" data-n="' + n + '"></div>';
     var mz = $('#mz');
     for (k = 0; k < n; k++) { var el = document.createElement('div'); el.className = 'mz-c'; mz.appendChild(el); cols.push({ el: el, h: 0 }); }
     b.i.forEach(function (it, j) {
@@ -1113,7 +1124,7 @@
   // ============================================================
   var TITULO = document.title;
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
-  Promise.all([json('data/estudio.json?t=' + Date.now()), json('data/behance.json?v=2').catch(function () { return null; })])
+  Promise.all([json('data/estudio.json?t=' + Date.now()), json('data/behance.json?v=3').catch(function () { return null; })])
     .then(function (r) {
       prepararBehance(r[1]);
       prepararProyectos(r[0] || {});
