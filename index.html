@@ -696,6 +696,7 @@
   .cupon-fila button:hover { border-color: var(--tinta); }
   .cupon-ok { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border: 1px dashed var(--yuzu); font-family: var(--dato); font-size: 11px; letter-spacing: .08em; }
   .cupon-ok button { font-size: 10px; text-decoration: underline; color: var(--tinta-2); }
+  .cupon-nota { font-family: var(--dato); font-size: 10px; letter-spacing: .06em; color: var(--tinta-2); margin: -4px 0 10px; }
   .cupon-msg { font-family: var(--dato); font-size: 10px; letter-spacing: .08em; margin: -4px 0 10px; color: var(--oferta); }
   .descuento-n { color: var(--yuzu); }
   .corte { display: flex; align-items: center; gap: 12px; border: 1px solid var(--linea); padding: 12px 14px; margin-bottom: 18px; font-size: 13px; }
@@ -2995,7 +2996,7 @@ function extraPR() {
   var pr = prendaFicha(), version = PR.vs.length > 1 ? PR.vs[PR.version].nombre : '', opciones = hayOpcionesFicha();
   if (!pr && !version && !opciones) return null;
   var det = opciones ? detalleOpc(PR.opc, PR.medTxt) : '';
-  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, opcKey: opciones ? JSON.stringify(PR.opc) : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
+  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), normal: precioPR(true) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, opcKey: opciones ? JSON.stringify(PR.opc) : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
 }
 function tallaOk(t, color) { var so = tallasPR().solo; return !so[t] || so[t].indexOf(color) !== -1; }
 function tallasHTML(color, activa) {
@@ -3089,7 +3090,7 @@ function lineaDe(p, talla, color, cant, extra) {
   var fotos = fotosDe(p, color);
   return {
     linea: Date.now() + Math.floor(Math.random() * 1000), id: p.id, nombre: p.nombre + (extra && extra.prenda ? ' · ' + extra.prenda : ''), ref: ref(p),
-    talla: talla, color: color, precio: extra ? extra.precio : precioVigente(p) + (TALLA_EXTRA[talla] || 0), cant: cant || 1,
+    talla: talla, color: color, precio: extra ? extra.precio : precioVigente(p) + (TALLA_EXTRA[talla] || 0), normal: extra ? (extra.normal || extra.precio) : precioNormal(p) + (TALLA_EXTRA[talla] || 0), cant: cant || 1,
     prenda: extra ? extra.prenda : '', prendaId: extra ? extra.prendaId : 'boxy', version: extra ? extra.version : '', versionI: extra ? extra.versionI : 0, det: extra ? (extra.det || '') : '', opcKey: extra ? (extra.opcKey || '') : '', layout: extra ? (extra.layout || '') : '', logo: extra ? (extra.logo || '') : '', manifiesto: esManifiesto(p), foto: extra ? extra.foto : ((fotos && fotos[0]) || fotoBase(p))
   };
 }
@@ -3179,7 +3180,7 @@ function pedirWhatsApp(items) {
   var msg = 'Hola Yuzu, quiero hacer este pedido:\nPedido ' + pedido + '\n\n';
   items.forEach(function (i, n) {
     var c = i.cant || 1, prenda = i.prenda || 'Boxy oversize', nombre = i.nombre.replace(' · ' + prenda, '');
-    msg += (n + 1) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det : '') + '\n   ' + c + ' × ' + plata(i.precio) + ' = ' + plata(i.precio * c) + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
+    msg += (n + 1) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det : '') + '\n   ' + c + ' × ' + plata(i.precio) + ' = ' + plata(i.precio * c) + (desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '') + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
   });
   if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + '): −' + plata(desc) + '\n';
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
@@ -4018,7 +4019,7 @@ function pctDePrenda(prendaId) {
 function etiquetaPct(items) {
   var partes = [], visto = {};
   items.forEach(function (i) {
-    if (i.manifiesto) return;
+    if (i.manifiesto || enRebaja(i)) return;
     var id = i.prendaId || 'boxy', k = id === 'boxy' ? 'boxy' : id === 'hoodie' ? 'hoodie' : 'otras';
     if (visto[k]) return; visto[k] = 1;
     partes.push({ k: k, pct: pctDePrenda(id) });
@@ -4028,12 +4029,14 @@ function etiquetaPct(items) {
   var nom = { boxy: 'boxy', hoodie: 'hoodies', otras: 'otras prendas' };
   return partes.map(function (x) { return x.pct + '% ' + nom[x.k]; }).join(' · ');
 }
+// Ofertas y cupones no se suman (decisión de Andre, 9 dic): el cupón no toca una pieza que ya está rebajada.
+function enRebaja(i) { return !!(i && i.normal && i.precio < i.normal); }
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
   // El % completo solo en la boxy; en las demás prendas, como máximo CAPTURA.pctOtras (Admin → Precios → Descuentos)
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
   var d = items.reduce(function (s, i) {
-    if (i.manifiesto) return s;
+    if (i.manifiesto || enRebaja(i)) return s;
     var pct = pctDePrenda(i.prendaId);
     return s + i.precio * (i.cant || 1) * pct / 100;
   }, 0);
@@ -4043,7 +4046,7 @@ function pintarCuponBolsa() {
   var caja = $('cuponCaja'); if (!caja) return;
   var vigente = cupon && buscarCupon(cupon.codigo);
   caja.innerHTML = vigente
-    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%</span><button type="button" id="cuponQuitar">Quitar</button></div>'
+    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%</span><button type="button" id="cuponQuitar">Quitar</button></div>' + (bolsa.some(enRebaja) ? '<p class="cupon-nota">El código no se suma a las piezas en oferta.</p>' : '')
     : '<form class="cupon-fila" id="cuponForm"><label class="sr" for="cuponInput">Código de descuento</label><input id="cuponInput" placeholder="Código de descuento" autocomplete="off"><button type="submit">Aplicar</button></form>';
 }
 document.addEventListener('submit', function (e) {
@@ -4082,7 +4085,7 @@ function enviarFormspree(datos) {
 function iniciarCaptura() {
   $('capTeaserTxt').textContent = CAPTURA.boton || (CAPTURA.pctCorreo + '% OFF');
   $('capPct1').textContent = CAPTURA.pctCorreo + '% OFF';
-  $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() ? ' En hoodies, ' + pctHoodie() + '%.' : '');
+  $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() ? ' En hoodies, ' + pctHoodie() + '%.' : '') + ' No se suma a las piezas en oferta.';
   $('capPct2').textContent = CAPTURA.pctTel + '% OFF';
   $('capBtn2').textContent = 'Desbloquear ' + CAPTURA.pctTel + '%';
   $('capTit2').textContent = 'Subí tu ' + CAPTURA.pctCorreo + '% a ' + CAPTURA.pctTel + '%';
@@ -4421,7 +4424,7 @@ cargarBoletin();
 </script>
 <script src="motion.js?v=10"></script>
 <script src="taller-mini.js?v=6" defer></script>
-<script src="mascota-salta.js?v=1" defer></script>
+<script src="mascota-salta.js?v=2" defer></script>
 <script src="vitrina.js?v=3"></script>
 </body>
 </html>

@@ -2792,7 +2792,7 @@ function leerPedido(txt) {
       return;
     }
     if (actual && /^Diseño (al frente|atrás)/i.test(s)) { actual.det = s; return; }
-    if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); return; }
+    if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); if (/en oferta/i.test(s)) actual.oferta = true; return; }
     if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
@@ -2805,7 +2805,7 @@ function leerPedido(txt) {
     if (!it.talla || !it.color) out.avisos.push('Falta talla o color en ' + it.nombre + '.');
   });
   if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
-  if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(suma * (1 - (out.pct || 0) / 100)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
+  if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
   if (out.tipo === 'personalizada' && out.pers) {
     out.pers.det = [out.pers.distribucion, out.pers.logo ? 'Logo Yuzu: ' + out.pers.logo : '', out.pers.tamanos, out.pers.tallas ? 'Tallas: ' + out.pers.tallas : ''].filter(Boolean).join(' · ');
     if (!out.pers.prenda) out.avisos.push('No encontré la prenda.');
@@ -2844,7 +2844,7 @@ function ventasDeEntrada(e) {
     var prod = PRODUCTOS.filter(function (x) { return refDe(x) === it.ref; })[0] || null;
     var vs = prod ? YuzuMockup.versionesDe(prod) : [], vi = -1;
     if (it.version) vs.forEach(function (v, k) { if (v.nombre === it.version) vi = k; });
-    for (var c = 0; c < it.cant; c++) out.push({ id: base + (n++), pedido: e.pedido, productoId: prod ? prod.id : null, ref: it.ref, nombre: prod ? prod.nombre : it.nombre, categoria: prod ? prod.categoria || '' : '', prenda: it.prenda, version: it.version || '', versionI: vi, talla: it.talla, color: it.color, precioLista: it.precio, precio: Math.round(it.precio * (100 - (d.pct || 0)) / 100), cupon: d.cupon || '', costo: costoUnitario(), canal: 'WhatsApp', fecha: fecha, nota: '', estado: 'pendiente', det: it.det || '', bandeja: e.id });
+    for (var c = 0; c < it.cant; c++) out.push({ id: base + (n++), pedido: e.pedido, productoId: prod ? prod.id : null, ref: it.ref, nombre: prod ? prod.nombre : it.nombre, categoria: prod ? prod.categoria || '' : '', prenda: it.prenda, version: it.version || '', versionI: vi, talla: it.talla, color: it.color, precioLista: it.precio, precio: it.oferta ? it.precio : Math.round(it.precio * (100 - (d.pct || 0)) / 100), cupon: it.oferta ? '' : (d.cupon || ''), costo: costoUnitario(), canal: 'WhatsApp', fecha: fecha, nota: '', estado: 'pendiente', det: it.det || '', bandeja: e.id });
   });
   return out;
 }

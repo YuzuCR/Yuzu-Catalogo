@@ -4,7 +4,8 @@
    se para dentro de las miniaturas (el borde de abajo es su suelo) y
    encima de los títulos, y va brincando de una miniatura a un texto y de
    un texto a una miniatura. Parpadea, salta a la prenda que estás mirando,
-   hace una voltereta si la tocás o cuando sumás algo a la bolsa, y se
+   hace una voltereta si la tocás (y abre la burbuja para escribirle a la
+   tienda) o cuando sumás algo a la bolsa, y se
    duerme si nadie mueve nada. Solo trabaja mientras salta: entre salto y
    salto no gasta nada.
    ===================================================================== */
@@ -35,7 +36,19 @@
     '.masc-salta.dormida .zz{animation:msZz 2.6s ease-in-out infinite}.masc-salta.dormida .zz2{animation-delay:1.3s}' +
     '.masc-salta.dormida .ms-r{animation-duration:5.2s}' +
     '@keyframes msResp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.972)}}' +
-    '@keyframes msZz{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(120px,-300px) scale(1.15)}}';
+    '@keyframes msZz{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(120px,-300px) scale(1.15)}}' +
+    // La burbuja que abre al tocarla (fase 1 del chat: sin servidor, manda a Instagram o WhatsApp)
+    '.ms-chat{position:fixed;z-index:120;width:260px;max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--papel,#0b0b0a);color:var(--tinta,#ece7db);border:1px solid var(--linea,rgba(236,231,219,.16));box-shadow:0 18px 40px rgba(0,0,0,.35);padding:14px 14px 12px;font:14px/1.35 var(--texto,sans-serif);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}' +
+    '.ms-chat.ver{opacity:1;transform:none;pointer-events:auto}' +
+    '.ms-chat .ms-frase{margin:0 26px 4px 0;font:800 20px/1.05 var(--display,sans-serif);text-transform:uppercase}' +
+    '.ms-chat .ms-sobre{margin:0 0 8px;font:400 11px/1.35 var(--dato,monospace);letter-spacing:.04em;color:var(--tinta-2,#8f897c)}' +
+    '.ms-chat .ms-x{position:absolute;top:6px;right:6px;width:30px;height:30px;font-size:18px;line-height:1;color:var(--tinta-2,#8f897c);background:none;border:0;cursor:pointer}' +
+    '.ms-chat a{display:block;padding:10px 12px;margin-top:6px;border:1px solid var(--linea,rgba(236,231,219,.16));color:inherit;text-decoration:none;font:700 12px/1.2 var(--dato,monospace);letter-spacing:.06em;text-transform:uppercase}' +
+    '.ms-chat a:hover,.ms-chat a:focus-visible{border-color:var(--tinta,#ece7db)}' +
+    '.ms-chat a.ms-ig{border-color:var(--yuzu,#c3c24d)}' +
+    '.ms-chat a span{display:block;margin-top:3px;font:400 11px/1.3 var(--texto,sans-serif);letter-spacing:0;text-transform:none;color:var(--tinta-2,#8f897c)}' +
+    '.ms-chat .ms-copiado{margin:8px 0 0;min-height:1.3em;font:400 11px/1.3 var(--dato,monospace);color:var(--yuzu,#c3c24d)}' +
+    '@media (prefers-reduced-motion:reduce){.ms-chat{transition:none;transform:none}}';
   document.head.appendChild(css);
 
   var caja = document.createElement('div');
@@ -303,7 +316,66 @@
   }, { passive: true });
 
   // Tocarla = voltereta. También celebra cuando algo entra a la bolsa.
-  svg.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); uso(); voltereta(); });
+  svg.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); uso(); voltereta(); alternarChat(); });
+
+  /* --- Chat, fase 1: tocarla abre una burbuja para escribirle a la tienda --
+     Sin servidor: Instagram (contesta Somnia, la vendedora) o WhatsApp con el
+     mensaje ya escrito y la referencia de la pieza que se está mirando.
+     Decisión de Andre del 9 dic: la mascota es la que atiende. Nunca dice
+     «comprá ya»: una frase y dos puertas. Todo el texto va por textContent. */
+  var IG = 'https://ig.me/m/yuzucr', chat = null, yScroll = 0;
+  function piezaActual() {
+    var m = /^#\/p\/([A-Z0-9-]+)/i.exec(location.hash || '');
+    if (!m) return null;
+    var h = document.querySelector('.prod .info h1');
+    return { ref: m[1].toUpperCase(), nombre: h ? h.textContent.trim() : '' };
+  }
+  function mensaje(p) {
+    return p ? 'Hola, vengo de la tienda. Me interesa ' + (p.nombre ? p.nombre + ' ' : '') + '(' + p.ref + ').' : 'Hola, vengo de la tienda de Yuzu.';
+  }
+  function contar(m) { try { if (typeof window.evento === 'function') window.evento('mascota_chat', { method: m }); } catch (e) {} }
+  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt) x.textContent = txt; return x; }
+  function cerrarChat() { if (!chat) return; var c = chat; chat = null; c.classList.remove('ver'); setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 220); }
+  function abrirChat() {
+    var p = piezaActual(), r = svg.getBoundingClientRect();
+    var c = el('div', 'ms-chat'); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Escribirle a Yuzu');
+    var x = el('button', 'ms-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); x.addEventListener('click', cerrarChat);
+    c.appendChild(x);
+    c.appendChild(el('p', 'ms-frase', p ? '¿Te ayudo con esta?' : '¿Te ayudo a elegir?'));
+    if (p) c.appendChild(el('p', 'ms-sobre', (p.nombre ? p.nombre + ' · ' : '') + p.ref));
+    var ig = el('a', 'ms-ig', 'Instagram'); ig.href = IG; ig.target = '_blank'; ig.rel = 'noopener';
+    ig.appendChild(el('span', '', 'Te contesta Somnia, la asistente de Yuzu'));
+    var aviso = el('p', 'ms-copiado');
+    ig.addEventListener('click', function () {
+      contar('instagram');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mensaje(p)).then(function () { aviso.textContent = 'Te copié el mensaje: pegalo en el chat.'; }, function () {});
+      } catch (e) {}
+    });
+    c.appendChild(ig);
+    var wa = window.WHATSAPP ? String(window.WHATSAPP).replace(/\D/g, '') : '';
+    if (wa) {
+      var w = el('a', '', 'WhatsApp'); w.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(mensaje(p)); w.target = '_blank'; w.rel = 'noopener';
+      w.appendChild(el('span', '', 'Pedidos y personalizadas'));
+      w.addEventListener('click', function () { contar('whatsapp'); });
+      c.appendChild(w);
+    }
+    c.appendChild(aviso);
+    document.body.appendChild(c);
+    var W = c.offsetWidth, H = c.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(12, Math.min(vw - W - 12, r.left + r.width / 2 - W / 2));
+    var top = r.top - H - 10;
+    if (top < 70) top = Math.min(vh - H - 12, r.bottom + 10);
+    c.style.left = Math.round(left) + 'px'; c.style.top = Math.round(Math.max(12, top)) + 'px';
+    chat = c; yScroll = window.pageYOffset || 0;
+    requestAnimationFrame(function () { c.classList.add('ver'); });
+    contar('abrir');
+  }
+  function alternarChat() { if (chat) cerrarChat(); else abrirChat(); }
+  document.addEventListener('click', function (e) { if (chat && !chat.contains(e.target) && !svg.contains(e.target)) cerrarChat(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarChat(); });
+  window.addEventListener('hashchange', cerrarChat);
+  window.addEventListener('scroll', function () { if (chat && Math.abs((window.pageYOffset || 0) - yScroll) > 90) cerrarChat(); }, { passive: true });
   if (typeof window.evento === 'function') {
     var evento0 = window.evento;
     window.evento = function (n, d) {
