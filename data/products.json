@@ -119,7 +119,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "colecciones": [
       "Yuzu Originals"
@@ -13107,7 +13107,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -24577,7 +24577,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -30434,7 +30434,7 @@
     "precio": 17500,
     "enDescuento": false,
     "precioDescuento": null,
-    "portada": "Negro",
+    "portada": "Blanco",
     "impresion": "espalda",
     "versiones": [
       {
@@ -30455,7 +30455,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -32951,7 +32951,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "vivo": true,
     "colecciones": [
@@ -35094,7 +35094,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "vivo": true
   },
@@ -35910,7 +35910,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "vivo": true
   },
@@ -38310,7 +38310,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "vivo": true,
     "colecciones": [
@@ -44974,7 +44974,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": false,
     "vivo": true
   },
