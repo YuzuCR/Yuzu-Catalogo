@@ -3962,7 +3962,9 @@ function proximoCorte() {
   }
   return null;
 }
-function textoCorte() { return 'Pedí antes del ' + DIAS[CORTE.dia] + ' ' + horaBonita(CORTE.hora) + ' → sale el ' + DIAS[CORTE.prod]; }
+// Navidad 2026: el corte del martes 15 es el último antes del 24 (decisión de Andre, 9 dic). Se apaga solo el 16 a las 00:00 de Costa Rica.
+var NAVIDAD = { hasta: Date.UTC(2026, 11, 16, 6, 0), texto: 'Pedidos de Navidad: hasta el martes 15, 11:59 p. m. → sale el miércoles 16' };
+function textoCorte() { if (Date.now() < NAVIDAD.hasta) return NAVIDAD.texto; return 'Pedí antes del ' + DIAS[CORTE.dia] + ' ' + horaBonita(CORTE.hora) + ' → sale el ' + DIAS[CORTE.prod]; }
 function faltaCorte() {
   var c = proximoCorte(); if (!c) return '';
   var ms = c - Date.now(); if (ms > 48 * 36e5) return '';
