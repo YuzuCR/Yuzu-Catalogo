@@ -1849,7 +1849,7 @@ function pintarMenus() {
   var html =
     itemMega('Catálogo', colCols + prodCol, pieCat) +
     link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
-    (nOf ? link('Ofertas de hoy', '#/c/ofertas', { ruta: 'ofertas', top: 'vt-destacado vt-rojo' }) : '') +
+    (nOf ? link(nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy', '#/c/ofertas', { ruta: 'ofertas', top: 'vt-destacado vt-rojo' }) : '') +
     link('Diseñar', '#/personalizado/estudio', { cls: 'vt-nav-estudio' }) + link('Precios', '#/precios') +
     link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
@@ -1862,7 +1862,7 @@ function pintarMenus() {
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
     '<a class="vt-principal vt-principal-estudio" href="#/personalizado/estudio">Estudio de diseño<span>Armala vos: texto en arco, efectos y plantillas</span></a>' +
     (promo2Activa() ? '<a class="vt-rojo promo2-menu" href="#/c/todo">La segunda boxy a ' + plata(PROMO2.precio) + '<span>Llevando dos · puede ser otro diseño · ' + esc(PROMO2.fin) + '</span></a>' : '') +
-    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · ' + pctOfertas() + '</span></a>' : '') +
+    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">' + (nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') + '<span>' + nOf + (nOf === 1 ? ' pieza · ' : ' piezas · ') + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a></div>';
@@ -2161,6 +2161,7 @@ function pintarInicio() {
   $('ofertasInicio').style.setProperty('--n', Math.max(1, ofs.length));
   $('secOfertas').classList.toggle('oculto', !ofs.length || !!oc.secOfertas);
   var subOf = $('secOfertas').querySelector('.sec-cab h2'); if (subOf && ofs.length && !ofs.some(function (p) { return p._ofDia; })) { subOf.textContent = 'Ofertas'; $('secOfertas').querySelector('.dato').textContent = 'Precio rebajado, misma prenda'; }
+  else if (subOf && ofs.length === 1) { subOf.textContent = 'Oferta de hoy'; $('secOfertas').querySelector('.dato').textContent = 'Mañana cambia por otra'; }
   pintarPrecios();
   if (window.YuzuVitrina) YuzuVitrina.riel();
 }
@@ -2255,7 +2256,7 @@ var COL = { clave: '', lista: [], filtros: { colores: [], impresion: '', min: ''
 function resolverColeccion(a, b) {
   var r = { titulo: '', tituloHTML: '', desc: '', migas: [['Inicio', '#/']], lista: [], cat: null, sub: null, cita: '' };
   if (!a || a === 'todo') { r.titulo = 'Todo el archivo'; r.desc = 'Camisetas oversized · hechas a pedido'; r.lista = VISIBLES.slice(); }
-  else if (a === 'ofertas') { var hoyOf = VISIBLES.some(function (p) { return p._ofDia; }); r.titulo = hoyOf ? 'Ofertas de hoy' : 'Ofertas'; var fijas = VISIBLES.some(function (p) { return !p._ofDia && enOferta(p); }); r.desc = hoyOf ? (fijas ? 'Las del día (' + OFERTA_DIA.pct + ' %) cambian mañana; las seleccionadas siguen mientras dure la promo.' : 'Rebajadas ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambian por otras.') : 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta).sort(function (x, y) { return (y._ofDia ? 1 : 0) - (x._ofDia ? 1 : 0); }); }
+  else if (a === 'ofertas') { var hoyOf = VISIBLES.some(function (p) { return p._ofDia; }); var nHoyOf = VISIBLES.filter(function (p) { return p._ofDia; }).length, nListaOf = VISIBLES.filter(enOferta).length; r.titulo = hoyOf ? (nListaOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') : 'Ofertas'; var fijas = VISIBLES.some(function (p) { return !p._ofDia && enOferta(p); }); r.desc = hoyOf ? (fijas ? (nHoyOf === 1 ? 'La del día (' + OFERTA_DIA.pct + ' %) cambia mañana' : 'Las del día (' + OFERTA_DIA.pct + ' %) cambian mañana') + '; las seleccionadas siguen mientras dure la promo.' : (nHoyOf === 1 ? 'Rebajada ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambia por otra.' : 'Rebajadas ' + OFERTA_DIA.pct + ' % solo hoy. Mañana cambian por otras.')) : 'Precio rebajado, misma prenda'; r.lista = VISIBLES.filter(enOferta).sort(function (x, y) { return (y._ofDia ? 1 : 0) - (x._ofDia ? 1 : 0); }); }
   else if (a === 'destacados') { r.titulo = 'Destacados'; r.desc = 'Selección del taller'; r.lista = VISIBLES.filter(function (p) { return p.destacado; }); }
   else if (a === 'espalda') { r.titulo = 'Estampado en espalda'; r.desc = IMPRESION.espalda; r.lista = VISIBLES.filter(function (p) { return p.impresion !== 'pecho'; }); }
   else if (a === 'pecho') { r.titulo = 'Estampado en pecho'; r.desc = IMPRESION.pecho; r.lista = VISIBLES.filter(function (p) { return p.impresion === 'pecho'; }); }
@@ -3317,7 +3318,7 @@ function accionesPaleta() {
     { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
     { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
   ];
-  if (nOf) l.push({ t: 'Ofertas', s: nOf + ' piezas rebajadas', href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
+  if (nOf) l.push({ t: 'Ofertas', s: nOf + (nOf === 1 ? ' pieza rebajada' : ' piezas rebajadas'), href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
   if (promo2Activa()) l.push({ t: 'La segunda boxy a ' + plata(PROMO2.precio), s: 'Llevando dos · ' + PROMO2.fin, href: '#/c/todo', ic: IC.oferta, k: 'promo promocion segunda dos par 2x navidad descuento oferta rebaja' });
   l.push({ t: 'Abrir la bolsa', s: nB ? nB + (nB === 1 ? ' pieza' : ' piezas') : 'Está vacía', attrs: ' data-vt-cmd="bolsa"', ic: IC.bolsa, k: 'bolsa carrito compra pagar' });
   l.push({ t: oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro', s: 'Se guarda para la próxima', attrs: ' data-vt-cmd="tema"', ic: IC.tema, k: 'tema claro oscuro modo' });
