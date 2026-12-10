@@ -2757,6 +2757,22 @@ function yzRef(p) {
 }
 function refDe(p) { return yzRef(p); }
 function numeroDe(t) { return parseInt(String(t || '').replace(/\D/g, ''), 10) || 0; }
+// Misma matemática que la tienda (10 dic 2026).
+// Regla única: fuera de la boxy, la rebaja de una pieza llega como máximo a captura.pctOtras (10 %) sobre el precio normal de esa prenda.
+function prendaIdDe(nombre) {
+  var id = 'boxy', n = String(nombre || '').trim().toLowerCase();
+  try { Object.keys(YuzuMockup.PRENDAS).forEach(function (k) { if (String(YuzuMockup.PRENDAS[k].nombre).toLowerCase() === n) id = k; }); } catch (e) {}
+  return id;
+}
+function pisoPrenda(p, pid) {   // → { normal, piso } de esa pieza en esa prenda; null si no se puede calcular
+  try {
+    var b = precioActual('boxy'), g = precioActual(pid), cap = TIENDA.captura || {}, t = Number(cap.pctOtras);
+    var tope = cap.pctOtras === undefined || cap.pctOtras === '' || !(t >= 0) ? 10 : Math.min(100, t);
+    if (!(b > 0) || !(g > 0) || !(p.precio > 0)) return null;
+    var normal = p.precio - b + g;
+    return { normal: normal, piso: Math.round(normal * (1 - tope / 100) / 100) * 100 };
+  } catch (e) { return null; }
+}
 // Lee el mensaje de WhatsApp de la tienda: pedido de catálogo o personalizada
 function leerPedido(txt) {
   var lineas = String(txt || '').replace(/\r/g, '').split('\n'), out = { tipo: 'catalogo', pedido: '', items: [], cupon: '', pct: 0, total: 0, avisos: [], pers: null };
@@ -2799,7 +2815,11 @@ function leerPedido(txt) {
   out.items.forEach(function (it) {
     var p = PRODUCTOS.filter(function (x) { return refDe(x) === it.ref; })[0];
     it.p = p || null;
-    if (p && it.precio) { var lista = (p.enDescuento && p.precioDescuento) ? Math.min(p.precio, p.precioDescuento) : p.precio; if (lista && it.precio < lista * 0.79) out.avisos.push('Ojo: el mensaje dice ' + plata(it.precio) + ' por ' + it.nombre + ' y en el catálogo vale ' + plata(lista) + '. Confirmá el precio antes de aceptar.'); }
+    if (p && it.precio) {
+      var lista = (p.enDescuento && p.precioDescuento) ? Math.min(p.precio, p.precioDescuento) : p.precio, pid = prendaIdDe(it.prenda), pg = pid === 'boxy' ? null : pisoPrenda(p, pid);
+      if (pg) { if (it.precio < pg.piso) out.avisos.push('Ojo: el mensaje dice ' + plata(it.precio) + ' por ' + it.nombre + ' en ' + it.prenda + ' y lo mínimo para esa prenda es ' + plata(pg.piso) + ' (normal ' + plata(pg.normal) + '). Confirmá el precio antes de aceptar.'); }
+      else if (lista && it.precio < lista * 0.79) out.avisos.push('Ojo: el mensaje dice ' + plata(it.precio) + ' por ' + it.nombre + ' y en el catálogo vale ' + plata(lista) + '. Confirmá el precio antes de aceptar.');
+    }
     if (!p) out.avisos.push(it.ref + ' no existe en el catálogo (se registra solo con el nombre).');
     if (!it.precio) out.avisos.push('No encontré el precio de ' + it.nombre + '.');
     if (!it.talla || !it.color) out.avisos.push('Falta talla o color en ' + it.nombre + '.');

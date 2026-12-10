@@ -2934,9 +2934,15 @@ function coloresPR() {
   });
 }
 function hexPR(c) { var pr = prendaFicha(); if (pr) { var x = pr.colores.filter(function (k) { return k.name === c; })[0]; if (x) return x.hex; } return hexDe(c); }
+// Regla única de descuentos (decisión de Andre, 10 dic): la rebaja completa de una pieza vale solo en la boxy.
+// En otra prenda llega como máximo a CAPTURA.pctOtras (10 %) sobre el precio normal de ESA prenda, el mismo tope que ya usan los cupones.
+function topeOtras() { var t = Number(CAPTURA.pctOtras); return CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' || !(t >= 0) ? 10 : Math.min(100, t); }
 function precioPR(normal) {
-  var base = normal ? precioNormal(PR.p) : precioVigente(PR.p), pr = prendaFicha();
-  return pr ? base - prendaPorId('boxy').precio + pr.precio : base;
+  var pr = prendaFicha();
+  if (!pr) return normal ? precioNormal(PR.p) : precioVigente(PR.p);
+  var dif = pr.precio - prendaPorId('boxy').precio, pn = precioNormal(PR.p) + dif;
+  if (normal) return pn;
+  return Math.max(precioVigente(PR.p) + dif, Math.round(pn * (1 - topeOtras() / 100) / 100) * 100);
 }
 function precioFichaHTML() {
   var pv = precioPR(false), pn = precioPR(true), p = PR.p;
