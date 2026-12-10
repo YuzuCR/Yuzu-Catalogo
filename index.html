@@ -3018,6 +3018,7 @@ function cambiarPrendaFicha(id) {
   $('prColorNom').textContent = PR.color;
   $('prTallas').innerHTML = tallasHTML(PR.color, PR.talla);
   $('prPrecio').innerHTML = precioFichaHTML(); pintarPromo2Ficha();
+  revisarBarra();   // la barra de compra del celular copia este precio: que no se quede con el de la prenda anterior
   autoVersion();
   actualizarGaleriaPR();
   evento('ver_en_prenda', { prenda: id, item_id: ref(PR.p) });
