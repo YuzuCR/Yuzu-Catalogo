@@ -662,6 +662,7 @@
   .prueba-social { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tinta-2); margin: -6px 0 18px; }
   .prueba-social i { width: 7px; height: 7px; border-radius: 50%; background: var(--yuzu); box-shadow: 0 0 0 4px rgba(195,194,77,.18); flex-shrink: 0; }
   .hasta-ficha { font-family: var(--dato); font-size: 11px; letter-spacing: .08em; color: var(--oferta); margin: -6px 0 18px; }
+  .fuera-vitrina { font-family: var(--dato); font-size: 11px; letter-spacing: .08em; color: var(--tinta-2); border-left: 2px solid var(--oferta); padding-left: 10px; margin: -6px 0 18px; }
   .version-aviso { margin-top: 8px; color: var(--oferta); }
   @media (max-width: 899px) {
     .dato { font-size: 11px; }
@@ -1636,6 +1637,28 @@ function asegurarDetalle(p) {
   return SERIES_CARGADAS[sx].then(function () { return p; });
 }
 window.yuzuAsegurarDetalle = asegurarDetalle;
+/* Piezas fuera de la vitrina. El índice liviano solo trae las visibles, así que un enlace ya compartido
+   de una pieza que la rotación sacó de la vitrina no la encontraba y la tienda decía «esta pieza ya no
+   está»: falso, la ropa es a pedido y se sigue haciendo. Solo cuando se llega por referencia directa se
+   trae products.json una vez y se abre la pieza marcada. NO entra en VISIBLES: sigue fuera del archivo,
+   del buscador, de la portada y de la selección del día. */
+var FUERA_VITRINA = null, FV_BUSCADAS = {};
+function buscarFueraDeVitrina(r) {
+  var clave = String(r).toUpperCase(); FV_BUSCADAS[clave] = 1;
+  if (!MODO_INDICE) return Promise.resolve(null);
+  if (!FUERA_VITRINA) FUERA_VITRINA = fetch('data/products.json?t=' + Date.now()).then(function (res) { return res.json(); }).catch(function () { FUERA_VITRINA = null; return []; });
+  return FUERA_VITRINA.then(function (todos) {
+    if (!Array.isArray(todos) || !todos.length) return null;
+    asignarRefs(todos);   // misma regla que el índice y el admin: la más vieja conserva «YZ-0149», las siguientes llevan letra
+    for (var i = 0; i < todos.length; i++) {
+      if (ref(todos[i]).toUpperCase() !== clave || porId(todos[i].id)) continue;
+      var q = todos[i]; q._full = true; q._fueraVitrina = true;
+      PRODUCTOS.push(q); prepararNombres();   // solo toca las piezas nuevas
+      return q;
+    }
+    return null;
+  }).catch(function () { return null; });
+}
 function cargar() {
   var t = '?t=' + Date.now();
   Promise.all([
@@ -2471,6 +2494,11 @@ function faqHTML() { return FAQ.map(function (q) { var r = q[1].replace('{pago}'
 
 function mostrarProducto(r) {
   var p = porRef(r);
+  if (!p && MODO_INDICE && !FV_BUSCADAS[String(r).toUpperCase()]) {   // quizá salió de la vitrina: está en el catálogo completo
+    $('vProducto').innerHTML = '<div class="envoltura" style="padding:120px 0;text-align:center"><p class="dato">Cargando la pieza…</p></div>';
+    buscarFueraDeVitrina(r).then(function () { if ($('vProducto').classList.contains('activa')) mostrarProducto(r); });
+    return;
+  }
   if (p && p._ix && !p._full) {   // modo índice: primero el detalle de su serie
     $('vProducto').innerHTML = '<div class="envoltura" style="padding:120px 0;text-align:center"><p class="dato">Cargando la pieza…</p></div>';
     asegurarDetalle(p).then(function () { if (porRef(r) === p && $('vProducto').classList.contains('activa') && p._full) mostrarProducto(r); });
@@ -2479,11 +2507,11 @@ function mostrarProducto(r) {
   // Intención: a la segunda pieza vista en la sesión, ofrecer el cupón (una sola vez)
   var vistas = (Number(sessionStorageLeer('yuzu-vistas')) || 0) + 1; sessionStorageGuardar('yuzu-vistas', String(vistas));
   if (vistas === 2) setTimeout(function () { intentarCaptura('2_piezas'); }, 6000);
-  if (p && !p.oculto && vencido(p)) {
+  if (p && vencido(p)) {
     $('vProducto').innerHTML = '<div class="envoltura" style="padding:90px 0;text-align:center"><p class="dato">Edición cerrada</p><h1 style="font-family:var(--display);font-size:48px;text-transform:uppercase;margin:12px 0 26px">' + esc(p.nombre) + ' ya salió del archivo</h1><p style="margin:-10px auto 26px;max-width:40ch;color:var(--tinta-2)">Estuvo disponible hasta el ' + fechaBonita(p.hasta) + '. Si querés algo parecido, lo hacemos personalizado.</p><a class="btn" href="#/c/todo">Ver el archivo</a></div>';
     return;
   }
-  if (!p || p.oculto) {
+  if (!p) {
     $('vProducto').innerHTML = '<div class="envoltura" style="padding:90px 0;text-align:center"><p class="dato">Pieza no encontrada</p><h1 style="font-family:var(--display);font-size:48px;text-transform:uppercase;margin:12px 0 26px">Esta pieza ya no está</h1><a class="btn" href="#/c/todo">Ver el archivo</a></div>';
     return;
   }
@@ -2523,6 +2551,7 @@ function mostrarProducto(r) {
         '<h1>' + esc(p.nombre) + '</h1>' +
         '<div class="info-precio" id="prPrecio">' + precioFichaHTML() + '</div>' +
         '<p class="nota-envio">Envío incluido a todo Costa Rica. <a href="#/ayuda/envios">Cómo funciona</a></p>' +
+        (p.oculto ? '<p class="fuera-vitrina">Fuera de la vitrina de este mes · se sigue haciendo a pedido</p>' : '') +
         (p.hasta ? '<p class="hasta-ficha">Disponible hasta el ' + fechaBonita(p.hasta) + (diasHasta(p) <= 7 ? ' · quedan ' + diasHasta(p) + (diasHasta(p) === 1 ? ' día' : ' días') : '') + '</p>' : '') +
         pruebaSocialHTML(p) +
         (esManifiesto(p) ? '<div class="ficha-manifiesto"><span class="dato">Manifiesto</span><p><strong>' + plata(MANIFIESTO.monto) + '</strong> de esta pieza se giran a <strong>' + MANIFIESTO.destino + '</strong>. Comprobante trimestral en @yuzucr.</p></div>' : '') +
