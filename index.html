@@ -3040,8 +3040,8 @@ function actualizarGaleriaPR() {
     var fotos = lista.map(function (x) { return x.canvas.toDataURL('image/jpeg', 0.88); });
     if (p.vivo) (p.imagenes || []).forEach(function (f) { if (fotos.indexOf(f) === -1) fotos.push(f); });
     CACHE_MOCKUP[clave] = fotos;
-    if (PR.p === p && claveGal() + '|' + JSON.stringify(PR.opc) === clave) { PR.fotos = fotos.length ? fotos : fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); }
-  }).catch(function () { PR.fotos = fotosProducto(p, PR.color); pintarGaleria(); });
+    if (PR.p === p && $('galPista') && claveGal() + '|' + JSON.stringify(PR.opc) === clave) { PR.fotos = fotos.length ? fotos : fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); }
+  }).catch(function () { if (PR.p !== p || !$('galPista')) return; PR.fotos = fotosProducto(p, PR.color); pintarGaleria(); });   // si la ficha ya se cerró o cambió, no se pinta nada
 }
 function extraPR() {
   var pr = prendaFicha(), version = PR.vs.length > 1 ? PR.vs[PR.version].nombre : '', opciones = hayOpcionesFicha();
