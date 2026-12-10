@@ -339,5 +339,10 @@
     "codTel": "VIP15",
     "formspree": "https://formspree.io/f/xkjreyby",
     "pctHoodie": 12
+  },
+  "ofertaDia": {
+    "activo": true,
+    "piezas": 1,
+    "pct": 15
   }
 }
