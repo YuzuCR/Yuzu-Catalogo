@@ -2773,6 +2773,9 @@ function pisoPrenda(p, pid) {   // → { normal, piso } de esa pieza en esa pren
     return { normal: normal, piso: Math.round(normal * (1 - tope / 100) / 100) * 100 };
   } catch (e) { return null; }
 }
+// «La segunda a ₡14.500» (hasta el martes 15 de diciembre): de cada par de boxys, una va a ese precio. La tienda la manda en renglón aparte.
+var PROMO2 = { activo: true, hasta: Date.UTC(2026, 11, 16, 6, 0), precio: 14500 };
+function promo2Cfg() { var c = Object.assign({}, PROMO2, (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.promo2) || {}); if (typeof c.hasta === 'string') c.hasta = Date.parse(c.hasta) || 0; return c; }
 // Lee el mensaje de WhatsApp de la tienda: pedido de catálogo o personalizada
 function leerPedido(txt) {
   var lineas = String(txt || '').replace(/\r/g, '').split('\n'), out = { tipo: 'catalogo', pedido: '', items: [], cupon: '', pct: 0, total: 0, avisos: [], pers: null };
@@ -2808,7 +2811,7 @@ function leerPedido(txt) {
       return;
     }
     if (actual && /^Diseño (al frente|atrás)/i.test(s)) { actual.det = s; return; }
-    if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); if (/en oferta/i.test(s)) actual.oferta = true; return; }
+    if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); if (/en oferta/i.test(s)) actual.oferta = true; if (/la segunda/i.test(s)) actual.promo2 = true; return; }
     if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
@@ -2824,6 +2827,14 @@ function leerPedido(txt) {
     if (!it.precio) out.avisos.push('No encontré el precio de ' + it.nombre + '.');
     if (!it.talla || !it.color) out.avisos.push('Falta talla o color en ' + it.nombre + '.');
   });
+  var nBoxy = 0, nSeg = 0, cfg2 = promo2Cfg();
+  out.items.forEach(function (it) { if (prendaIdDe(it.prenda) === 'boxy') nBoxy += it.cant || 1; if (it.promo2) nSeg += it.cant || 1; });
+  if (nSeg) {
+    var toca = Math.floor(nBoxy / 2);
+    if (nSeg > toca) out.avisos.push('Ojo: el mensaje trae ' + nSeg + (nSeg === 1 ? ' pieza' : ' piezas') + ' a precio de «la segunda» y con ' + nBoxy + (nBoxy === 1 ? ' boxy' : ' boxys') + (toca === 1 ? ' corresponde 1.' : ' corresponden ' + toca + '.'));
+    if (out.items.some(function (it) { return it.promo2 && it.precio < cfg2.precio; })) out.avisos.push('Ojo: «la segunda» vale ' + plata(cfg2.precio) + ' y el mensaje trae un precio menor. Confirmalo antes de aceptar.');
+    if (!cfg2.activo || Date.now() >= cfg2.hasta) out.avisos.push('La promo «la segunda a ' + plata(cfg2.precio) + '» ya terminó. Confirmá si igual la respetás.');
+  }
   if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
   if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
   if (out.tipo === 'personalizada' && out.pers) {
@@ -2881,7 +2892,7 @@ function resumenEntradaHTML(e) {
     if (p.tallas) h += '<div class="lin mudo">Tallas: ' + esc(p.tallas) + '</div>';
     if (p.nota) h += '<div class="lin mudo">«' + esc(p.nota) + '»</div>';
   } else {
-    (d.items || []).forEach(function (i) { h += '<div class="lin"><strong>' + i.cant + ' × ' + esc(i.nombre) + '</strong> <span class="mudo">' + esc(i.ref) + '</span><br><span class="mudo">' + esc([i.prenda, i.color, 'Talla ' + i.talla, i.version].filter(Boolean).join(' · ')) + ' · ' + plata(i.precio) + '</span>' + (i.det ? '<br><span class="mudo">' + esc(i.det) + '</span>' : '') + '</div>'; });
+    (d.items || []).forEach(function (i) { h += '<div class="lin"><strong>' + i.cant + ' × ' + esc(i.nombre) + '</strong> <span class="mudo">' + esc(i.ref) + '</span><br><span class="mudo">' + esc([i.prenda, i.color, 'Talla ' + i.talla, i.version].filter(Boolean).join(' · ')) + ' · ' + plata(i.precio) + (i.promo2 ? ' · la segunda' : (i.oferta ? ' · en oferta' : '')) + '</span>' + (i.det ? '<br><span class="mudo">' + esc(i.det) + '</span>' : '') + '</div>'; });
     h += '<div class="lin mudo">' + (d.cupon ? 'Cupón ' + esc(d.cupon) + ' −' + d.pct + '% · ' : '') + 'Total ' + plata(d.total || 0) + '</div>';
     if (d.avisos && d.avisos.length) h += '<div class="lin" style="color:#ffb454;font-size:12px;line-height:1.5">' + d.avisos.map(function (x) { return '⚠ ' + esc(x); }).join('<br>') + '</div>';
   }

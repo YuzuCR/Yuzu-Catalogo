@@ -705,6 +705,16 @@
   .corte strong { font-weight: 600; }
   .corte .dato { display: block; margin-top: 2px; color: var(--yuzu); }
   .bolsa-corte { font-family: var(--dato); font-size: 10px; letter-spacing: .08em; text-align: center; color: var(--tinta-2); margin-bottom: 12px; }
+  /* «La segunda a ₡14.500» (dic 2026): se avisa donde se decide la cantidad, y en la bolsa */
+  .promo2 { display: flex; flex-direction: column; gap: 5px; margin: -4px 0 22px; padding: 3px 0 3px 12px; border-left: 2px solid var(--oferta); line-height: 1.35; }
+  .promo2 strong { font-weight: 600; font-size: 14px; }
+  .promo2 .dato { color: var(--oferta); }
+  .b-promo { font-family: var(--dato); font-size: 10px; letter-spacing: .08em; color: var(--oferta); margin: -4px 0 10px; }
+  .b-precio s { display: block; font-size: 10px; color: var(--tinta-2); margin-bottom: 3px; }
+  .promo2-bolsa { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; padding: 9px 10px; border: 1px dashed var(--oferta); font-family: var(--dato); font-size: 11px; letter-spacing: .06em; line-height: 1.45; }
+  .bolsa-corte.promo2-ok { color: var(--oferta); margin-top: -4px; }
+  .vt-cajon-atajos a.promo2-menu { grid-column: 1 / -1; }
+  .promo2-bolsa a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; color: var(--tinta); }
   .talla-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .talla-form label { font-family: var(--dato); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); display: block; margin-bottom: 4px; }
   .talla-form input, .talla-form select { width: 100%; background: transparent; border: 1px solid var(--linea); padding: 10px; font-size: 14px; color: var(--tinta); }
@@ -1369,6 +1379,7 @@
   </div>
   <div class="bolsa-lista" id="bolsaLista"></div>
   <div class="bolsa-pie">
+    <div class="promo2-bolsa oculto" id="promo2Bolsa"></div>
     <div class="fila-pie oculto" id="bolsaAporte"><span class="dato">Aporte a ECPAT</span><span class="dato" id="bolsaAporteN"></span></div>
     <div id="cuponCaja"></div>
     <p class="cupon-msg oculto" id="cuponMsg"></p>
@@ -1376,6 +1387,7 @@
     <div class="fila-pie oculto" id="filaDescuento"><span class="dato" id="bolsaDescNom">Descuento</span><span class="dato descuento-n" id="bolsaDescuento"></span></div>
     <div class="fila-pie"><span class="dato">Envío</span><span class="dato" style="color:var(--tinta)">Incluido</span></div>
     <div class="total"><span class="dato">Total</span><span class="total-n" id="bolsaTotal">&#8353;0</span></div>
+    <p class="bolsa-corte promo2-ok oculto" id="promo2Ok"></p>
     <p class="bolsa-corte oculto" data-corte="linea"></p>
     <button class="btn btn-ancho" id="btnPedir">Pedir por WhatsApp</button>
     <p class="dato nota">Te confirmamos el pedido por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></p>
@@ -1682,6 +1694,8 @@ function cargar() {
     if (T.pago) PAGO = Object.assign(PAGO, T.pago);
     pintarPago();
     if (T.cupones) CUPONES_EXTRA = T.cupones;
+    if (T.promo2) { PROMO2 = Object.assign(PROMO2, T.promo2); if (typeof PROMO2.hasta === 'string') PROMO2.hasta = Date.parse(PROMO2.hasta) || 0; }
+    if (promo2Activa()) MARQUESINA = [textoPromo2()].concat(MARQUESINA);
     if (CORTE.activo) MARQUESINA = [textoCorte()].concat(MARQUESINA);
     pintarMarquesinas(); pintarCorte(); iniciarCaptura(); actualizarBolsa();
     if (T.nombres) Object.keys(T.nombres).forEach(function (k) { NOMBRES[k] = Object.assign({}, NOMBRES[k], T.nombres[k]); });
@@ -1847,6 +1861,7 @@ function pintarMenus() {
   var m = '<div class="vt-cajon-atajos">' +
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
     '<a class="vt-principal vt-principal-estudio" href="#/personalizado/estudio">Estudio de diseño<span>Armala vos: texto en arco, efectos y plantillas</span></a>' +
+    (promo2Activa() ? '<a class="vt-rojo promo2-menu" href="#/c/todo">La segunda boxy a ' + plata(PROMO2.precio) + '<span>Llevando dos · puede ser otro diseño · ' + esc(PROMO2.fin) + '</span></a>' : '') +
     (nOf ? '<a class="vt-rojo" href="#/c/ofertas">Ofertas de hoy<span>' + nOf + ' piezas · ' + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
@@ -2565,6 +2580,7 @@ function mostrarProducto(r) {
         ((PR.vs && PR.vs.length > 1) || hayOpcionesFicha() ? '<details class="plegable opc-diseno" id="prOpcDiseno"><summary>Opciones del diseño <span class="dato" style="margin-left:6px">dónde va · logo · tamaño</span></summary><div class="cuerpo-det">' + versionesFichaHTML() + disenoFichaHTML() + '</div></details>' : versionesFichaHTML()) +
         '<div class="campo"><div class="campo-tit"><span class="dato">Cantidad</span></div>' +
           '<div class="cantidad"><button data-cant="-1" aria-label="Menos">−</button><span id="prCant">1</span><button data-cant="1" aria-label="Más">+</button></div></div>' +
+        '<p class="promo2 oculto" id="prPromo2"></p>' +
         '<div class="corte oculto" data-corte="caja"></div>' +
         '<div class="acciones">' +
           '<button class="btn btn-ancho" id="prAgregar">Agregar a la bolsa</button>' +
@@ -2613,7 +2629,7 @@ function mostrarProducto(r) {
   PR.fotos = fotosProducto(p, PR.color);
   pintarGaleria();
   if (esVivo(p)) actualizarGaleriaPR();
-  pintarCorte();
+  pintarCorte(); pintarPromo2Ficha();
   vigilarBarra();
 }
 
@@ -2698,10 +2714,10 @@ $('vProducto').addEventListener('click', function (e) {
     for (var j = 0; j < t.length; j++) t[j].classList.toggle('on', t[j] === b);
     var cfgT = tallasPR(), m = cfgT.medidas && cfgT.medidas[PR.talla], ex = cfgT.extra[PR.talla];
     $('prMedida').textContent = PR.talla + (m ? ' · ' + m[0] + ' × ' + m[1] + ' cm' : '') + (ex ? ' · +' + plata(ex) : '');
-    $('prAvisoTalla').classList.add('oculto');
+    $('prAvisoTalla').classList.add('oculto'); pintarPromo2Ficha();
   } else if ((b = e.target.closest('[data-cant]'))) {
     PR.cant = Math.max(1, Math.min(20, PR.cant + Number(b.getAttribute('data-cant'))));
-    $('prCant').textContent = PR.cant;
+    $('prCant').textContent = PR.cant; pintarPromo2Ficha();
   } else if ((b = e.target.closest('[data-foto]'))) {
     irAFoto(Number(b.getAttribute('data-foto')));
   } else if (e.target.closest('#galPrincipal')) {
@@ -3000,7 +3016,7 @@ function cambiarPrendaFicha(id) {
   $('prColores').innerHTML = coloresFichaHTML();
   $('prColorNom').textContent = PR.color;
   $('prTallas').innerHTML = tallasHTML(PR.color, PR.talla);
-  $('prPrecio').innerHTML = precioFichaHTML();
+  $('prPrecio').innerHTML = precioFichaHTML(); pintarPromo2Ficha();
   autoVersion();
   actualizarGaleriaPR();
   evento('ver_en_prenda', { prenda: id, item_id: ref(PR.p) });
@@ -3142,7 +3158,7 @@ function agregar(p, talla, color, cant, extra) {
 var relojAgregado = null;
 function mostrarAgregado(item, cant) {
   $('agregadoItem').innerHTML = (item.foto ? '<img src="' + esc(item.foto) + '" alt="">' : '') +
-    '<div><div class="b-nom">' + esc(item.nombre) + '</div><div class="b-det">' + esc(item.color) + ' · Talla ' + esc(item.talla) + (cant > 1 ? ' · ×' + cant : '') + '</div><div class="b-precio" style="text-align:left">' + plata(item.precio) + '</div></div>';
+    '<div><div class="b-nom">' + esc(item.nombre) + '</div><div class="b-det">' + esc(item.color) + ' · Talla ' + esc(item.talla) + (cant > 1 ? ' · ×' + cant : '') + '</div><div class="b-precio" style="text-align:left">' + plata(item.precio) + '</div>' + promo2AgregadoHTML(item) + '</div>';
   $('agregadoVer').textContent = 'Ver bolsa (' + cantidadTotal() + ')';
   $('agregado').classList.add('ver');
   clearTimeout(relojAgregado);
@@ -3155,7 +3171,7 @@ $('agregadoVer').addEventListener('click', function () { cerrarAgregado(); abrir
 $('agregadoPedir').addEventListener('click', function () { cerrarAgregado(); pedirWhatsApp(bolsa); });
 
 function cantidadTotal() { return bolsa.reduce(function (s, i) { return s + (i.cant || 1); }, 0); }
-function totalDe(items) { return items.reduce(function (s, i) { return s + i.precio * (i.cant || 1); }, 0); }
+function totalDe(items) { return items.reduce(function (s, i) { return s + i.precio * (i.cant || 1); }, 0) - ahorroPromo2(items); }
 function manifiestosDe(items) { return items.reduce(function (s, i) { return s + (i.manifiesto ? (i.cant || 1) : 0); }, 0); }
 
 function actualizarBolsa() {
@@ -3164,7 +3180,7 @@ function actualizarBolsa() {
   $('bolsaN').textContent = n;
   $('bolsaN').classList.toggle('cero', n === 0);
   $('bolsaCuenta').textContent = n ? '(' + n + ')' : '';
-  var sub = totalDe(bolsa), desc = descuentoDe(bolsa);
+  var sub = totalDe(bolsa), desc = descuentoDe(bolsa), rep2 = repartoPromo2(bolsa);
   $('bolsaTotal').textContent = plata(sub - desc);
   $('filaSubtotal').classList.toggle('oculto', !desc); $('filaDescuento').classList.toggle('oculto', !desc);
   $('bolsaSubtotal').textContent = plata(sub); $('bolsaDescuento').textContent = '−' + plata(desc);
@@ -3176,15 +3192,19 @@ function actualizarBolsa() {
   $('btnPedir').disabled = !bolsa.length;
 
   $('bolsaLista').innerHTML = bolsa.length
-    ? bolsa.map(function (i) {
+    ? bolsa.map(function (i, k) {
+        var c = i.cant || 1, kp = rep2[k] || 0, pp = precioPromo2(i);
         return '<div class="b-item">' + (i.foto ? '<img src="' + esc(i.foto) + '" alt="">' : '<span></span>') +
           '<div><a class="b-nom" href="#/p/' + esc(i.ref) + '">' + esc(i.nombre) + '</a>' +
           '<div class="b-det">' + esc(i.ref) + ' · Talla ' + esc(i.talla) + ' · ' + esc(i.color) + (i.version ? ' · ' + esc(i.version) : '') + '</div>' + (i.det ? '<div class="b-det">' + esc(i.det) + '</div>' : '') +
+          (kp ? '<div class="b-promo">' + (c === 1 ? 'La segunda a ' + plata(pp) : (c - kp ? (c - kp) + ' × ' + plata(i.precio) + ' + ' : '') + kp + ' × ' + plata(pp) + ' · la segunda') + '</div>' : '') +
           '<div class="b-cant"><button data-b-menos="' + i.linea + '" aria-label="Menos">−</button><span>' + (i.cant || 1) + '</span><button data-b-mas="' + i.linea + '" aria-label="Más">+</button></div>' +
           '<button class="b-quitar" data-quitar="' + i.linea + '">Quitar</button></div>' +
-          '<span class="b-precio">' + plata(i.precio * (i.cant || 1)) + '</span></div>';
+          '<span class="b-precio">' + (kp ? '<s>' + plata(i.precio * c) + '</s>' : '') + plata(i.precio * c - kp * (i.precio - pp)) + '</span></div>';
       }).join('')
     : '<div class="bolsa-nada"><p>Todavía no hay nada acá.</p><a class="btn btn-hueco" href="#/c/todo">Ver el archivo</a></div>';
+  pintarPromo2Bolsa();
+  pintarPromo2Ficha();
 }
 function buscarLinea(l) { l = Number(l); return bolsa.filter(function (i) { return i.linea === l; })[0]; }
 $('bolsaLista').addEventListener('click', function (e) {
@@ -3208,14 +3228,21 @@ function desbloquearScroll() {
 $('btnBolsa').addEventListener('click', abrirBolsa);
 $('cerrarBolsa').addEventListener('click', cerrarBolsa);
 $('btnPedir').addEventListener('click', function () { pedirWhatsApp(bolsa); });
+$('promo2Bolsa').addEventListener('click', function (e) { if (e.target.closest('a')) cerrarBolsa(); });
 
 function pedirWhatsApp(items) {
   if (!items || !items.length) return;
   var sub = totalDe(items), desc = descuentoDe(items), total = sub - desc, nMani = manifiestosDe(items), pedido = numeroPedido();
   var msg = 'Hola Yuzu, quiero hacer este pedido:\nPedido ' + pedido + '\n\n';
-  items.forEach(function (i, n) {
-    var c = i.cant || 1, prenda = i.prenda || 'Boxy oversize', nombre = i.nombre.replace(' · ' + prenda, '');
-    msg += (n + 1) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det : '') + '\n   ' + c + ' × ' + plata(i.precio) + ' = ' + plata(i.precio * c) + (desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '') + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
+  var rep2 = repartoPromo2(items), num = 0;
+  items.forEach(function (i, k) {
+    var c = i.cant || 1, kp = rep2[k] || 0, prenda = i.prenda || 'Boxy oversize', nombre = i.nombre.replace(' · ' + prenda, '');
+    // Las unidades a precio de «la segunda» salen en renglón aparte y con su precio real: el admin y Somnia leen lo que de verdad se cobra
+    var renglon = function (cant, precio, nota) {
+      msg += (++num) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det : '') + '\n   ' + cant + ' × ' + plata(precio) + ' = ' + plata(precio * cant) + nota + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
+    };
+    if (c - kp > 0) renglon(c - kp, i.precio, desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '');
+    if (kp) renglon(kp, precioPromo2(i), ' (en oferta: la segunda a ' + plata(PROMO2.precio) + ', sin cupón)');
   });
   if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + '): −' + plata(desc) + '\n';
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
@@ -3291,6 +3318,7 @@ function accionesPaleta() {
     { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
   ];
   if (nOf) l.push({ t: 'Ofertas', s: nOf + ' piezas rebajadas', href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
+  if (promo2Activa()) l.push({ t: 'La segunda boxy a ' + plata(PROMO2.precio), s: 'Llevando dos · ' + PROMO2.fin, href: '#/c/todo', ic: IC.oferta, k: 'promo promocion segunda dos par 2x navidad descuento oferta rebaja' });
   l.push({ t: 'Abrir la bolsa', s: nB ? nB + (nB === 1 ? ' pieza' : ' piezas') : 'Está vacía', attrs: ' data-vt-cmd="bolsa"', ic: IC.bolsa, k: 'bolsa carrito compra pagar' });
   l.push({ t: oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro', s: 'Se guarda para la próxima', attrs: ' data-vt-cmd="tema"', ic: IC.tema, k: 'tema claro oscuro modo' });
   l.push({ t: 'Escribinos por WhatsApp', s: '6198 4904', href: 'https://wa.me/' + WHATSAPP, ext: true, ic: IC.chat, k: 'whatsapp pedido ayuda contacto escribir' });
@@ -4052,9 +4080,9 @@ function pctDePrenda(prendaId) {
   return Math.min(cupon.pct, tope);
 }
 function etiquetaPct(items) {
-  var partes = [], visto = {};
-  items.forEach(function (i) {
-    if (i.manifiesto || enRebaja(i)) return;
+  var partes = [], visto = {}, rep2 = repartoPromo2(items);
+  items.forEach(function (i, k) {
+    if (i.manifiesto || enRebaja(i) || (rep2[k] || 0) >= (i.cant || 1)) return;
     var id = i.prendaId || 'boxy', k = id === 'boxy' ? 'boxy' : id === 'hoodie' ? 'hoodie' : 'otras';
     if (visto[k]) return; visto[k] = 1;
     partes.push({ k: k, pct: pctDePrenda(id) });
@@ -4064,16 +4092,72 @@ function etiquetaPct(items) {
   var nom = { boxy: 'boxy', hoodie: 'hoodies', otras: 'otras prendas' };
   return partes.map(function (x) { return x.pct + '% ' + nom[x.k]; }).join(' · ');
 }
+// «La segunda a ₡14.500» (decisión de Andre, 10 dic): de cada par de boxys del pedido, una va a PROMO2.precio.
+// Se emparejan de mayor a menor precio y la rebaja cae en la más barata del par; nunca sube un precio ni toca una pieza Manifiesto.
+// Es una rebaja: el cupón no toca esas unidades. Se apaga sola al cierre de Navidad (martes 15 de diciembre, 11:59 p. m. de Costa Rica).
+// Para apagarla antes sin tocar el código: data/tienda.json → "promo2": { "activo": false }
+var PROMO2 = { activo: true, hasta: Date.UTC(2026, 11, 16, 6, 0), precio: 14500, fin: 'hasta el martes 15' };
+function promo2Activa() { return !!PROMO2 && !!PROMO2.activo && PROMO2.precio > 0 && Date.now() < PROMO2.hasta; }
+function textoPromo2() { return 'La segunda boxy a ' + plata(PROMO2.precio) + ' · ' + PROMO2.fin; }
+function esBoxyLinea(i) { return !!i && !i.prenda && (!i.prendaId || i.prendaId === 'boxy'); }
+function unidadesBoxy(items) { return items.reduce(function (s, i) { return s + (esBoxyLinea(i) ? (i.cant || 1) : 0); }, 0); }
+function precioPromo2(i) { return PROMO2.precio + (TALLA_EXTRA[i.talla] || 0); }
+// → { índice de la línea: cuántas de sus unidades van a precio de promo }
+function repartoPromo2(items) {
+  var r = {}, u = [];
+  if (!promo2Activa()) return r;
+  items.forEach(function (i, k) { if (esBoxyLinea(i)) for (var c = 0; c < (i.cant || 1); c++) u.push({ k: k, precio: i.precio, mani: i.manifiesto ? 1 : 0, promo: precioPromo2(i) }); });
+  u.sort(function (a, b) { return b.precio - a.precio || b.mani - a.mani || a.k - b.k; });
+  for (var j = 1; j < u.length; j += 2) {
+    var x = u[j].mani ? u[j - 1] : u[j];
+    if (!x.mani && x.precio > x.promo) r[x.k] = (r[x.k] || 0) + 1;
+  }
+  return r;
+}
+function ahorroPromo2(items) { var r = repartoPromo2(items); return items.reduce(function (s, i, k) { return s + (r[k] || 0) * (i.precio - precioPromo2(i)); }, 0); }
+// Ficha: lo que cuesta de verdad sumar esta pieza a lo que ya hay en la bolsa (se calcula con la misma función que cobra)
+function promo2FichaHTML() {
+  if (!promo2Activa() || !PR || !PR.p || prendaFicha() || esManifiesto(PR.p)) return '';
+  var pv = precioPR(false) + (TALLA_EXTRA[PR.talla] || 0), c = PR.cant || 1, lleno = pv * c;
+  var costo = totalDe(bolsa.concat([{ prenda: '', prendaId: 'boxy', talla: PR.talla, precio: pv, cant: c }])) - totalDe(bolsa);
+  var aviso = function (fuerte, dato) { return '<strong>' + fuerte + '</strong><span class="dato">' + dato + '</span>'; };
+  if (costo < lleno) return unidadesBoxy(bolsa)
+    ? aviso((c === 1 ? 'Esta te sale en ' : 'Estas ' + c + ' te salen en ') + plata(costo), 'Con lo que ya tenés en la bolsa · ahorrás ' + plata(lleno - costo))
+    : aviso(c + ' boxys por ' + plata(costo), 'Ahorrás ' + plata(lleno - costo) + ' · la segunda a ' + plata(PROMO2.precio));
+  if (pv <= precioPromo2({ talla: PR.talla })) return '';
+  return aviso('La segunda boxy a ' + plata(PROMO2.precio), 'Puede ser otro diseño · ' + esc(PROMO2.fin));
+}
+function pintarPromo2Ficha() { var e = $('prPromo2'); if (!e) return; var h = promo2FichaHTML(); e.innerHTML = h; e.classList.toggle('oculto', !h); }
+function pintarPromo2Bolsa() {
+  var e = $('promo2Bolsa'), o = $('promo2Ok'); if (!e || !o) return;
+  var ahorro = ahorroPromo2(bolsa), n = promo2Activa() ? unidadesBoxy(bolsa) : 0, falta = false;
+  if (n % 2 === 1) {   // queda una boxy sin pareja: ¿otra igual bajaría el total?
+    var max = bolsa.filter(esBoxyLinea).reduce(function (m, i) { return Math.max(m, i.precio); }, 0);
+    falta = ahorroPromo2(bolsa.concat([{ prenda: '', prendaId: 'boxy', talla: '', precio: max, cant: 1 }])) > ahorro;
+  }
+  e.innerHTML = falta ? '<span>' + esc(textoPromo2()) + '</span><a href="#/c/todo">Sumar otra</a>' : '';
+  e.classList.toggle('oculto', !falta);
+  o.textContent = ahorro ? 'La segunda a ' + plata(PROMO2.precio) + ' · ahorrás ' + plata(ahorro) : '';
+  o.classList.toggle('oculto', !ahorro);
+}
+function promo2AgregadoHTML(item) {
+  if (!promo2Activa()) return '';
+  var ahorro = ahorroPromo2(bolsa);
+  if (ahorro) return '<div class="b-promo" style="margin:6px 0 0">La segunda a ' + plata(PROMO2.precio) + ' · ahorrás ' + plata(ahorro) + '</div>';
+  if (esBoxyLinea(item) && !item.manifiesto && item.precio > precioPromo2(item) && unidadesBoxy(bolsa) % 2 === 1) return '<div class="b-promo" style="margin:6px 0 0">Sumá otra boxy: la segunda a ' + plata(PROMO2.precio) + '</div>';
+  return '';
+}
 // Ofertas y cupones no se suman (decisión de Andre, 9 dic): el cupón no toca una pieza que ya está rebajada.
 function enRebaja(i) { return !!(i && i.normal && i.precio < i.normal); }
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
   // El % completo solo en la boxy; en las demás prendas, como máximo CAPTURA.pctOtras (Admin → Precios → Descuentos)
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
-  var d = items.reduce(function (s, i) {
+  var rep2 = repartoPromo2(items);   // las unidades a precio de «la segunda» ya van rebajadas: el cupón no las toca
+  var d = items.reduce(function (s, i, k) {
     if (i.manifiesto || enRebaja(i)) return s;
     var pct = pctDePrenda(i.prendaId);
-    return s + i.precio * (i.cant || 1) * pct / 100;
+    return s + i.precio * ((i.cant || 1) - (rep2[k] || 0)) * pct / 100;
   }, 0);
   return Math.round(d / 100) * 100;
 }
@@ -4081,7 +4165,7 @@ function pintarCuponBolsa() {
   var caja = $('cuponCaja'); if (!caja) return;
   var vigente = cupon && buscarCupon(cupon.codigo);
   caja.innerHTML = vigente
-    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%</span><button type="button" id="cuponQuitar">Quitar</button></div>' + (bolsa.some(enRebaja) ? '<p class="cupon-nota">El código no se suma a las piezas en oferta.</p>' : '')
+    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%</span><button type="button" id="cuponQuitar">Quitar</button></div>' + (bolsa.some(enRebaja) || ahorroPromo2(bolsa) ? '<p class="cupon-nota">El código no se suma a las piezas en oferta' + (ahorroPromo2(bolsa) ? ' ni a la segunda a ' + plata(PROMO2.precio) : '') + '.</p>' : '')
     : '<form class="cupon-fila" id="cuponForm"><label class="sr" for="cuponInput">Código de descuento</label><input id="cuponInput" placeholder="Código de descuento" autocomplete="off"><button type="submit">Aplicar</button></form>';
 }
 document.addEventListener('submit', function (e) {
