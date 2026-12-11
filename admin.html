@@ -53,6 +53,7 @@
   .ban-item .cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .ban-item .cola { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--yuzu); color: var(--yuzu); }
   .ban-item .cola.no { border-color: var(--linea); color: var(--mudo); }
+  .ban-item .sinpe-cod { display: inline-block; font-size: 10px; letter-spacing: .14em; padding: 2px 7px; border-radius: 6px; border: 1px dashed var(--yuzu); color: var(--yuzu); white-space: nowrap; }
   .ban-item .lin { color: var(--texto, #ddd); margin-top: 4px; line-height: 1.45; }
   .ban-item .lin.mudo { color: var(--mudo); font-size: 11px; }
   .ban-item .acc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
@@ -2785,6 +2786,7 @@ function leerPedido(txt) {
     var s = l.replace(/^\[[^\]]*\]\s*[^:]*:\s*/, '').trim();
     if (nota !== null) { if (!s) { nota = null; } else { P().nota += (P().nota ? ' ' : '') + s; return; } }
     if ((m = s.match(/Pedido\s+(P-\d{6}-[A-Z0-9]+)/i))) { out.pedido = m[1].toUpperCase(); return; }
+    if ((m = s.match(/^C[oó]digo de mi pedido[^:]*:\s*([A-Z0-9]{2,8})\s*$/i))) { out.codigo = m[1].toUpperCase(); return; }
     if ((m = s.match(/^Tipo:\s*Personalizada\s*·\s*(.+)$/i))) { out.tipo = 'personalizada'; P().propio = /dise[ñn]o propio/i.test(m[1]); P().estilo = P().propio ? '' : m[1].trim(); return; }
     if (out.tipo === 'personalizada') {
       if ((m = s.match(/^Prenda:\s*(.+)$/i))) { m[1].split('·').map(function (x) { return x.trim(); }).forEach(function (x, i) { if (/^Talla\s+/i.test(x)) P().talla = x.replace(/^Talla\s+/i, ''); else if (i === 0) P().prenda = x; else if (i === 1) P().color = x; }); return; }
@@ -2837,6 +2839,7 @@ function leerPedido(txt) {
   }
   if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
   if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
+  if (out.codigo && out.pedido && codigoSinpe(out.pedido) !== out.codigo) out.avisos.push('El código para el SINPE que trae el mensaje (' + out.codigo + ') no es el del pedido ' + out.pedido + '. Puede ser un mensaje editado: pedile el código al cliente antes de buscar el pago.');
   if (out.tipo === 'personalizada' && out.pers) {
     out.pers.det = [out.pers.distribucion, out.pers.logo ? 'Logo Yuzu: ' + out.pers.logo : '', out.pers.tamanos, out.pers.tallas ? 'Tallas: ' + out.pers.tallas : ''].filter(Boolean).join(' · ');
     if (!out.pers.prenda) out.avisos.push('No encontré la prenda.');
@@ -2844,6 +2847,8 @@ function leerPedido(txt) {
   }
   return out;
 }
+// Código del pedido para el detalle del SINPE: los 4 caracteres finales del número (P-261210-K7P2 → K7P2). Los pedidos viejos (3 caracteres) no tienen.
+function codigoSinpe(pedido) { var m = /^P-\d{6}-([A-Z0-9]{4})$/.exec(String(pedido || '')); return m ? m[1] : ''; }
 function statusPedido(t, m) { var el = $('statusPedido'); el.className = 'status show ' + t; el.textContent = m; }
 function pedidoNuevoNumero() { return 'P-' + hoyLocal().slice(2).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(); }
 $('btnLeerPedido').addEventListener('click', function () {
@@ -2904,7 +2909,8 @@ function renderBandeja() {
   var lista = PEDIDOS.filter(function (e) { return BANDEJA_FILTRO === 'todos' || (BANDEJA_FILTRO === 'abiertos' && e.cierre === 'abierto') || (BANDEJA_FILTRO === 'vendidos' && e.cierre === 'vendido') || (BANDEJA_FILTRO === 'no_vendidos' && e.cierre === 'no_vendido'); });
   cont.innerHTML = lista.length ? lista.map(function (e) {
     var cola = colaDe(e), pers = e.tipo === 'personalizada';
-    var h = '<div class="ban-item" data-e="' + e.id + '"><div class="cab"><div><strong>' + esc(e.pedido) + '</strong> <span class="mudo" style="color:var(--mudo)">' + (pers ? 'Personalizada' : 'Catálogo') + ' · ' + esc(e.fecha || '') + '</span></div>' +
+    var csp = codigoSinpe(e.pedido);
+    var h = '<div class="ban-item" data-e="' + e.id + '"><div class="cab"><div><strong>' + esc(e.pedido) + '</strong> ' + (csp ? '<span class="sinpe-cod" title="El cliente escribe este código en el detalle del SINPE. Buscalo en la app del banco.">SINPE ' + esc(csp) + '</span> ' : '') + '<span class="mudo" style="color:var(--mudo)">' + (pers ? 'Personalizada' : 'Catálogo') + ' · ' + esc(e.fecha || '') + '</span></div>' +
       (e.cierre === 'vendido' ? (cola ? '<span class="cola">Cola #' + cola + '</span>' : '<span class="cola no">' + (pers ? 'Entregado' : 'Vendido') + '</span>') : e.cierre === 'no_vendido' ? '<span class="cola no">No vendido' + (e.motivo ? ' · ' + esc(e.motivo) : '') + '</span>' : '<span class="cola no">Por cerrar</span>') + '</div>' +
       resumenEntradaHTML(e) + '<details><summary class="mudo" style="font-size:11px;cursor:pointer;margin-top:6px">Mensaje original</summary><pre>' + esc(e.texto || '') + '</pre></details><div class="acc">';
     if (e.cierre === 'abierto') h += '<button class="si" data-ban="vendio">Se vendió</button><button class="no" data-ban="novendio">No se vendió</button><button data-ban="borrar" title="Borrar de la bandeja">✕</button>';

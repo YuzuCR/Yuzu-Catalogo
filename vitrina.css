@@ -432,8 +432,30 @@ html.vt-en-inicio .vt-riel { display: flex; }
 .nav-top.vt-rojo::before { background: #e0533d; box-shadow: 0 0 0 3px rgba(224, 83, 61, .22); }
 .vt-cajon-atajos .vt-rojo { border-color: rgba(224, 83, 61, .55); }
 .vt-cajon-atajos .vt-rojo span { color: #e0533d; }
-#vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 960px) { #vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
+#vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 960px) { #vInicio .vt-ofertas-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Menos de 4 ofertas: las tarjetas conservan su tamaño y el resto de la fila lo ocupa este panel (10 dic, noche) */
+#vInicio .of-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 8px; min-width: 0; border-radius: var(--vt-r-xl); border: 1px solid var(--linea-fina); padding: clamp(14px, 3vw, 44px); overflow: hidden; }
+#vInicio .of-panel .dato { color: var(--oferta); }
+#vInicio .of-pct { font-family: var(--display); font-weight: 800; font-size: 50px; line-height: .82; letter-spacing: -.01em; text-transform: uppercase; color: var(--oferta); white-space: nowrap; }
+@supports (font-size: 1cqw) { #vInicio .of-pct { font-size: clamp(44px, 36cqw, 230px); } }   /* el número se ajusta al ancho del panel, tenga 1, 2 o 3 columnas */
+#vInicio .of-txt { font-size: 14px; line-height: 1.45; color: var(--tinta); max-width: 34ch; }
+#vInicio .of-panel .subrayado { margin-top: 6px; }
+#vInicio .vt-ofertas-rejilla[data-n="2"] .of-panel { display: none; }
+/* El panel mide lo mismo que la foto de la tarjeta (ancho de columna × 4/3): los bordes de arriba y de abajo coinciden */
+@supports (height: 1cqw) {
+  #vInicio .vt-ofertas-rejilla { container-type: inline-size; --of-alto: calc((100cqw - 10px) / 2 * 4 / 3); }
+  @media (min-width: 600px) { #vInicio .vt-ofertas-rejilla { --of-alto: calc((100cqw - 14px) / 2 * 4 / 3); } }
+  @media (min-width: 960px) { #vInicio .vt-ofertas-rejilla { --of-alto: calc((100cqw - 48px) / 4 * 4 / 3); } }
+  #vInicio .of-panel { align-self: start; height: var(--of-alto); }
+}
+@media (min-width: 960px) {
+  #vInicio .of-panel { grid-column: span 3; }
+  #vInicio .vt-ofertas-rejilla[data-n="2"] .of-panel { display: flex; grid-column: span 2; }
+  #vInicio .vt-ofertas-rejilla[data-n="3"] .of-panel { grid-column: span 1; }
+  #vInicio .of-txt { font-size: 17px; }
+  #vInicio .vt-ofertas-rejilla[data-n="3"] .of-txt { font-size: 14px; }
+}
 
 /* Armador de personalizadas: elegir el camino arriba + 3D en vivo */
 .pers-caminos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }

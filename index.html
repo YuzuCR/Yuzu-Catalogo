@@ -209,6 +209,11 @@
     .card:hover .alt { opacity: 1; }
     .card:hover .card-media img { transform: scale(1.04); }
   }
+  /* Portada sin segunda foto: al pasar el mouse se acerca al estampado (10 dic, noche) */
+  @media (hover: hover) and (pointer: fine) {
+    .card-media.acerca img.base { transform-origin: 50% 55%; }
+    .card:hover .card-media.acerca img.base { transform: scale(1.7); transition: opacity .6s var(--suave), transform .9s var(--suave); }
+  }
   .sello { position: absolute; left: 8px; bottom: 8px; z-index: 2; background: var(--tinta); color: var(--papel); font-family: var(--dato); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 5px 9px; border-radius: 20px; }
   .sello.oferta { background: var(--oferta); color: #fff; }
   .sello.nuevo { left: auto; right: 8px; background: var(--yuzu); color: #0b0b0a; }
@@ -713,6 +718,12 @@
   .b-precio s { display: block; font-size: 10px; color: var(--tinta-2); margin-bottom: 3px; }
   .promo2-bolsa { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; padding: 9px 10px; border: 1px dashed var(--oferta); font-family: var(--dato); font-size: 11px; letter-spacing: .06em; line-height: 1.45; }
   .bolsa-corte.promo2-ok { color: var(--oferta); margin-top: -4px; }
+  /* Código del pedido: el cliente lo escribe en el detalle del SINPE */
+  .cod-sinpe { font-family: var(--dato); font-size: 10px; letter-spacing: .08em; line-height: 1.7; text-align: center; color: var(--tinta-2); margin-top: 10px; }
+  .cod-sinpe b { display: inline-block; margin: 0 3px; padding: 0 5px 0 9px; border: 1px dashed var(--tinta-2); border-radius: 6px; color: var(--tinta); font-size: 13px; font-weight: 700; letter-spacing: .24em; line-height: 1.65; }
+  .cod-sinpe span { display: block; margin-top: 3px; }
+  .cod-sinpe + .nota { margin-top: 6px; }
+  .b-promo.b-aldia { color: var(--tinta-2); }
   .vt-cajon-atajos a.promo2-menu { grid-column: 1 / -1; }
   .promo2-bolsa a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; color: var(--tinta); }
   .talla-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -835,7 +846,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
-<link rel="stylesheet" href="vitrina.css?v=3">
+<link rel="stylesheet" href="vitrina.css?v=4">
 <style id="vt-estudio-css">
 .vt-opcion.vt-opcion-estudio{position:relative;border-color:#c3c24d;background:linear-gradient(135deg,rgba(195,194,77,.2),rgba(195,194,77,.04) 60%)}
 .vt-opcion.vt-opcion-estudio .vt-op-nuevo{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;line-height:1;background:#c3c24d;color:#0b0b0a;padding:4px 8px;border-radius:99px}
@@ -1390,6 +1401,7 @@
     <p class="bolsa-corte promo2-ok oculto" id="promo2Ok"></p>
     <p class="bolsa-corte oculto" data-corte="linea"></p>
     <button class="btn btn-ancho" id="btnPedir">Pedir por WhatsApp</button>
+    <p class="cod-sinpe oculto" id="codSinpe">Tu código <b id="codSinpeN"></b><span>Escribilo en el detalle del SINPE</span></p>
     <p class="dato nota">Te confirmamos el pedido por chat. <span data-pago="corto">Pagás 50% por SINPE Móvil y nos mandás el comprobante por WhatsApp: con eso tu pieza entra a producción. El resto, antes del envío.</span></p>
   </div>
 </aside>
@@ -1666,6 +1678,7 @@ function buscarFueraDeVitrina(r) {
       if (ref(todos[i]).toUpperCase() !== clave || porId(todos[i].id)) continue;
       var q = todos[i]; q._full = true; q._fueraVitrina = true;
       PRODUCTOS.push(q); prepararNombres();   // solo toca las piezas nuevas
+      ponerBolsaAlDia();
       return q;
     }
     return null;
@@ -1716,6 +1729,7 @@ function cargar() {
     RESENAS = Array.isArray(r[2]) ? r[2].filter(function (x) { return x && (x.texto || x.captura); }) : [];
     VISIBLES = PRODUCTOS.filter(function (p) { return !p.oculto && !vencido(p); }).sort(ordenDestacados);
     aplicarOfertaDia();
+    ponerBolsaAlDia();
     // Sin destacados marcados en el admin: orden por defecto «Más nuevos» y sin fila de Destacados en la home (repetía «Recién salidos»)
     if (!VISIBLES.some(function (p) { return p.destacado; })) {
       ORDEN_DEF = 'nuevo'; COL.orden = 'nuevo';
@@ -2002,7 +2016,22 @@ function vivoObservar(raiz) {
 document.addEventListener('pointerover', function (e) {
   var c = e.target.closest && e.target.closest('.card'); if (!c) return;
   vivoPedir(c.querySelector('img.alt[data-vivo]'));
+  var m = c.querySelector('.card-media[data-acerca]'); if (m && e.pointerType !== 'touch') acercarNitido(m);
 });
+function acercarNitido(m) {
+  var p = porId(m.getAttribute('data-acerca')), im = m.querySelector('img.base');
+  m.removeAttribute('data-acerca');   // una sola vez por tarjeta
+  var chica = im ? im.getAttribute('src') || '' : '';
+  if (!p || !im || im.getAttribute('data-vivo') || chica.indexOf('images/mini/') !== 0) return;
+  var nombre = function (u) { return String(u).split('/').pop().replace(/\.[a-z0-9]+$/i, ''); };
+  asegurarDetalle(p).then(function () {
+    var grande = listaMockups(p).filter(function (u) { return u.indexOf('images/mini/') !== 0 && nombre(u) === nombre(chica); })[0];
+    if (!grande) return;
+    var pre = new Image();
+    pre.onload = function () { if (im.isConnected && im.getAttribute('src') === chica) im.src = grande; };
+    pre.src = grande;
+  });
+}
 // Cada vez que se pinta HTML con tarjetas, se observan las fotos en vivo
 new MutationObserver(function () { clearTimeout(VIVO.t); VIVO.t = setTimeout(function () { vivoObservar(document); }, 30); }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -2015,6 +2044,9 @@ function tarjeta(p, i, clase, color) {
     if (color && !delColor && YuzuMockup.disponible('boxy', color)) vivoBase = p.id + '|' + color + '|espalda';
     if (!alt || alt === base) { alt = ''; if (YuzuMockup.disponible('boxy', colorV)) vivoAlt = p.id + '|' + colorV + '|frente'; }
   }
+  // Sin segunda foto: al pasar el mouse la portada se acerca al estampado (antes cruzaba a un frente casi en blanco, o no hacía nada)
+  var acerca = !!base && !alt;
+  if (acerca) vivoAlt = '';
   var sellos = '';
   if (esManifiesto(p)) sellos += '<span class="sello">Manifiesto</span>';
   else if (enOferta(p)) sellos += '<span class="sello oferta">Oferta</span>';
@@ -2022,7 +2054,7 @@ function tarjeta(p, i, clase, color) {
   else if (esNuevo(p)) sellos += '<span class="sello nuevo">Nuevo</span>';
   var retraso = i != null ? ' style="animation-delay:' + Math.min(i, 8) * 50 + 'ms"' : '';
   return '<a class="card' + (clase ? ' ' + clase : '') + '" href="#/p/' + ref(p) + '"' + retraso + '>' +
-    '<div class="card-media">' +
+    '<div class="card-media' + (acerca ? ' acerca" data-acerca="' + Number(p.id) : '') + '">' +
       (base ? '<img class="base" src="' + esc(base) + '" alt="' + esc(p.nombre) + '" loading="lazy"' + (vivoBase ? ' data-vivo="' + esc(vivoBase) + '" data-vivo-ver="1"' : '') + '>' : '') +
       (alt ? '<img class="alt" src="' + esc(alt) + '" alt="" loading="lazy">' : vivoAlt ? '<img class="alt" data-vivo="' + esc(vivoAlt) + '" alt="">' : '') +
       sellos +
@@ -2157,13 +2189,25 @@ function pintarInicio() {
   });
   // Ofertas de hoy (después de la selección)
   var ofs = VISIBLES.filter(enOferta).slice(0, 4);
-  $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('');
-  $('ofertasInicio').style.setProperty('--n', Math.max(1, ofs.length));
+  $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('') + ofertaPanelHTML(ofs);
+  $('ofertasInicio').setAttribute('data-n', ofs.length);
   $('secOfertas').classList.toggle('oculto', !ofs.length || !!oc.secOfertas);
   var subOf = $('secOfertas').querySelector('.sec-cab h2'); if (subOf && ofs.length && !ofs.some(function (p) { return p._ofDia; })) { subOf.textContent = 'Ofertas'; $('secOfertas').querySelector('.dato').textContent = 'Precio rebajado, misma prenda'; }
   else if (subOf && ofs.length === 1) { subOf.textContent = 'Oferta de hoy'; $('secOfertas').querySelector('.dato').textContent = 'Mañana cambia por otra'; }
   pintarPrecios();
   if (window.YuzuVitrina) YuzuVitrina.riel();
+}
+
+// Con menos de 4 ofertas, la rejilla no estira las tarjetas (una sola ocupaba la pantalla entera con una miniatura de 480 px):
+// conservan su tamaño y el resto de la fila es un panel que dice cuánto se ahorra y hasta cuándo.
+function ofertaPanelHTML(ofs) {
+  if (!ofs.length || ofs.length > 3) return '';
+  var una = ofs.length === 1 ? ofs[0] : null, deHoy = ofs.every(function (p) { return p._ofDia; });
+  return '<a class="of-panel vt-malla vt-malla-suave" href="' + (una ? '#/p/' + ref(una) : '#/c/ofertas') + '">' +
+    '<span class="dato">' + (deHoy ? 'Solo hoy · termina a la medianoche' : 'Precio rebajado · misma prenda') + (/^hasta/.test(pctOfertas()) ? ' · hasta' : '') + '</span>' +
+    '<strong class="of-pct">' + esc(pctOfertas().replace(/^hasta\s*/, '')) + '</strong>' +
+    '<span class="of-txt">' + (una ? 'Ahorrás ' + plata(precioNormal(una) - precioVigente(una)) + ' en ' + esc(una.nombre) + '.' : 'En estas ' + ofs.length + ' piezas.') + '</span>' +
+    '<span class="subrayado">' + (una ? 'Ver la pieza' : 'Ver las ofertas') + '</span></a>';
 }
 
 // ----- Tabla de precios del inicio: lo que cuesta cada prenda con un diseño del archivo o con el tuyo -----
@@ -2954,13 +2998,14 @@ function hexPR(c) { var pr = prendaFicha(); if (pr) { var x = pr.colores.filter(
 // Regla única de descuentos (decisión de Andre, 10 dic): la rebaja completa de una pieza vale solo en la boxy.
 // En otra prenda llega como máximo a CAPTURA.pctOtras (10 %) sobre el precio normal de ESA prenda, el mismo tope que ya usan los cupones.
 function topeOtras() { var t = Number(CAPTURA.pctOtras); return CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' || !(t >= 0) ? 10 : Math.min(100, t); }
-function precioPR(normal) {
-  var pr = prendaFicha();
-  if (!pr) return normal ? precioNormal(PR.p) : precioVigente(PR.p);
-  var dif = pr.precio - prendaPorId('boxy').precio, pn = precioNormal(PR.p) + dif;
+function precioDe(p, prendaId, normal) {
+  var pr = prendaId && prendaId !== 'boxy' ? prendaPorId(prendaId) : null;
+  if (!pr) return normal ? precioNormal(p) : precioVigente(p);
+  var dif = pr.precio - prendaPorId('boxy').precio, pn = precioNormal(p) + dif;
   if (normal) return pn;
-  return Math.max(precioVigente(PR.p) + dif, Math.round(pn * (1 - topeOtras() / 100) / 100) * 100);
+  return Math.max(precioVigente(p) + dif, Math.round(pn * (1 - topeOtras() / 100) / 100) * 100);
 }
+function precioPR(normal) { return precioDe(PR.p, PR.prenda, normal); }
 function precioFichaHTML() {
   var pv = precioPR(false), pn = precioPR(true), p = PR.p;
   var ahorro = pn > pv ? Math.round((1 - pv / pn) * 100) : 0;
@@ -3172,6 +3217,47 @@ $('agregadoSeguir').addEventListener('click', function () { cerrarAgregado(); se
 $('agregadoVer').addEventListener('click', function () { cerrarAgregado(); abrirBolsa(); });
 $('agregadoPedir').addEventListener('click', function () { cerrarAgregado(); pedirWhatsApp(bolsa); });
 
+// La bolsa guardaba el precio del día en que se agregó cada pieza: al volver otro día, una «oferta de hoy» que ya
+// terminó se seguía cobrando rebajada, y una pieza que hoy sí está en oferta seguía a precio lleno. Cada línea se
+// vuelve a calcular con el catálogo de hoy.
+var ALDIA = {};   // línea → por qué cambió su precio (solo para avisarlo en esta visita)
+function diaCR(ms) { return new Date(ms - 6 * 3600e3).toISOString().slice(0, 10); }
+function ponerBolsaAlDia() {
+  var cambio = false, hoy = diaCR(Date.now());
+  bolsa.forEach(function (i) {
+    var p = porId(i.id), precio, normal, eraOferta = i.precio < i.normal;
+    if (p) {
+      var pid = i.prendaId || (i.prenda ? '' : 'boxy'), pr = pid && pid !== 'boxy' ? prendaPorId(pid) : null;
+      if (!pid || (pid !== 'boxy' && !pr)) return;   // prenda que no se reconoce o ya no se ofrece: se respeta lo guardado
+      var ex = (pr ? pr.extra || {} : TALLA_EXTRA)[i.talla] || 0;
+      precio = precioDe(p, pid, false) + ex; normal = precioDe(p, pid, true) + ex;
+    } else {
+      // Pieza que hoy no está en la vitrina (el índice liviano no la trae): una oferta del día de otro día ya terminó.
+      // Si se abre su ficha, llega el catálogo completo y esta línea se comprueba con el dato real.
+      if (!MODO_INDICE || !(i.precio < i.normal) || diaCR(Number(i.linea) || 0) === hoy) return;
+      precio = normal = i.normal;
+    }
+    if (!(precio > 0)) return;
+    if (precio !== i.precio) {
+      if (!ALDIA[i.linea]) ALDIA[i.linea] = precio < normal ? 'hoy está en oferta' : eraOferta && precio > i.precio ? 'la oferta del otro día ya terminó' : 'cambió desde que la agregaste';
+      i.precio = precio; cambio = true;
+    }
+    if (normal !== i.normal) { i.normal = normal; cambio = true; }
+  });
+  if (cambio) actualizarBolsa();
+}
+// Código del pedido: 4 caracteres que el cliente escribe en el detalle del SINPE, para reconocer su pago sin adivinar.
+// Es el final del número de pedido (P-261210-K7P2 → K7P2). Vive con la bolsa: si la bolsa cambia después de haber
+// pedido, es otro pedido y lleva otro código.
+var COD = null;
+try { COD = JSON.parse(almacen.leer('yuzu-codigo') || 'null'); } catch (e) { COD = null; }
+function codigoAzar() { var a = ''; for (var i = 0; i < 4; i++) a += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.charAt(Math.floor(Math.random() * 32)); return a; }
+function firmaBolsa() { return bolsa.map(function (i) { return [i.id, i.talla, i.color, i.prendaId || '', i.version || '', i.opcKey || '', i.cant || 1].join('~'); }).sort().join('|'); }
+function codigoBolsa() {
+  if (!bolsa.length) return '';
+  if (!COD || !/^[A-HJ-NP-Z2-9]{4}$/.test(COD.c || '') || (COD.pedida && COD.pedida !== firmaBolsa())) { COD = { c: codigoAzar(), pedida: '' }; almacen.guardar('yuzu-codigo', JSON.stringify(COD)); }
+  return COD.c;
+}
 function cantidadTotal() { return bolsa.reduce(function (s, i) { return s + (i.cant || 1); }, 0); }
 function totalDe(items) { return items.reduce(function (s, i) { return s + i.precio * (i.cant || 1); }, 0) - ahorroPromo2(items); }
 function manifiestosDe(items) { return items.reduce(function (s, i) { return s + (i.manifiesto ? (i.cant || 1) : 0); }, 0); }
@@ -3192,6 +3278,8 @@ function actualizarBolsa() {
   $('bolsaAporte').classList.toggle('oculto', !nMani);
   $('bolsaAporteN').textContent = plata(nMani * MANIFIESTO.monto);
   $('btnPedir').disabled = !bolsa.length;
+  var cod = codigoBolsa();
+  $('codSinpe').classList.toggle('oculto', !cod); $('codSinpeN').textContent = cod;
 
   $('bolsaLista').innerHTML = bolsa.length
     ? bolsa.map(function (i, k) {
@@ -3199,6 +3287,7 @@ function actualizarBolsa() {
         return '<div class="b-item">' + (i.foto ? '<img src="' + esc(i.foto) + '" alt="">' : '<span></span>') +
           '<div><a class="b-nom" href="#/p/' + esc(i.ref) + '">' + esc(i.nombre) + '</a>' +
           '<div class="b-det">' + esc(i.ref) + ' · Talla ' + esc(i.talla) + ' · ' + esc(i.color) + (i.version ? ' · ' + esc(i.version) : '') + '</div>' + (i.det ? '<div class="b-det">' + esc(i.det) + '</div>' : '') +
+          (ALDIA[i.linea] ? '<div class="b-promo b-aldia">Precio de hoy · ' + esc(ALDIA[i.linea]) + '</div>' : '') +
           (kp ? '<div class="b-promo">' + (c === 1 ? 'La segunda a ' + plata(pp) : (c - kp ? (c - kp) + ' × ' + plata(i.precio) + ' + ' : '') + kp + ' × ' + plata(pp) + ' · la segunda') + '</div>' : '') +
           '<div class="b-cant"><button data-b-menos="' + i.linea + '" aria-label="Menos">−</button><span>' + (i.cant || 1) + '</span><button data-b-mas="' + i.linea + '" aria-label="Más">+</button></div>' +
           '<button class="b-quitar" data-quitar="' + i.linea + '">Quitar</button></div>' +
@@ -3234,7 +3323,8 @@ $('promo2Bolsa').addEventListener('click', function (e) { if (e.target.closest('
 
 function pedirWhatsApp(items) {
   if (!items || !items.length) return;
-  var sub = totalDe(items), desc = descuentoDe(items), total = sub - desc, nMani = manifiestosDe(items), pedido = numeroPedido();
+  var deBolsa = items === bolsa, cod = deBolsa ? codigoBolsa() : codigoAzar();
+  var sub = totalDe(items), desc = descuentoDe(items), total = sub - desc, nMani = manifiestosDe(items), pedido = numeroPedido(cod);
   var msg = 'Hola Yuzu, quiero hacer este pedido:\nPedido ' + pedido + '\n\n';
   var rep2 = repartoPromo2(items), num = 0;
   items.forEach(function (i, k) {
@@ -3250,7 +3340,8 @@ function pedirWhatsApp(items) {
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
   if (nMani) msg += 'Incluye ' + plata(nMani * MANIFIESTO.monto) + ' de aporte a ' + MANIFIESTO.destino + '.\n';
   if (items.some(function (i) { return i.opcKey && i.opcKey !== JSON.stringify(opcPorDefecto()); })) msg += '\nNota: elegí una versión distinta a la del catálogo; te mando mi mockup en el chat.\n';
-  msg += '\n' + PAGO.mensaje;
+  msg += '\n' + PAGO.mensaje + '\n' + renglonCodigo(cod);
+  if (deBolsa && COD) { COD.pedida = firmaBolsa(); almacen.guardar('yuzu-codigo', JSON.stringify(COD)); }   // desde acá, cambiar la bolsa es otro pedido
   evento('begin_checkout', { currency: 'CRC', value: total, coupon: desc ? cupon.codigo : undefined, transaction_id: pedido, items: items.map(function (i) { return { item_id: i.ref, item_name: i.nombre, item_variant: (i.prenda || 'Boxy') + ' / ' + i.color + ' / ' + i.talla, quantity: i.cant || 1, price: i.precio }; }) });
   window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
 }
@@ -3969,7 +4060,8 @@ $('persEnviar').addEventListener('click', function () {
   msg += (PS.idea.trim() ? '\n' + (propio ? 'Comentarios' : 'Idea') + ':\n' + PS.idea.trim() + '\n' : '') + '\n' +
     c.lineas.map(function (l) { return l[0] + ': ' + l[1]; }).join('\n') + '\n' +
     'Total estimado: ' + plata(c.total) + '\n' +
-    (propio ? '\nTe mando el mockup y mi diseño en los siguientes mensajes. Entiendo que si la imagen no sirve para imprimir se cotiza rehacerla antes de producir.' : '\nTe mando las referencias por acá.');
+    (propio ? '\nTe mando el mockup y mi diseño en los siguientes mensajes. Entiendo que si la imagen no sirve para imprimir se cotiza rehacerla antes de producir.' : '\nTe mando las referencias por acá.') +
+    '\n\n' + renglonCodigo(pedido.split('-').pop());
   evento('personalizado_enviar', { estilo: PS.estilo, modo: PS.modo, prenda: PS.prenda, value: c.total, currency: 'CRC', transaction_id: pedido, logo: propio ? PS.opc.logo : '', layout: propio ? PS.opc.layout : '' });
   if (!propio) { window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank'); return; }
   // Con diseño propio: primero tiene que guardar el mockup y el diseño; recién después se abre WhatsApp
@@ -4318,11 +4410,11 @@ $('bcAgregar').addEventListener('click', function () {
 /* =====================================================================
    NÚMERO DE PEDIDO
    ===================================================================== */
-function numeroPedido() {
+function numeroPedido(cod) {
   var d = new Date(Date.now() - 6 * 3600e3), dos = function (n) { return (n < 10 ? '0' : '') + n; };
-  var al = ''; for (var i = 0; i < 3; i++) al += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.charAt(Math.floor(Math.random() * 32));
-  return 'P-' + String(d.getUTCFullYear()).slice(2) + dos(d.getUTCMonth() + 1) + dos(d.getUTCDate()) + '-' + al;
+  return 'P-' + String(d.getUTCFullYear()).slice(2) + dos(d.getUTCMonth() + 1) + dos(d.getUTCDate()) + '-' + (cod || codigoAzar());
 }
+function renglonCodigo(cod) { return 'Código de mi pedido para el detalle del SINPE: ' + cod; }
 
 /* =====================================================================
    ENRUTADOR
