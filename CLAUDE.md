@@ -13,4 +13,5 @@ Ropa a pedido. Este repo es PÚBLICO: nada privado, ni llaves, ni datos de clien
 - El repo pesa cerca de 1 GB: no subir lotes grandes de imágenes.
 - Diseño: la vara es el rediseño de diciembre de 2026. Nada que haya que adivinar. Mockups nunca ofrecen el diseño crudo. Temas `onix` y `hueso`.
 - Las tarjetas usan miniaturas de 480 px (`images/mini/`): nunca se estira una. «Oferta de hoy» va en tarjeta de tamaño normal con su panel (`ofertaPanelHTML`); el zoom del estampado (`.acerca`) cambia la miniatura por el original al acercar.
+- Portafolio (`estudio.html`, datos en `data/estudio.json`): muestra trabajo de diseño para marcas y de autor. El bloque de herramientas propias hechas con IA se retiró el 10 dic 2026 por decisión de Andre: no se vuelve a publicar, ni se nombran esos proyectos en páginas públicas, sin su sí. Si el bloque vuelve a los datos, la página lo muestra sola.
 - Español con voseo, directo, sin halagos; siglas explicadas entre paréntesis.
