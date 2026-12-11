@@ -328,7 +328,11 @@
     "colecciones": {},
     "gran": [],
     "muro": [],
-    "ocultar": {}
+    "ocultar": {
+      "secBanners": true,
+      "secSeries": true,
+      "secDrop": true
+    }
   },
   "captura": {
     "activo": true,
