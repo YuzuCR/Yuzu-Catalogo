@@ -198,6 +198,8 @@
   .pj::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,7,6,.36) 0%, rgba(8,7,6,0) 28%, rgba(8,7,6,0) 40%, rgba(8,7,6,.62) 70%, rgba(8,7,6,.93) 100%); }
   .pj:hover img { transform: scale(1.05); }
   .pj-n { position: absolute; left: 12px; top: 12px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(12,11,10,.62); font: 400 9.5px/26px var(--fm); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  /* El sello «Hecho sin IA» también en la tarjeta: que se vea sin abrir el proyecto (mismo trazo punteado que en la ficha) */
+  .pj-s { position: absolute; left: 12px; top: 44px; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px dashed rgba(246,242,234,.72); background: rgba(12,11,10,.5); font: 400 9px/22px var(--fm); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
   .pj-ir { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: #f1ece2; color: #17130e; display: grid; place-items: center; transition: transform .5s var(--e), background .3s; }
   .pj:hover .pj-ir { transform: rotate(45deg); background: var(--ac); }
   .pj-m { position: absolute; left: 15px; right: 15px; bottom: 14px; }
@@ -205,7 +207,7 @@
   .rej:not(.filt) .pj.g2 .pj-t { font-size: clamp(22px, 2.7vw, 40px); }
   .pj-k { display: block; margin-top: 6px; font: 400 9.5px/1.3 var(--fm); letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
   .sin { text-align: center; color: var(--tx-2); padding: 40px 0; }
-  @media (max-width: 759px) { .pj-n { display: none; } .pj-ir { width: 32px; height: 32px; right: 10px; top: 10px; } .rej:not(.filt) .pj.g2 .pj-n { display: block; } }
+  @media (max-width: 759px) { .pj-n { display: none; } .pj-s { left: 10px; top: 12px; } .pj-ir { width: 32px; height: 32px; right: 10px; top: 10px; } .rej:not(.filt) .pj.g2 .pj-n { display: block; } .rej:not(.filt) .pj.g2 .pj-s { left: 12px; top: 44px; } }
   @media (min-width: 760px) { .rej { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(220px, 25vw, 300px); gap: 14px; } }
   @media (min-width: 1100px) { .rej { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(240px, 21vw, 310px); } }
 
@@ -675,7 +677,7 @@
       var href = pr.b ? '#/p/' + pr.slug : pr.enlace;
       h += '<a class="pj ' + pr.clase + '" href="' + esc(href || '#trabajo') + '"' + (pr.b ? ' data-slug="' + esc(pr.slug) + '"' : externo(href)) + ' data-cat="' + pr.cats.join(' ') + '">';
       if (pt.src) h += '<img src="' + esc(pt.src) + '"' + (pt.resp ? ' data-resp="' + esc(pt.resp) + '"' : '') + ' alt="" loading="' + (k < 4 ? 'eager' : 'lazy') + '" decoding="async">';
-      h += '<span class="pj-n">' + esc(cuenta(pr)) + '</span><span class="pj-ir">' + I.ne + '</span>';
+      h += '<span class="pj-n">' + esc(cuenta(pr)) + '</span>' + (pr.sinIA ? '<span class="pj-s">Hecho sin IA</span>' : '') + '<span class="pj-ir">' + I.ne + '</span>';
       h += '<span class="pj-m"><span class="pj-t">' + esc(pr.t) + '</span><span class="pj-k">' + esc(etiquetaCats(pr)) + '</span></span></a>';
     });
     h += '</div></div></section>';
