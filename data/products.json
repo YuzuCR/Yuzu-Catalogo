@@ -45953,5 +45953,477 @@
     "oculto": false,
     "portada": "Negro",
     "vivo": true
+  },
+  {
+    "id": 1797044529087,
+    "nombre": "ORI 002",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Attack on Titan"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-002-negro-1797044529087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-002-1797044529087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-002-1797044529087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044530087,
+    "nombre": "ORI 003",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Dandadan"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-003-negro-1797044530087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Verde musgo"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-003-1797044530087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-003-1797044530087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044531087,
+    "nombre": "ORI 004",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Dragon Ball"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-004-negro-1797044531087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro",
+      "Crema",
+      "Verde musgo"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-004-1797044531087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-004-1797044531087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044532087,
+    "nombre": "ORI 005",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Dorohedoro"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-005-negro-1797044532087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Blanco",
+      "Negro",
+      "Crema",
+      "Verde musgo"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-005-1797044532087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-005-1797044532087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044533087,
+    "nombre": "ORI 006",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Gravity Falls"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-006-negro-1797044533087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro",
+      "Crema",
+      "Verde musgo"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-006-1797044533087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-006-1797044533087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044534087,
+    "nombre": "ORI 007",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Jack"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-007-negro-1797044534087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-007-1797044534087-v1-espalda.png",
+          "pecho": "privado:images/disenos/print/ori-007-1797044534087-v1-pecho.png"
+        },
+        "espalda": "images/disenos/ori-007-1797044534087-v1-espalda.webp",
+        "pecho": "images/disenos/ori-007-1797044534087-v1-pecho.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044535087,
+    "nombre": "ORI 008",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Jujutsu Kaisen"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-008-negro-1797044535087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-008-1797044535087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-008-1797044535087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044536087,
+    "nombre": "ORI 009",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Kusuriya no Hitorigoto"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-009-negro-1797044536087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-009-1797044536087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-009-1797044536087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044537087,
+    "nombre": "ORI 010",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "Naruto"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-010-negro-1797044537087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-010-1797044537087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-010-1797044537087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
+  },
+  {
+    "id": 1797044538087,
+    "nombre": "ORI 011",
+    "categoria": "Originales",
+    "subcategoria": "Sueltos",
+    "colecciones": [
+      "Yuzu Originals",
+      "One Piece"
+    ],
+    "imagenes": [],
+    "mockups": {
+      "Negro": [
+        "images/ori-011-negro-1797044538087-portada.jpg"
+      ]
+    },
+    "colores": [
+      "Negro"
+    ],
+    "precio": 19500,
+    "enDescuento": false,
+    "precioDescuento": null,
+    "impresion": "espalda",
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "colores": [],
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-011-1797044538087-v1-espalda.png"
+        },
+        "espalda": "images/disenos/ori-011-1797044538087-v1-espalda.webp"
+      }
+    ],
+    "prendas": [
+      "boxy",
+      "sinmangas",
+      "mangalarga",
+      "hoodie"
+    ],
+    "ajuste": {
+      "v": 2
+    },
+    "destacado": false,
+    "oculto": true,
+    "portada": "Negro",
+    "vivo": true
   }
 ]
