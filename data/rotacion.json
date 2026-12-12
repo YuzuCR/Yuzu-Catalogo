@@ -1,0 +1,17 @@
+{
+  "activa": true,
+  "por_dia": 9,
+  "piezas": [
+    1797044529087,
+    1797044530087,
+    1797044531087,
+    1797044532087,
+    1797044533087,
+    1797044534087,
+    1797044535087,
+    1797044536087,
+    1797044537087,
+    1797044538087
+  ],
+  "nota": "Rotación diaria de Originales › Sueltos (ORI 002 a ORI 011): cada día se ven «por_dia» piezas de esta lista y el resto queda oculto. La corre .github/workflows/rotacion.yml a las 6:00 a. m. de Costa Rica con scripts/rotar.py. Para pausarla, poner \"activa\" en false. Para sacar una pieza de la rotación, quitar su id de \"piezas\"."
+}

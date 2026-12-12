@@ -1,0 +1,32 @@
+name: Rotación diaria de piezas
+on:
+  schedule:
+    - cron: '0 12 * * *'   # todos los días a las 6:00 a. m. de Costa Rica (UTC-6)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: indice
+  cancel-in-progress: false
+jobs:
+  rotar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - id: rotar
+        run: python scripts/rotar.py
+      - run: python scripts/indice.py
+      - name: Guardar si cambió
+        env:
+          RESUMEN: ${{ steps.rotar.outputs.resumen }}
+        run: |
+          git config user.name "yuzu-bot"
+          git config user.email "yuzu-bot@users.noreply.github.com"
+          git add data/products.json data/indice.json data/series images/mini || true
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "${RESUMEN:-Rotación del día} (automático)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
