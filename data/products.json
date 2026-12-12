@@ -45300,7 +45300,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/dap-001-1797029395080-v1-espalda.png"
+        },
         "espalda": "images/disenos/dap-001-1797029395080-v1-espalda.webp"
       }
     ],
@@ -45348,7 +45350,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/rest-001-1797029396080-v1-espalda.png"
+        },
         "espalda": "images/disenos/rest-001-1797029396080-v1-espalda.webp"
       }
     ],
@@ -45442,7 +45446,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/mom-002-1797029398080-v1-espalda.png"
+        },
         "espalda": "images/disenos/mom-002-1797029398080-v1-espalda.webp"
       }
     ],
@@ -45489,7 +45495,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/mom-003-1797029399080-v1-espalda.png"
+        },
         "espalda": "images/disenos/mom-003-1797029399080-v1-espalda.webp"
       }
     ],
@@ -45536,7 +45544,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/mom-004-1797029400080-v1-espalda.png"
+        },
         "espalda": "images/disenos/mom-004-1797029400080-v1-espalda.webp"
       }
     ],
@@ -45583,7 +45593,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/mom-005-1797029401080-v1-espalda.png"
+        },
         "espalda": "images/disenos/mom-005-1797029401080-v1-espalda.webp"
       }
     ],
@@ -45630,7 +45642,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/par-001-1797029402080-v1-espalda.png"
+        },
         "espalda": "images/disenos/par-001-1797029402080-v1-espalda.webp"
       }
     ],
@@ -45677,7 +45691,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/par-002-1797029403080-v1-espalda.png"
+        },
         "espalda": "images/disenos/par-002-1797029403080-v1-espalda.webp"
       }
     ],
@@ -45724,7 +45740,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/web-001-1797029404080-v1-espalda.png"
+        },
         "espalda": "images/disenos/web-001-1797029404080-v1-espalda.webp"
       }
     ],
@@ -45771,7 +45789,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/web-002-1797029405080-v1-espalda.png"
+        },
         "espalda": "images/disenos/web-002-1797029405080-v1-espalda.webp"
       }
     ],
@@ -45865,7 +45885,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/web-004-1797029407080-v1-espalda.png"
+        },
         "espalda": "images/disenos/web-004-1797029407080-v1-espalda.webp"
       }
     ],
@@ -45912,7 +45934,9 @@
       {
         "nombre": "Versión 1",
         "colores": [],
-        "print": {},
+        "print": {
+          "espalda": "privado:images/disenos/print/ori-001-1797029408080-v1-espalda.png"
+        },
         "espalda": "images/disenos/ori-001-1797029408080-v1-espalda.webp"
       }
     ],
