@@ -1,5 +1,7 @@
 {
   "activa": true,
+  "modo": "tienda",
+  "hora": 0,
   "por_dia": 9,
   "piezas": [
     1797044529087,
@@ -13,5 +15,5 @@
     1797044537087,
     1797044538087
   ],
-  "nota": "Rotación diaria de Originales › Sueltos (ORI 002 a ORI 011): cada día se ven «por_dia» piezas de esta lista y el resto queda oculto. La corre .github/workflows/rotacion.yml a las 6:00 a. m. de Costa Rica con scripts/rotar.py. Para pausarla, poner \"activa\" en false. Para sacar una pieza de la rotación, quitar su id de \"piezas\"."
+  "nota": "Rotación diaria de Originales › Sueltos (ORI 002 a ORI 011): cada día se ven «por_dia» piezas de esta lista y el resto descansa. Con \"modo\": \"tienda\" la calcula la tienda sola al abrirse (index.html, «Rotación diaria»), con la fecha de Costa Rica; el día cambia a la «hora» indicada (0 = medianoche, igual que la «Oferta de hoy»; 6 = 6:00 a. m.). No depende de ninguna tarea programada ni hace commits. La pieza que descansa sale del archivo, del buscador y de la portada, pero su enlace directo sigue abriendo. Para pausarla: \"activa\" en false (se ven todas). Para sacar una pieza: quitar su id de \"piezas\". Para ver qué descansa un día: python scripts/rotar.py (o ROTAR_FECHA=2026-12-25 python scripts/rotar.py). Sin \"modo\", vuelve el sistema viejo: el robot de GitHub la cambia en products.json."
 }

@@ -1657,7 +1657,7 @@ function asegurarDetalle(p) {
   if (!SERIES_CARGADAS[sx]) SERIES_CARGADAS[sx] = fetch('data/series/' + sx + '.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (lista) {
     lista.forEach(function (full) {
       var q = porId(full.id); if (!q) return;
-      Object.keys(full).forEach(function (k) { if (k !== 'nombre') q[k] = full[k]; });   // el nombre legible se conserva
+      Object.keys(full).forEach(function (k) { if (k !== 'nombre' && !(k === 'oculto' && q._descansa)) q[k] = full[k]; });   // el nombre legible se conserva; la que descansa hoy sigue fuera de la vitrina
       q._full = true;
     });
   }).catch(function () { delete SERIES_CARGADAS[sx]; });
@@ -1687,6 +1687,29 @@ function buscarFueraDeVitrina(r) {
     return null;
   }).catch(function () { return null; });
 }
+/* Rotación diaria (data/rotacion.json con "modo": "tienda"): la tienda calcula sola qué piezas de la lista
+   descansan hoy, con la fecha de Costa Rica y el cambio a la hora indicada ("hora": 0 = medianoche, junto con la «Oferta de hoy»; 6 = 6:00 a. m.). Es la misma
+   cuenta de scripts/rotar.py: descansan (piezas − por_dia) lugares seguidos de la lista y esa ventana avanza un lugar
+   por día. Así el cambio cae en punto y no depende de que una tarea programada corra a tiempo (la de GitHub llegó a
+   atrasarse 16 horas). La pieza que descansa sale del archivo, del buscador y de la portada, pero su enlace directo
+   sigue abriendo: la ropa es a pedido. */
+var ROTACION = {};
+function diaRotacion(ms, hora) { return Math.floor((ms - (6 + (Number(hora) || 0)) * 3600e3) / 864e5) + 719163; }   // = date.toordinal() de Python
+function descansanHoy(R, ms) {
+  if (!R || R.activa !== true || R.modo !== 'tienda' || !Array.isArray(R.piezas)) return [];
+  var n = R.piezas.length, porDia = parseInt(R.por_dia, 10);
+  if (!(porDia >= 0)) porDia = n;
+  var k = Math.max(0, Math.min(n, n - porDia)), out = [];
+  if (!n || !k) return out;
+  var ini = diaRotacion(ms, R.hora) % n;
+  for (var i = 0; i < k; i++) out.push(String(R.piezas[(ini + i) % n]));
+  return out;
+}
+function aplicarRotacion(R) {
+  ROTACION = R || {};
+  var d = descansanHoy(ROTACION, Date.now());
+  if (d.length) PRODUCTOS.forEach(function (p) { if (d.indexOf(String(p.id)) !== -1) { p.oculto = true; p._descansa = true; } });
+}
 function cargar() {
   var t = '?t=' + Date.now();
   Promise.all([
@@ -1697,7 +1720,8 @@ function cargar() {
     fetch('data/categorias.json' + t).then(function (r) { return r.json(); }).catch(function () { return {}; }),
     fetch('data/resenas.json' + t).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
     fetch('data/tienda.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-    fetch('data/actividad.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    fetch('data/actividad.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+    fetch('data/rotacion.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
   ]).then(function (r) {
     var T = r[3] || {};
     ACTIVIDAD = r[4] || {};
@@ -1728,6 +1752,7 @@ function cargar() {
     PRODUCTOS = Array.isArray(r[0]) ? r[0] : [];
     if (!MODO_INDICE) asignarRefs(PRODUCTOS);
     prepararNombres();
+    aplicarRotacion(r[5]);   // la pieza que descansa hoy sale de VISIBLES (ver «Rotación diaria»)
     CATEGORIAS = r[1] || {};
     RESENAS = Array.isArray(r[2]) ? r[2].filter(function (x) { return x && (x.texto || x.captura); }) : [];
     VISIBLES = PRODUCTOS.filter(function (p) { return !p.oculto && !vencido(p); }).sort(ordenDestacados);
