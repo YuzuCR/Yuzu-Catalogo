@@ -33,6 +33,8 @@ var YuzuPrenda3D = (function () {
 
   var T = null;
   function three() { return T || (T = import(URL_THREE)); }
+  // Devuelve el control al navegador entre pasos pesados: así armar la prenda nunca traba el scroll ni los toques
+  function pausa(v) { return new Promise(function (ok) { if (window.scheduler && scheduler.yield) scheduler.yield().then(function () { ok(v); }); else setTimeout(function () { ok(v); }, 0); }); }
   function soportado() {
     try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
@@ -43,7 +45,7 @@ var YuzuPrenda3D = (function () {
   function silueta(prenda) {
     if (SIL[prenda]) return SIL[prenda];
     var r = YuzuMockup.RUTA + prenda + '-negro-';
-    return (SIL[prenda] = Promise.all([YuzuMockup.cargar(r + 'frente.jpg'), YuzuMockup.cargar(r + 'espalda.jpg')]).then(function (im) {
+    return (SIL[prenda] = Promise.all([YuzuMockup.cargar(r + 'frente.jpg'), YuzuMockup.cargar(r + 'espalda.jpg')]).then(pausa).then(function (im) {
       var mw = W / ESC, mh = H / ESC, n = mw * mh;
       var cv = document.createElement('canvas'); cv.width = mw; cv.height = mh;
       var x = cv.getContext('2d', { willReadFrequently: true });
@@ -175,7 +177,7 @@ var YuzuPrenda3D = (function () {
     var prenda = cfg.prenda || 'boxy', color = cfg.color || 'Negro', f = YuzuMockup.fuente(prenda, color, vista);
     if (!f) return Promise.reject(new Error('Sin foto de ' + vista));
     var piezas = cfg.versiones && cfg.versiones.length ? YuzuMockup.piezasActivas(prenda, color, vista, cfg.versiones, cfg.iVersion || 0, cfg.opc) : [];
-    return Promise.all([YuzuMockup.cargar(f.foto)].concat(piezas.map(function (it) { return typeof it.src === 'string' ? YuzuMockup.cargar(it.src) : Promise.resolve(it.src); }))).then(function (r) {
+    return Promise.all([YuzuMockup.cargar(f.foto)].concat(piezas.map(function (it) { return typeof it.src === 'string' ? YuzuMockup.cargar(it.src) : Promise.resolve(it.src); }))).then(pausa).then(function (r) {
       var e = escalaTalla(prenda, talla), info = [];
       var capas = piezas.map(function (it, k) {
         var rc = YuzuMockup.rectPieza(prenda, color, it.pz, r[k + 1], cfg.ajuste, cfg.opc); if (!rc) return null;
@@ -183,25 +185,40 @@ var YuzuPrenda3D = (function () {
         return { pz: it.pz, img: r[k + 1], rect: rectTalla(rc, e, S.cuello), rot: ((YuzuMockup.ZONAS[prenda] || {})[it.pz] || {}).rot || 0 };
       }).filter(Boolean);
       var cv = YuzuMockup.componer(r[0], f.tinte, capas);
-      return { canvas: sangrar(cv, S.alfa[vista], YuzuMockup.HEX[color] || '#888'), info: info };
+      return pausa().then(function () { return { canvas: sangrar(cv, siluetaLlena(S, vista), YuzuMockup.HEX[color] || '#888'), info: info }; });
     });
   }
-  // Quita el fondo de la foto y estira el borde de la tela hacia afuera (así la costura no muestra blanco)
-  function sangrar(cv, alfa, hex) {
-    var o = document.createElement('canvas'); o.width = W; o.height = H;
+  // Silueta a tamaño completo, sin 2 px del borde: ahí la foto trae el blanco del fondo mezclado (la línea blanca del contorno).
+  // Es la misma para todas las texturas de una vista: se arma una sola vez.
+  function siluetaLlena(S, vista) {
+    S.llena = S.llena || {};
+    if (S.llena[vista]) return S.llena[vista];
+    var alfa = S.alfa[vista], o = document.createElement('canvas'); o.width = W; o.height = H;
     var g = o.getContext('2d'); g.imageSmoothingEnabled = true;
     g.drawImage(alfa, 0, 0, W, H);
-    // Se come 2 px del borde de la silueta: ahí la foto trae el blanco del fondo mezclado (la línea blanca del contorno)
     g.globalCompositeOperation = 'destination-in';
     [[2, 0], [-2, 0], [0, 2], [0, -2]].forEach(function (d) { g.drawImage(alfa, d[0], d[1], W, H); });
-    g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0);
-    var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; var tg = tmp.getContext('2d');
-    [4, 8, 16, 32, 64].forEach(function (r) {
-      tg.clearRect(0, 0, W, H); tg.drawImage(o, 0, 0);
-      g.globalCompositeOperation = 'destination-over';
-      for (var a = 0; a < 8; a++) { var an = a * Math.PI / 4; g.drawImage(tmp, Math.round(Math.cos(an) * r), Math.round(Math.sin(an) * r)); }
+    return (S.llena[vista] = o);
+  }
+  // Quita el fondo de la foto y estira el borde de la tela hacia afuera (así la costura no muestra blanco)
+  function sangrar(cv, sil, hex) {
+    var o = document.createElement('canvas'); o.width = W; o.height = H;
+    var g = o.getContext('2d'); g.imageSmoothingEnabled = true;
+    g.drawImage(cv, 0, 0);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(sil, 0, 0);
+    // El estirado hacia afuera se arma a 1/4 de resolución (16 veces menos píxeles que antes): afuera de la silueta
+    // solo hace falta el color de la tela del borde, no el detalle. Mismo alcance que antes: 4 + 8 + 16 + 32 + 64 px.
+    var w4 = Math.round(W / 4), h4 = Math.round(H / 4);
+    var q = document.createElement('canvas'); q.width = w4; q.height = h4; var qg = q.getContext('2d');
+    qg.imageSmoothingEnabled = true; qg.drawImage(o, 0, 0, w4, h4);
+    var tmp = document.createElement('canvas'); tmp.width = w4; tmp.height = h4; var tg = tmp.getContext('2d');
+    qg.globalCompositeOperation = 'destination-over';
+    [1, 2, 4, 8, 16].forEach(function (r) {
+      tg.clearRect(0, 0, w4, h4); tg.drawImage(q, 0, 0);
+      for (var a = 0; a < 8; a++) { var an = a * Math.PI / 4; qg.drawImage(tmp, Math.round(Math.cos(an) * r), Math.round(Math.sin(an) * r)); }
     });
-    g.fillStyle = hex; g.fillRect(0, 0, W, H);
+    qg.fillStyle = hex; qg.fillRect(0, 0, w4, h4);
+    g.globalCompositeOperation = 'destination-over'; g.drawImage(q, 0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
     return o;
   }
@@ -224,7 +241,7 @@ var YuzuPrenda3D = (function () {
     cont.appendChild(raiz);
     if (op.modal) raiz.style.touchAction = 'none';
     var prenda = (cfg.prenda = cfg.prenda || 'boxy');
-    return Promise.all([three(), silueta(prenda)]).then(function (r) {
+    return Promise.all([three(), silueta(prenda)]).then(pausa).then(function (r) {
       var THREE = r[0], S = r[1];
       var ren = new THREE.WebGLRenderer({ antialias: !op.externo, alpha: true, powerPreference: 'low-power' });
       ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, op.modal ? 2 : op.externo ? 1.25 : 1.5));
@@ -268,15 +285,19 @@ var YuzuPrenda3D = (function () {
         var dist = (altoCm * 1.32) / (2 * Math.tan(cam.fov * Math.PI / 360)) / Math.min(1, cam.aspect / 0.62);
         var my = estado.mirar || 0; cam.position.set(0, altoCm * 0.06 + my, dist / estado.zoom); cam.lookAt(0, -altoCm * 0.02 + my, 0); cam.updateProjectionMatrix();
       }
-      var cacheTex = {};   // talla → { f, b, info } (texturas ya armadas: cambiar de talla es instantáneo)
+      var cacheTex = {}, listas = {};   // talla → { f, b, info } (texturas ya armadas: cambiar de talla es instantáneo)
       function texturasDe(talla) {
         if (cacheTex[talla]) return cacheTex[talla];
-        return (cacheTex[talla] = Promise.all([textura(estado.cfg, 'frente', talla, S), textura(estado.cfg, 'espalda', talla, S)]).then(function (t) {
-          function tx(cv) { var x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = Math.min(8, ren.capabilities.getMaxAnisotropy()); return x; }
-          return { f: tx(t[0].canvas), b: tx(t[1].canvas), info: t[0].info.concat(t[1].info) };
+        // Frente y espalda una después de la otra (cada una en su turno): así nunca hay un bloque largo que trabe la página
+        var cfgT = estado.cfg, frente;
+        return (cacheTex[talla] = textura(cfgT, 'frente', talla, S).then(function (f) { frente = f; return textura(cfgT, 'espalda', talla, S); }).then(function (b) {
+          // Se sube a la tarjeta de video ya (en este rato libre) y no en el primer cuadro en que se usa, que suele ser en pleno scroll
+          function tx(cv) { var x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = Math.min(8, ren.capabilities.getMaxAnisotropy()); if (ren.initTexture && estado.vivo) try { ren.initTexture(x); } catch (e) {} return x; }
+          if (cacheTex[talla]) listas[talla] = true;
+          return { f: tx(frente.canvas), b: tx(b.canvas), info: frente.info.concat(b.info) };
         }).catch(function (e) { delete cacheTex[talla]; throw e; }));
       }
-      function vaciarCache() { Object.keys(cacheTex).forEach(function (k) { cacheTex[k].then(function (t) { t.f.dispose(); t.b.dispose(); }).catch(function () {}); }); cacheTex = {}; }
+      function vaciarCache() { Object.keys(cacheTex).forEach(function (k) { cacheTex[k].then(function (t) { t.f.dispose(); t.b.dispose(); }).catch(function () {}); }); cacheTex = {}; listas = {}; }
       function aplicarTalla() {
         var e = escalaTalla(prenda, estado.talla); estado.escala = e;
         if (!estado.objEscala) cuerpo.scale.set(e.sx, e.sy, e.sx);
@@ -311,7 +332,7 @@ var YuzuPrenda3D = (function () {
       var ro = window.ResizeObserver ? new ResizeObserver(tamano) : null; if (ro) ro.observe(raiz); else addEventListener('resize', tamano);
       var corriendo = false;
       function bucle() {
-        if (corriendo) return; corriendo = true;
+        if (corriendo || !mF.map) return; corriendo = true;   // sin textura todavía no se dibuja (se vería una camiseta blanca)
         (function cuadro() {
           if (!estado.vivo || !estado.visible || document.hidden) { corriendo = false; return; }
           var tt = performance.now();
@@ -341,6 +362,7 @@ var YuzuPrenda3D = (function () {
       var visor = {
         talla: function (t) { if (t && t !== estado.talla) { estado.talla = t; return aplicarTalla().then(function (x) { bucle(); return x; }); } return Promise.resolve(); },
         tallaActual: function () { return estado.talla; },
+        lista: function (t) { return !!listas[t]; },
         tallas: function () { return Object.keys(tablaDe(prenda)); },
         medida: function () { return escalaTalla(prenda, estado.talla).cm; },
         diseno: function () { return estado.info; },
@@ -359,7 +381,9 @@ var YuzuPrenda3D = (function () {
         elemento: raiz
       };
       tamano();
-      return aplicarTalla().then(function () { bucle(); return visor; });
+      // Los sombreadores se compilan sin trabar la página (si el navegador lo permite) antes del primer cuadro
+      return aplicarTalla().then(function () { return ren.compileAsync ? ren.compileAsync(escena, cam).catch(function () {}) : null; })
+        .then(function () { bucle(); return visor; });
     }).catch(function (e) { raiz.remove(); throw e; });
   }
 

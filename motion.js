@@ -114,11 +114,17 @@ var YuzuMotion = (function () {
   // ---------- Scroll: barra de progreso y paralaje del hero ----------
   function iniciarScroll() {
     var barra = document.createElement('div'); barra.className = 'mv-barra'; document.body.appendChild(barra);
-    var pend = false;
+    var pend = false, alto = 0, ultimo = -1;
+    // El alto de la página se mide solo cuando cambia (antes se leía en cada cuadro de scroll)
+    function medirAlto() { alto = document.documentElement.scrollHeight; }
+    medirAlto();
+    if (window.ResizeObserver) new ResizeObserver(function () { medirAlto(); if (!pend) { pend = true; requestAnimationFrame(cuadro); } }).observe(document.body);
+    else addEventListener('resize', medirAlto);
+    var y = scrollY;   // se lee en el evento (al empezar el cuadro), no en medio de otras escrituras
     function cuadro() {
       pend = false;
-      var y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      barra.style.transform = 'scaleX(' + Math.min(1, y / max) + ')';
+      var max = Math.max(1, alto - innerHeight), k = Math.min(1, y / max);
+      if (Math.abs(k - ultimo) > 0.0005) { ultimo = k; barra.style.transform = 'scaleX(' + k.toFixed(4) + ')'; }
       var hero = document.getElementById('hero');
       if (false && hero && hero.offsetParent && y < hero.offsetHeight * 1.2) {
         var k = y / hero.offsetHeight;
@@ -126,7 +132,7 @@ var YuzuMotion = (function () {
         hero.style.setProperty('--ty', (-y * 0.12).toFixed(1) + 'px'); hero.style.setProperty('--to', Math.max(0, 1 - k * 1.3).toFixed(3));
       }
     }
-    addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(cuadro); } }, { passive: true });
+    addEventListener('scroll', function () { y = scrollY; if (!pend) { pend = true; requestAnimationFrame(cuadro); } }, { passive: true });
     cuadro();
   }
 

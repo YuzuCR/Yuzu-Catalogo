@@ -483,3 +483,24 @@ html.vt-en-inicio .vt-riel { display: flex; }
 .plegable summary { font-family: var(--texto); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .plegable summary .dato { font-size: 12px; }
 .compartir { font-size: 13px; }
+
+/* =====================================================================
+   FIN DE LA SERIE: «¿No encontrás lo que buscás?» → personalizada (dic 2026)
+   Va después de la rejilla y la paginación, en todas las páginas de una colección.
+   ===================================================================== */
+.pide-pers { margin: clamp(30px, 5vw, 56px) 0 8px; border-radius: var(--vt-r-xl); border: 1px solid var(--vt-vidrio-borde); padding: clamp(24px, 4vw, 48px);
+  display: grid; grid-template-columns: 1fr; gap: 22px 40px; align-items: center; overflow: hidden; text-align: left; }
+.pide-pers .dato { color: var(--tinta); opacity: .72; }
+.pide-pers h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .9; font-size: clamp(34px, 6vw, 64px); margin: 10px 0 14px; color: var(--tinta); max-width: 14ch; }
+.pide-pers p { color: var(--tinta); opacity: .86; font-size: 15px; line-height: 1.55; max-width: 52ch; }
+.pide-pers p b { font-weight: 600; opacity: 1; }
+.pide-pers-pasos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.pide-pers-pasos li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; background: var(--vt-vidrio); border: 1px solid var(--vt-vidrio-borde); font-size: 13px; color: var(--tinta); }
+.pide-pers-pasos b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--vt-lima); color: var(--vt-tinta-lima); font-size: 11px; font-weight: 700; }
+.pide-pers-acc { display: flex; flex-direction: column; gap: 10px; }
+.pide-pers-acc .btn { width: 100%; justify-content: center; text-align: center; }
+@media (min-width: 900px) {
+  .pide-pers { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); }
+}
+/* La historia 3D ya muestra su aviso («Cargando la camiseta en 3D…»): sin el segundo aviso del visor encima */
+.vt-hist-prenda .y3d-carga { display: none; }

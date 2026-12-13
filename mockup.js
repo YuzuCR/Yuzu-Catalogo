@@ -271,6 +271,8 @@ var YuzuMockup = (function () {
     return t;
   })();
   function felpa(X, Y) { return FELPA[(Y & 127) * 128 + (X & 127)]; }
+  // Grano por píxel sin patrón que se repita (la trama de 128 px se notaba en estampados grandes): −0,5 a 0,5
+  function grano(X, Y) { var h = (X * 374761393 + Y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (((h ^ (h >>> 16)) >>> 0) / 4294967296) - 0.5; }
   // Desenfoque de caja separable (2 pasadas ≈ gaussiano): luz suave de la tela bajo el diseño
   function desenfocar(src, w, h, rad) {
     var tmp = new Float32Array(w * h), out = new Float32Array(w * h), x, y, acc, n;
@@ -379,46 +381,75 @@ var YuzuMockup = (function () {
       var fuerza = osc ? 0.55 : 0.9, lo = osc ? 0.72 : 0.55, hi = osc ? 1.35 : 1.12;
       // Felpa: el estampado copia la textura real de la foto (pelusa y grumos), se dobla con los pliegues
       // y la luz ancha de la prenda lo sombrea más que en una camiseta.
-      var Lr = null, B2 = null, B8 = null;
+      var Lr = null, B2 = null, B8 = null, B18 = null;
       if (esFelpa) {
-        fuerza = osc ? 0.78 : 0.95; lo = osc ? 0.6 : 0.5; hi = osc ? 1.45 : 1.15;
+        fuerza = osc ? 0.85 : 0.95; lo = osc ? 0.58 : 0.5; hi = osc ? 1.45 : 1.15;
         Lr = new Float32Array(r.w * r.h);
         for (var yy = 0; yy < r.h; yy++) for (var xx = 0; xx < r.w; xx++) {
           var XX = r.x + xx, YY = r.y + yy;
           Lr[yy * r.w + xx] = (XX < 0 || YY < 0 || XX >= W || YY >= H) ? ref : luzTela((YY * W + XX) * 4);
         }
-        B2 = desenfocar(Lr, r.w, r.h, 2); B8 = desenfocar(Lr, r.w, r.h, 8);
+        B2 = desenfocar(Lr, r.w, r.h, 2); B8 = desenfocar(Lr, r.w, r.h, 8); B18 = desenfocar(Lr, r.w, r.h, 18);
+        // Bordes sin halo blanco: en los píxeles semitransparentes del recorte el color sale de los vecinos opacos
+        // (los PNG exportados sobre fondo blanco traen ese blanco mezclado en el contorno)
+        for (var ey = 0; ey < r.h; ey++) for (var ex = 0; ex < r.w; ex++) {
+          var e0 = (ey * r.w + ex) * 4, ea = dd[e0 + 3]; if (ea === 0 || ea >= 250) continue;
+          var sr = 0, sg = 0, sb = 0, sn = 0;
+          for (var ddy = -2; ddy <= 2; ddy++) { var ny = ey + ddy; if (ny < 0 || ny >= r.h) continue;
+            for (var ddx = -2; ddx <= 2; ddx++) { var nx = ex + ddx; if (nx < 0 || nx >= r.w) continue; var e1 = (ny * r.w + nx) * 4; if (dd[e1 + 3] >= 250) { sr += dd[e1]; sg += dd[e1 + 1]; sb += dd[e1 + 2]; sn++; } } }
+          if (sn) { dd[e0] = sr / sn; dd[e0 + 1] = sg / sn; dd[e0 + 2] = sb / sn; }
+        }
+      }
+      // Muestra del diseño con interpolación (premultiplicada: el borde transparente no ensucia el color)
+      var mR = 0, mG = 0, mB = 0, mA = 0;
+      function muestra(fx, fy) {
+        var x0 = fx | 0, y0 = fy | 0, x1 = Math.min(r.w - 1, x0 + 1), y1 = Math.min(r.h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+        var p00 = (y0 * r.w + x0) * 4, p10 = (y0 * r.w + x1) * 4, p01 = (y1 * r.w + x0) * 4, p11 = (y1 * r.w + x1) * 4;
+        var w00 = (1 - tx) * (1 - ty) * dd[p00 + 3], w10 = tx * (1 - ty) * dd[p10 + 3], w01 = (1 - tx) * ty * dd[p01 + 3], w11 = tx * ty * dd[p11 + 3];
+        mA = w00 + w10 + w01 + w11;
+        if (mA > 0) { mR = (dd[p00] * w00 + dd[p10] * w10 + dd[p01] * w01 + dd[p11] * w11) / mA; mG = (dd[p00 + 1] * w00 + dd[p10 + 1] * w10 + dd[p01 + 1] * w01 + dd[p11 + 1] * w11) / mA; mB = (dd[p00 + 2] * w00 + dd[p10 + 2] * w10 + dd[p01 + 2] * w01 + dd[p11 + 2] * w11) / mA; }
       }
 
       for (var y2 = 0; y2 < r.h; y2++) {
         var Y2 = r.y + y2; if (Y2 < 0 || Y2 >= H) continue;
         for (var x2 = 0; x2 < r.w; x2++) {
           var X2 = r.x + x2; if (X2 < 0 || X2 >= W) continue;
-          var j = (y2 * r.w + x2) * 4, idx = y2 * r.w + x2, det = 0;
+          var j = (y2 * r.w + x2) * 4, idx = y2 * r.w + x2, det = 0, a, cR, cG, cB, f, q;
           if (Lr) {
-            // Desplazamiento por pliegues: el diseño se corre un poco hacia donde baja la luz
-            var gx = (B8[x2 < r.w - 1 ? idx + 1 : idx] - B8[x2 > 0 ? idx - 1 : idx]), gy = (B8[y2 < r.h - 1 ? idx + r.w : idx] - B8[y2 > 0 ? idx - r.w : idx]);
-            var sx = Math.round(clamp(x2 - gx * 0.35, 0, r.w - 1)), sy = Math.round(clamp(y2 - gy * 0.35, 0, r.h - 1));
-            j = (sy * r.w + sx) * 4;
+            // Felpa (hoodie). Pliegues: el diseño se dobla con la tela, según la pendiente de la luz ancha
+            // relativa a la luz de la prenda (2 a 3 px en los pliegues marcados; antes no llegaba a medio píxel)
+            var gx = (B18[x2 < r.w - 1 ? idx + 1 : idx] - B18[x2 > 0 ? idx - 1 : idx]) / ref, gy = (B18[y2 < r.h - 1 ? idx + r.w : idx] - B18[y2 > 0 ? idx - r.w : idx]) / ref;
+            muestra(clamp(x2 - gx * 140, 0, r.w - 1.001), clamp(y2 - gy * 140, 0, r.h - 1.001));
+            a = mA / 255; if (a <= 0) continue;
+            cR = mR; cG = mG; cB = mB;
             det = (Lr[idx] - B2[idx]) / ref;
+          } else {
+            a = dd[j + 3] / 255; if (a <= 0) continue;
+            cR = dd[j]; cG = dd[j + 1]; cB = dd[j + 2];
           }
-          var a = dd[j + 3] / 255; if (a <= 0) continue;
           // Borde semitransparente: ahí suele quedar el halo blanco del recorte. Se afina el borde.
           if (a < 0.98) { a = clamp((a - 0.2) / 0.78, 0, 1); if (a <= 0) continue; }
-          var q = (Y2 * W + X2) * 4;
+          q = (Y2 * W + X2) * 4;
           a *= tela(q) * 0.95; if (a <= 0) continue;
-          var f;
           if (Lr) {
-            f = clamp(B8[idx] / ref, lo, hi); f = 1 + (f - 1) * fuerza;
-            f *= 1 + clamp(det, -0.5, 0.5) * 0.95 + felpa(X2, Y2) * 0.07;   // la pelusa de la felpa atraviesa la tinta
-            f *= 0.965;                                                  // acabado mate (algodón, no vinilo)
-          } else {
-            f = clamp(luzTela(q) / ref, lo, hi); f = 1 + (f - 1) * fuerza;
-            f *= 1 + trama(X2, Y2) * 0.09;   // el tejido se ve a través de la tinta (DTF sobre algodón)
+            f = clamp(B8[idx] / ref, lo, hi); f = 1 + (f - 1) * fuerza;                    // luz de los pliegues
+            var gr = felpa(X2, Y2) * 0.11 + grano(X2, Y2) * 0.06;                          // pelusa y grano de la felpa
+            f *= 1 + clamp(det, -0.5, 0.5) * 1.2 + gr;
+            f *= 0.955;                                                                    // acabado mate (algodón, no vinilo)
+            // Tinta oscura: multiplicar no alcanza (negro × luz = negro plano, un hueco). Se le suma el brillo mate
+            // de la tinta y el relieve de la tela, así el negro del diseño se lee como tinta sobre felpa.
+            var oscuro = 1 - lum(cR, cG, cB) / 255; oscuro *= oscuro;
+            var suma = oscuro * (ref * 0.42 * (B8[idx] / ref) + (Lr[idx] - B2[idx]) * 1.4 + gr * ref * 0.5);
+            bd[q] = bd[q] * (1 - a) + clamp(cR * f + suma, 0, 255) * a;
+            bd[q + 1] = bd[q + 1] * (1 - a) + clamp(cG * f + suma, 0, 255) * a;
+            bd[q + 2] = bd[q + 2] * (1 - a) + clamp(cB * f + suma, 0, 255) * a;
+            continue;
           }
-          bd[q] = bd[q] * (1 - a) + clamp(dd[j] * f, 0, 255) * a;
-          bd[q + 1] = bd[q + 1] * (1 - a) + clamp(dd[j + 1] * f, 0, 255) * a;
-          bd[q + 2] = bd[q + 2] * (1 - a) + clamp(dd[j + 2] * f, 0, 255) * a;
+          f = clamp(luzTela(q) / ref, lo, hi); f = 1 + (f - 1) * fuerza;
+          f *= 1 + trama(X2, Y2) * 0.09;   // el tejido se ve a través de la tinta (DTF sobre algodón)
+          bd[q] = bd[q] * (1 - a) + clamp(cR * f, 0, 255) * a;
+          bd[q + 1] = bd[q + 1] * (1 - a) + clamp(cG * f, 0, 255) * a;
+          bd[q + 2] = bd[q + 2] * (1 - a) + clamp(cB * f, 0, 255) * a;
         }
       }
     });

@@ -90,14 +90,31 @@ var YuzuVitrina = (function () {
       talla: sec.querySelector('[data-vt-talla]'), dis: sec.querySelector('[data-vt-dis]'), visor: null, cap: -1, tallaAct: 'L', vis: false, top: 0, alto: 0, total: 1 };
     medir();
     addEventListener('resize', function () { medir(); pedirCuadro(); });
-    // three.js y la pieza se cargan solo cuando la historia se acerca a la pantalla
+    // three.js y la pieza se cargan cuando la historia está por verse: al primer scroll en el inicio o si ya está en pantalla.
+    // Antes se armaban al abrir la página (justo debajo del hero siempre «se acercaba») y eso trababa los primeros segundos.
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); montar3D(); } }, { rootMargin: '700px 0px' });
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) pedir3D(); }, { rootMargin: '0px 0px -12% 0px' });
       io.observe(sec);
+      var alBajar = function () { if (enInicio() && (window.scrollY || 0) > 8) pedir3D(); };
+      addEventListener('scroll', alBajar, { passive: true });
+      H.soltar = function () { io.disconnect(); removeEventListener('scroll', alBajar); clearTimeout(tTarde); };
+      pedir3DTarde();
       new IntersectionObserver(function (es) { if (!H) return; H.vis = es[0].isIntersecting; if (H.vis) pedirCuadro(); }, { rootMargin: '120px 0px' }).observe(sec);
       new IntersectionObserver(function (es) { html.classList.toggle('vt-en-historia', es[0].isIntersecting && enInicio()); }, { threshold: 0.6 }).observe(pin);
     } else { H.vis = true; montar3D(); }
     cuadro(true);
+  }
+  // Arma la 3D en el siguiente rato libre del navegador (una sola vez y solo en el inicio)
+  function pedir3D() {
+    if (!H || H.pedido || !enInicio()) return; H.pedido = true; if (H.soltar) H.soltar();
+    if (window.requestIdleCallback) requestIdleCallback(function () { montar3D(); }, { timeout: 300 }); else setTimeout(montar3D, 60);
+  }
+  // Si nadie baja, se arma igual un rato después de cargar la página, para que esté lista cuando bajen
+  var tTarde = 0;
+  function pedir3DTarde() {
+    clearTimeout(tTarde);
+    var ir = function () { tTarde = setTimeout(pedir3D, 1500); };
+    if (document.readyState === 'complete') ir(); else addEventListener('load', ir, { once: true });
   }
   function medir() {
     if (!H) return;
@@ -124,8 +141,9 @@ var YuzuVitrina = (function () {
       .then(function (visor) {
         if (!H) return;
         H.visor = visor; H.sec.classList.add('lista'); actualizarTalla();
-        var lanzar = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
-        lanzar(function () { visor.precargar(['S', 'M', 'XL']); });
+        // Las otras tallas (S, M y XL) se arman de a una en ratos libres; el capítulo «Mirá tu talla» solo cambia a una que ya esté lista
+        var lanzar = window.requestIdleCallback || function (f) { setTimeout(f, 400); };
+        lanzar(function () { visor.precargar(['S', 'M', 'XL']); }, { timeout: 2500 });
         cuadro(true);
       })
       .catch(function () { if (H) { H.sec.classList.add('plano'); H = null; } });
@@ -154,7 +172,7 @@ var YuzuVitrina = (function () {
     else if (c === 1) {
       v.angulo(0.6 + Math.min(1, loc * 2.2) * (Math.PI - 0.6)); v.acercar(1); v.mirar(0);
       var t = loc < 0.3 ? 'S' : loc < 0.5 ? 'M' : loc < 0.72 ? 'L' : 'XL';
-      if (t !== H.tallaAct) { H.tallaAct = t; v.talla(t).then(actualizarTalla); }
+      if (t !== H.tallaAct && (!v.lista || v.lista(t))) { H.tallaAct = t; v.talla(t).then(actualizarTalla); }
     }
     else if (c === 2) {
       if (H.tallaAct !== 'L') { H.tallaAct = 'L'; v.talla('L').then(actualizarTalla); }
@@ -247,7 +265,7 @@ var YuzuVitrina = (function () {
     var en = enInicio();
     html.classList.toggle('vt-en-inicio', en);
     if (!en) html.classList.remove('vt-en-historia');
-    else { medir(); pedirCuadro(); }
+    else { medir(); pedirCuadro(); if (H && !H.pedido) pedir3DTarde(); }
   }
   function iniciar() {
     pastilla();

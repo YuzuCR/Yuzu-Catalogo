@@ -284,9 +284,19 @@
     var t = elegir();                                         // se quedó fuera de la pantalla o tapada: busca otro sitio
     if (t) irA(t); else { obj = null; mostrar(false); }
   }
-  function alMover() {
+  // ¿El sitio donde está parada se mueve con el scroll de la página? Solo si está dentro de algo fijo o pegajoso
+  // (se mira una vez por sitio). Si no, al bajar la página no hace falta volver a medir en cada cuadro.
+  function seMueve(o) {
+    if (o._mueve == null) {
+      o._mueve = false;
+      for (var n = o.el; n && n !== document.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if (ps === 'sticky' || ps === 'fixed') { o._mueve = true; break; } }
+    }
+    return o._mueve;
+  }
+  function alMover(e) {
     uso();
-    if (!pendiente) { pendiente = true; requestAnimationFrame(pegar); }
+    var pagina = !!e && e.type === 'scroll' && (e.target === document || e.target === document.documentElement || e.target === document.body);
+    if (!pendiente && !(pagina && obj && !seMueve(obj))) { pendiente = true; requestAnimationFrame(pegar); }
     clearTimeout(tFin); tFin = setTimeout(revisar, 240);
   }
   window.addEventListener('scroll', alMover, { passive: true, capture: true });

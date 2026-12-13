@@ -849,7 +849,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
-<link rel="stylesheet" href="vitrina.css?v=4">
+<link rel="stylesheet" href="vitrina.css?v=5">
 <style id="vt-estudio-css">
 .vt-opcion.vt-opcion-estudio{position:relative;border-color:#c3c24d;background:linear-gradient(135deg,rgba(195,194,77,.2),rgba(195,194,77,.04) 60%)}
 .vt-opcion.vt-opcion-estudio .vt-op-nuevo{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;line-height:1;background:#c3c24d;color:#0b0b0a;padding:4px 8px;border-radius:99px}
@@ -970,6 +970,36 @@
       <div class="sec-der"><a class="btn btn-hueco" href="#/c/ofertas">Ver las ofertas</a></div>
     </div>
     <div class="rejilla vt-ofertas-rejilla" id="ofertasInicio"></div>
+  </section>
+
+  <!-- Se van pronto y Recién llegadas: apagadas por defecto (OCULTAS_DEF); con menos de 4 piezas que califiquen no se muestran -->
+  <section class="seccion envoltura oculto" id="secSeVan" data-riel="Se van pronto">
+    <div class="sec-cab">
+      <div><span class="dato" id="seVanDato">Últimos días para pedirlas</span><h2>Se van pronto</h2></div>
+      <div class="sec-der">
+        <div class="flechas">
+          <button class="flecha" data-carril="carrilSeVan" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span class="contador" id="contSeVan">1 / 1</span>
+          <button class="flecha" data-carril="carrilSeVan" data-dir="1" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="carril" id="carrilSeVan"></div>
+  </section>
+
+  <section class="seccion envoltura oculto" id="secRecientes" data-riel="Recién llegadas">
+    <div class="sec-cab">
+      <div><span class="dato" id="recientesDato">Lo más nuevo del archivo</span><h2>Recién llegadas</h2></div>
+      <div class="sec-der">
+        <a class="btn btn-ghost vt-solo-ancho" href="#/c/todo">Ver todo</a>
+        <div class="flechas">
+          <button class="flecha" data-carril="carrilRecientes" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span class="contador" id="contRecientes">1 / 1</span>
+          <button class="flecha" data-carril="carrilRecientes" data-dir="1" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="carril" id="carrilRecientes"></div>
   </section>
 
   <section class="seccion envoltura" id="secBanners" data-riel="Series">
@@ -1101,6 +1131,7 @@
     <div class="activos" id="filtrosActivos"></div>
     <div class="rejilla col-rejilla" id="colRejilla"></div>
     <nav class="paginas" id="colPaginas" aria-label="Páginas"></nav>
+    <aside class="pide-pers vt-malla oculto" id="colPidePers" aria-label="Pedí una personalizada"></aside>
   </div>
   <section class="cita" id="colCita"><img id="citaImg" alt=""><h2 id="citaTxt"></h2></section>
 </div>
@@ -1410,9 +1441,9 @@
 </aside>
 
 <script src="alias.js?v=9"></script>
-<script src="mockup.js?v=9hu"></script>
+<script src="mockup.js?v=9hv"></script>
 <script src="estudio.js?v=9x"></script>
-<script src="prenda3d.js?v=14"></script>
+<script src="prenda3d.js?v=15"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -2120,7 +2151,12 @@ function pintarMarquesinas() {
 }
 
 // Rediseño dic 2026: las series en mosaico y el banner final vuelven a verse por defecto (la home se sentía vacía sin ellos)
-var OCULTAS_DEF = { marqBloque: true, secComo: true };
+var OCULTAS_DEF = { marqBloque: true, secComo: true, secSeVan: true, secRecientes: true };
+var DIAS_SE_VAN = 7;    // «Se van pronto»: piezas cuya fecha «hasta» cae en los próximos 7 días (igual que el sello «Últimos días»)
+var MIN_SECCION = 4;    // «Se van pronto» y «Recién llegadas» no se muestran con menos piezas que estas
+function inicioOculta(id) { var oc = INICIO.ocultar || {}; return oc[id] === true || (oc[id] === undefined && !!OCULTAS_DEF[id]); }
+// Fecha «hasta» en palabras: «lunes 15 de diciembre»
+function fechaHasta(p) { var d = new Date(p.hasta + 'T12:00:00-06:00'); return isNaN(d) ? '' : d.toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Costa_Rica' }); }
 function pintarInicio() {
   // ----- Hero -----
   var heroImg = $('heroImg'), fallback = DROP_ACTUAL ? productosDeSub(DROP_ACTUAL.nombre)[0] : VISIBLES[0];
@@ -2215,6 +2251,18 @@ function pintarInicio() {
     var ocultar = oc[id] === true || (oc[id] === undefined && OCULTAS_DEF[id]);
     if ($(id)) $(id).classList.toggle('oculto', !!ocultar);
   });
+  // ----- Se van pronto (cierran en los próximos días) y Recién llegadas (las más nuevas por id) -----
+  // Se prenden con data/tienda.json → inicio.ocultar.secSeVan / secRecientes = false. Solo se arman si se van a ver.
+  var seVan = VISIBLES.filter(function (p) { var d = diasHasta(p); return !!p.hasta && !vencido(p) && d !== null && d <= DIAS_SE_VAN; })
+    .sort(function (a, b) { return (diasHasta(a) - diasHasta(b)) || (b.id - a.id); }).slice(0, 12);
+  var recientes = VISIBLES.filter(esNuevo).sort(function (a, b) { return b.id - a.id; }).slice(0, 12);
+  [['secSeVan', 'carrilSeVan', 'contSeVan', seVan], ['secRecientes', 'carrilRecientes', 'contRecientes', recientes]].forEach(function (x) {
+    var ver = !inicioOculta(x[0]) && x[3].length >= MIN_SECCION;
+    $(x[0]).classList.toggle('oculto', !ver);
+    $(x[1]).innerHTML = ver ? x[3].map(function (p, i) { return tarjeta(p, i); }).join('') : '';
+    if (ver) contarCarril(x[1], x[2]);
+  });
+  if (!$('secSeVan').classList.contains('oculto')) { var f0 = fechaHasta(seVan[0]); $('seVanDato').textContent = f0 ? 'La primera se deja de imprimir el ' + f0 : 'Últimos días para pedirlas'; }
   // Ofertas de hoy (después de la selección)
   var ofs = VISIBLES.filter(enOferta).slice(0, 4);
   $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('') + ofertaPanelHTML(ofs);
@@ -2489,7 +2537,7 @@ function pintarColeccion(scroll) {
 
   $('colConteo').textContent = l.length + (l.length === 1 ? ' pieza' : ' piezas');
   $('colRejilla').innerHTML = trozo.length
-    ? trozo.map(function (p, i) { return tarjeta(p, i, '', f.colores.filter(function (c) { return (p.colores || []).indexOf(c) !== -1; })[0]); }).join('') + (COL.pagina === paginas ? noEncontrasHTML() : '')
+    ? trozo.map(function (p, i) { return tarjeta(p, i, '', f.colores.filter(function (c) { return (p.colores || []).indexOf(c) !== -1; })[0]); }).join('')
     : (COL.clave.indexOf('buscar/') === 0 ? sinResultadosHTML(decodeURIComponent(COL.clave.slice(7)))
       : VISIBLES.length ? '<p class="vacio">Nada coincide con esos filtros. <button class="quitar-todo" data-f-limpiar>Quitar filtros</button></p>'
       : '<p class="vacio">Estamos preparando la próxima tanda. Seguinos en Instagram para enterarte primero.</p>');
@@ -2514,6 +2562,11 @@ function pintarColeccion(scroll) {
     if (COL.pagina < paginas) p += '<button class="pag" data-pag="' + (COL.pagina + 1) + '" aria-label="Siguiente">→</button>';
     $('colPaginas').innerHTML = p;
   } else $('colPaginas').innerHTML = '';
+
+  // Al final de la serie (en todas sus páginas): «¿No encontrás lo que buscás?» → personalizada
+  var pp = $('colPidePers');
+  pp.innerHTML = trozo.length ? noEncontrasHTML() : '';
+  pp.classList.toggle('oculto', !trozo.length);
 
   if (scroll) {
     var y = $('colRejilla').getBoundingClientRect().top + window.pageYOffset - 140;
@@ -3474,11 +3527,12 @@ function pintarBusqueda() {
 function noEncontrasHTML() {
   var t = ($('colTit') && $('colTit').textContent.trim()) || '', serie = /todo el archivo|resultados/i.test(t) ? '' : t;
   var wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Yuzu, busco una camiseta' + (serie ? ' de ' + serie : '') + ' de este personaje: ');
-  return '<div class="vacio no-encontras" style="padding:44px 16px;border:1px dashed var(--linea);margin-top:8px">' +
-    '<strong style="display:block;font-size:18px;margin-bottom:6px;color:var(--tinta)">¿No encontrás lo que buscás?</strong>' +
-    'Te hacemos tu personaje' + (serie ? ' de ' + esc(serie) : '') + ' o tu propio diseño.' +
-    '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px"><button class="btn" type="button" data-abrir-pers="propio">Pedí una personalizada</button>' +
-    '<a class="btn btn-hueco" href="' + wa + '" target="_blank" rel="noopener">Preguntanos por WhatsApp</a></div></div>';
+  return '<div class="pide-pers-txt"><span class="dato">Hecho a pedido · ' + (serie ? esc(serie) : 'todo el archivo') + '</span>' +
+    '<h2>¿No encontrás lo que buscás?</h2>' +
+    '<p>Te hacemos tu personaje' + (serie ? ' de <b>' + esc(serie) + '</b>' : '') + ' o tu propio diseño. Subís la imagen o nos contás la idea, y te mandamos el mockup antes de imprimir.</p>' +
+    '<ol class="pide-pers-pasos"><li><b>1</b>Tu diseño o tu idea</li><li><b>2</b>Mockup antes de imprimir</li><li><b>3</b>Envío incluido</li></ol></div>' +
+    '<div class="pide-pers-acc"><a class="btn" href="#/personalizado">Pedí una personalizada</a>' +
+    '<a class="btn btn-hueco" href="' + esc(wa) + '" target="_blank" rel="noopener">Preguntanos por WhatsApp</a></div>';
 }
 // Búsqueda sin resultados: nunca un callejón sin salida → personalizada o WhatsApp con el término ya escrito
 function sinResultadosHTML(q) {
@@ -4650,7 +4704,9 @@ document.addEventListener('keydown', function (e) {
 });
 
 var btnArriba = $('btnArriba');
-window.addEventListener('scroll', function () { btnArriba.classList.toggle('ver', window.pageYOffset > 700); }, { passive: true });
+// Se toca la clase solo cuando cambia (antes se escribía en cada evento de scroll)
+var ARRIBA_VER = false;
+window.addEventListener('scroll', function () { var v = window.pageYOffset > 700; if (v !== ARRIBA_VER) { ARRIBA_VER = v; btnArriba.classList.toggle('ver', v); } }, { passive: true });
 btnArriba.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 if (window.history.scrollRestoration) window.history.scrollRestoration = 'manual';
@@ -4663,9 +4719,9 @@ actualizarBolsa();
 cargar();
 cargarBoletin();
 </script>
-<script src="motion.js?v=10"></script>
+<script src="motion.js?v=11"></script>
 <script src="taller-mini.js?v=6" defer></script>
-<script src="mascota-salta.js?v=2" defer></script>
-<script src="vitrina.js?v=3"></script>
+<script src="mascota-salta.js?v=3" defer></script>
+<script src="vitrina.js?v=4"></script>
 </body>
 </html>
