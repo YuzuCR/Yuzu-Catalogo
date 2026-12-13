@@ -1409,7 +1409,7 @@ function cargarCategorias() {
 }
 function renderCategorias() {
   var sel = $('categoriaSelect'), html = '', cats = Object.keys(CATEGORIAS);
-  for (var i = 0; i < cats.length; i++) html += '<option value="' + cats[i] + '">' + cats[i] + '</option>';
+  for (var i = 0; i < cats.length; i++) html += '<option value="' + htmlAttr(cats[i]) + '">' + esc(cats[i]) + '</option>';
   html += '<option value="__nueva__">+ Crear nueva categoría</option>';
   sel.innerHTML = html;
   $('rowNuevaCat').style.display = sel.value === '__nueva__' ? 'flex' : 'none';
@@ -1423,7 +1423,7 @@ function renderSubcategorias() {
     return;
   }
   var subs = CATEGORIAS[cat] || [], html = '<option value="">— ninguna —</option>';
-  for (var i = 0; i < subs.length; i++) html += '<option value="' + subs[i] + '">' + subs[i] + '</option>';
+  for (var i = 0; i < subs.length; i++) html += '<option value="' + htmlAttr(subs[i]) + '">' + esc(subs[i]) + '</option>';
   html += '<option value="__nueva__">+ Crear nueva subcategoría</option>';
   sel.innerHTML = html;
 }
@@ -1676,8 +1676,8 @@ function renderLista(abrirIdx) {
       if (p.destacado) meta += '<span class="chip dest">destacado</span>';
       if (p.oculto) meta += '<span class="chip">oculto</span>';
       filas += '<div class="prod-row' + (p.oculto ? ' off' : '') + '">' +
-        '<img class="prod-thumb" loading="lazy" src="' + portadaDe(p) + '">' +
-        '<div class="prod-info"><div class="prod-nombre">' + p.nombre + '</div>' +
+        '<img class="prod-thumb" loading="lazy" src="' + esc(portadaDe(p)) + '">' +
+        '<div class="prod-info"><div class="prod-nombre">' + esc(p.nombre) + '</div>' +
         '<div class="prod-meta">' + meta + '</div></div>' +
         '<button class="prod-btn" data-accion="visible" data-i="' + i + '" title="Mostrar u ocultar">' + (p.oculto ? '○' : '●') + '</button>' +
         '<button class="prod-btn" data-accion="disenos" data-i="' + i + '" title="Diseños PNG y versiones"' + (p.versiones || p.disenos ? ' style="color:var(--yuzu);border-color:var(--yuzu)"' : '') + '>◐</button>' +
@@ -1704,16 +1704,16 @@ document.addEventListener('input', function (e) { if (e.target && e.target.id ==
 function bloqueImagenes(i, tipo, color, rutas) {
   var html = '<div class="im-grid">';
   for (var k = 0; k < rutas.length; k++) {
-    html += '<div class="im-item"><img src="' + rutas[k] + '">';
+    html += '<div class="im-item"><img src="' + esc(rutas[k]) + '">';
     if (tipo === 'gal' && k > 0) {
       html += '<button class="im-star" data-accion="portada" data-i="' + i + '" data-idx="' + k + '" title="Usar como portada">★</button>';
     }
     if (tipo === 'gal' && k === 0) html += '<span class="im-tag">portada</span>';
     html += '<button class="im-rm" data-accion="borrar-img" data-i="' + i + '" data-idx="' + k +
-      '" data-tipo="' + tipo + '" data-color="' + (color || '') + '" title="Quitar">✕</button></div>';
+      '" data-tipo="' + tipo + '" data-color="' + esc(color || '') + '" title="Quitar">✕</button></div>';
   }
   html += '<label class="im-add">+<input type="file" accept="image/*" multiple data-subir="' + tipo +
-    '" data-i="' + i + '" data-color="' + (color || '') + '"></label></div>';
+    '" data-i="' + i + '" data-color="' + esc(color || '') + '"></label></div>';
   return html;
 }
 
@@ -1727,11 +1727,11 @@ function abrirEdicion(i) {
   var colores = p.colores || [];
   var cats = Object.keys(CATEGORIAS);
 
-  var html = '<label>Nombre</label><input type="text" id="e-nombre-' + i + '" value="' + p.nombre + '">';
+  var html = '<label>Nombre</label><input type="text" id="e-nombre-' + i + '" value="' + htmlAttr(p.nombre) + '">';
 
   html += '<label>Categoría</label><select id="e-cat-' + i + '">';
   for (var c = 0; c < cats.length; c++) {
-    html += '<option value="' + cats[c] + '"' + (p.categoria === cats[c] ? ' selected' : '') + '>' + cats[c] + '</option>';
+    html += '<option value="' + htmlAttr(cats[c]) + '"' + (p.categoria === cats[c] ? ' selected' : '') + '>' + esc(cats[c]) + '</option>';
   }
   html += '</select>';
 
@@ -1756,9 +1756,9 @@ function abrirEdicion(i) {
   html += '<label>Tipo de impresión</label><select id="e-imp-' + i + '">';
   html += '<option value="espalda"' + (imp === 'espalda' ? ' selected' : '') + '>Espalda grande + pecho pequeño</option>';
   html += '<option value="pecho"' + (imp === 'pecho' ? ' selected' : '') + '>Solo pecho</option></select>';
-  html += '<label>Precio</label><input type="text" id="e-precio-' + i + '" value="' + precio + '" inputmode="numeric">';
+  html += '<label>Precio</label><input type="text" id="e-precio-' + i + '" value="' + esc(precio) + '" inputmode="numeric">';
   html += '<label class="check-row"><input type="checkbox" id="e-desc-' + i + '"' + (p.enDescuento ? ' checked' : '') + '><span>Está en descuento</span></label>';
-  html += '<label>Precio con descuento</label><input type="text" id="e-precdesc-' + i + '" value="' + (p.precioDescuento || '') + '" inputmode="numeric">';
+  html += '<label>Precio con descuento</label><input type="text" id="e-precdesc-' + i + '" value="' + esc(p.precioDescuento || '') + '" inputmode="numeric">';
 
   html += '<label>Disponible hasta (opcional)</label><input type="date" id="e-hasta-' + i + '" value="' + esc(p.hasta || '') + '">';
   html += '<div class="banderas">' +
@@ -2715,7 +2715,7 @@ function renderHoy() {
 // ============================================================
 function statusBol(t,m){ var el=$('statusBol'); el.className='status show '+t; el.textContent=m; }
 function cargarBoletines() { ghGet('data/boletines.json').then(function(r){ BOLETINES=r&&r.content?r.content:[]; renderBoletines(); }).catch(function(){ BOLETINES=[]; renderBoletines(); }); }
-function renderBoletines() { if(!BOLETINES.length){ $('listaBoletines').innerHTML='<p class="mini">Sin boletines.</p>'; return; } $('listaBoletines').innerHTML=BOLETINES.map(function(b,i){ return '<div class="bol-fila"><div><strong>'+(b.titulo||'Sin título')+'</strong>'+(b.activo?'<span class="chip dest">activo</span>':'<span class="chip">apagado</span>')+'<div class="meta" style="font-size:10px;color:var(--mudo);margin-top:3px;">'+(b.codigo||'sin código')+' · '+(b.retraso||8)+' s</div></div><div class="acciones"><button data-bol-activar="'+i+'">'+(b.activo?'●':'○')+'</button><button data-bol-editar="'+i+'">✎</button><button data-bol-borrar="'+i+'">✕</button></div></div>'; }).join(''); }
+function renderBoletines() { if(!BOLETINES.length){ $('listaBoletines').innerHTML='<p class="mini">Sin boletines.</p>'; return; } $('listaBoletines').innerHTML=BOLETINES.map(function(b,i){ return '<div class="bol-fila"><div><strong>'+esc(b.titulo||'Sin título')+'</strong>'+(b.activo?'<span class="chip dest">activo</span>':'<span class="chip">apagado</span>')+'<div class="meta" style="font-size:10px;color:var(--mudo);margin-top:3px;">'+esc(b.codigo||'sin código')+' · '+esc(b.retraso||8)+' s</div></div><div class="acciones"><button data-bol-activar="'+i+'">'+(b.activo?'●':'○')+'</button><button data-bol-editar="'+i+'">✎</button><button data-bol-borrar="'+i+'">✕</button></div></div>'; }).join(''); }
 $('listaBoletines').addEventListener('click', function(e){ var a=e.target.closest('[data-bol-activar]'), ed=e.target.closest('[data-bol-editar]'), bo=e.target.closest('[data-bol-borrar]'); if(a){ var ia=parseInt(a.getAttribute('data-bol-activar'),10); var prender=!BOLETINES[ia].activo; for(var k=0;k<BOLETINES.length;k++) BOLETINES[k].activo=false; BOLETINES[ia].activo=prender; guardarBoletines('Cambiar activo'); } if(ed) cargarEnFormularioBol(parseInt(ed.getAttribute('data-bol-editar'),10)); if(bo){ var ib=parseInt(bo.getAttribute('data-bol-borrar'),10); if(!confirm('¿Borrar?')) return; BOLETINES.splice(ib,1); guardarBoletines('Borrar'); } });
 function cargarEnFormularioBol(i){ var b=BOLETINES[i]; bolEditando=i; bolImagenNueva=null; $('bolFormTitulo').textContent='Editando'; $('bolEtiquetaIn').value=b.etiqueta||''; $('bolTituloIn').value=b.titulo||''; $('bolTextoIn').value=b.texto||''; $('bolBotonIn').value=b.boton||'Quiero entrar'; $('bolCodigoIn').value=b.codigo||''; $('bolGraciasIn').value=b.gracias||''; $('bolRetrasoIn').value=b.retraso||8; $('bolFormspreeIn').value=b.formspree||''; $('bolActivoIn').checked=!!b.activo; if(b.imagen){ $('bolPrev').src=b.imagen; $('bolPrev').style.display='block'; }else $('bolPrev').style.display='none'; $('btnCancelarBol').style.display='block'; }
 $('btnCancelarBol').addEventListener('click', function(){ bolEditando=-1; bolImagenNueva=null; $('bolFormTitulo').textContent='Nuevo boletín'; $('bolTituloIn').value=''; $('bolTextoIn').value=''; $('bolCodigoIn').value=''; $('bolActivoIn').checked=false; $('bolArchivo').value=''; $('bolPrev').style.display='none'; $('btnCancelarBol').style.display='none'; statusBol('',''); });
@@ -2728,7 +2728,7 @@ function limpiarFormBol(){ bolEditando=-1; bolImagenNueva=null; $('bolFormTitulo
 // ============================================================
 function statusVenta(t,m){ var el=$('statusVenta'); el.className='status show '+t; el.textContent=m; }
 function cargarVentas(){ leerVentasDatos().then(function(x){ var d=x.d; VENTAS=d.ventas||[]; PEDIDOS=d.pedidos||[]; INTERESADOS=d.interesados||[]; recordarConocidos(); setTimeout(renderInteresados,0); if(d.costos) COSTOS=d.costos; $('costoTela').value=COSTOS.tela; $('costoDtf').value=COSTOS.dtf; $('costoEmpaque').value=COSTOS.empaque; $('costoEnvio').value=COSTOS.envio; prepararFormVenta(); renderTablero(); renderListaVentas(); renderBandeja(); renderHoy(); renderMargen(); }).catch(function(){ VENTAS=[]; PEDIDOS=[]; prepararFormVenta(); renderTablero(); renderListaVentas(); renderBandeja(); renderHoy(); }); }
-function prepararFormVenta(){ $('ventaProducto').innerHTML=PRODUCTOS.map(function(p){ return '<option value="'+p.id+'">'+p.nombre+'</option>'; }).join(''); $('ventaColor').innerHTML=COLORES.map(function(c){ return '<option value="'+c.name+'">'+c.name+'</option>'; }).join(''); if(!$('ventaFecha').value) $('ventaFecha').value=hoyLocal(); sincronizarPrecioVenta(); }
+function prepararFormVenta(){ $('ventaProducto').innerHTML=PRODUCTOS.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.nombre)+'</option>'; }).join(''); $('ventaColor').innerHTML=COLORES.map(function(c){ return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'; }).join(''); if(!$('ventaFecha').value) $('ventaFecha').value=hoyLocal(); sincronizarPrecioVenta(); }
 function sincronizarPrecioVenta(){ var id=parseInt($('ventaProducto').value,10); var p=PRODUCTOS.filter(function(x){ return x.id===id; })[0]; if(!p) return; $('ventaPrecio').value=(p.enDescuento&&p.precioDescuento)?p.precioDescuento:(p.precio||18900); }
 $('ventaProducto').addEventListener('change', sincronizarPrecioVenta);
 $('btnGuardarCostos').addEventListener('click', function(){ COSTOS={ tela:parseInt(($('costoTela').value||'0').replace(/\D/g,''),10)||0, dtf:parseInt(($('costoDtf').value||'0').replace(/\D/g,''),10)||0, empaque:parseInt(($('costoEmpaque').value||'0').replace(/\D/g,''),10)||0, envio:parseInt(($('costoEnvio').value||'0').replace(/\D/g,''),10)||0 }; guardarVentas('Actualizar costos', 'statusCostos'); });
