@@ -2156,7 +2156,10 @@ var DIAS_SE_VAN = 7;    // «Se van pronto»: piezas cuya fecha «hasta» cae en
 var MIN_SECCION = 4;    // «Se van pronto» y «Recién llegadas» no se muestran con menos piezas que estas
 function inicioOculta(id) { var oc = INICIO.ocultar || {}; return oc[id] === true || (oc[id] === undefined && !!OCULTAS_DEF[id]); }
 // Fecha «hasta» en palabras: «lunes 15 de diciembre»
-function fechaHasta(p) { var d = new Date(p.hasta + 'T12:00:00-06:00'); return isNaN(d) ? '' : d.toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Costa_Rica' }); }
+function fechaHasta(p) {
+  var d = new Date(p.hasta + 'T12:00:00-06:00'), z = 'America/Costa_Rica'; if (isNaN(d)) return '';
+  return d.toLocaleDateString('es-CR', { weekday: 'long', timeZone: z }) + ' ' + d.toLocaleDateString('es-CR', { day: 'numeric', timeZone: z }) + ' de ' + d.toLocaleDateString('es-CR', { month: 'long', timeZone: z });
+}
 function pintarInicio() {
   // ----- Hero -----
   var heroImg = $('heroImg'), fallback = DROP_ACTUAL ? productosDeSub(DROP_ACTUAL.nombre)[0] : VISIBLES[0];
@@ -2262,7 +2265,7 @@ function pintarInicio() {
     $(x[1]).innerHTML = ver ? x[3].map(function (p, i) { return tarjeta(p, i); }).join('') : '';
     if (ver) contarCarril(x[1], x[2]);
   });
-  if (!$('secSeVan').classList.contains('oculto')) { var f0 = fechaHasta(seVan[0]); $('seVanDato').textContent = f0 ? 'La primera se deja de imprimir el ' + f0 : 'Últimos días para pedirlas'; }
+  if (!$('secSeVan').classList.contains('oculto')) { var f0 = fechaHasta(seVan[0]); $('seVanDato').textContent = f0 ? 'La primera se va el ' + f0 : 'Últimos días para pedirlas'; }
   // Ofertas de hoy (después de la selección)
   var ofs = VISIBLES.filter(enOferta).slice(0, 4);
   $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('') + ofertaPanelHTML(ofs);
