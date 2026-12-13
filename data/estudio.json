@@ -1,15 +1,16 @@
 {
   "titulo": "Diseñador gráfico & director creativo",
   "subtitulo": "San José, Costa Rica",
-  "descripcion": "Diseño gráfico, dirección de arte y contenido. Trabajo entre la ilustración, el video y la marca: lo que se ve, lo que se dice y lo que se vende son la misma decisión.",
+  "descripcion": "Hago diseño para redes, identidad de marca, fotografía y reels para negocios que venden por Instagram y WhatsApp. Trabajo por proyecto o de planta.",
+  "disponibilidad": "Disponible para proyectos y tiempo completo",
   "cifras": [
     {
       "n": "12",
       "q": "Años publicando"
     },
     {
-      "n": "1.167",
-      "q": "Piezas publicadas"
+      "n": "1.011",
+      "q": "Piezas para marcas"
     },
     {
       "n": "245",
@@ -18,6 +19,32 @@
     {
       "n": "350K+",
       "q": "Vistas en un solo TikTok"
+    }
+  ],
+  "servicios": [
+    {
+      "icono": "publicacion",
+      "titulo": "Diseño para redes",
+      "texto": "Posts, carruseles, historias y portadas con una línea gráfica que se sostiene.",
+      "filtro": "redes"
+    },
+    {
+      "icono": "pluma",
+      "titulo": "Identidad de marca",
+      "texto": "Logotipo, mascota, paleta y plantillas para que la marca se vea igual en todo.",
+      "filtro": "marca"
+    },
+    {
+      "icono": "camara",
+      "titulo": "Fotografía",
+      "texto": "Producto, comida, espacios y eventos, con revelado y retoque.",
+      "filtro": "foto"
+    },
+    {
+      "icono": "filmadora",
+      "titulo": "Reels y video",
+      "texto": "Edición vertical con ritmo, texto en pantalla y cortes al audio.",
+      "filtro": "video"
     }
   ],
   "bloques": [
@@ -231,6 +258,7 @@
     },
     {
       "tipo": "proyectos",
+      "oculto": true,
       "titulo": "Proyectos personales",
       "etiqueta": "Marca propia y autoría",
       "descripcion": "Identidad, fotografía y dirección de arte hechas para mí.",
@@ -300,11 +328,9 @@
     {
       "tipo": "contacto",
       "titulo": "Hablemos",
+      "acento": "de tu proyecto",
+      "descripcion": "Trabajo por proyecto o de planta. Contame qué necesitás y para cuándo.",
       "enlaces": [
-        {
-          "texto": "CV · PDF de una página",
-          "url": "cv/CV-Arley-Andre-Bolanos.pdf"
-        },
         {
           "texto": "WhatsApp · 6198 4904",
           "url": "https://wa.me/50661984904?text=Hola%20Andre%2C%20vi%20tu%20portafolio%20y%20quiero%20hablar%20de%20un%20proyecto."
@@ -312,6 +338,10 @@
         {
           "texto": "Correo · thisisdiso.info@gmail.com",
           "url": "mailto:thisisdiso.info@gmail.com?subject=Proyecto%20desde%20tu%20portafolio"
+        },
+        {
+          "texto": "CV · PDF de una página",
+          "url": "cv/CV-Arley-Andre-Bolanos.pdf"
         },
         {
           "texto": "Behance · eilgash",

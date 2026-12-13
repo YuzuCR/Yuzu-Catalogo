@@ -9,7 +9,7 @@
 <meta property="og:title" content="Arley Andre — Diseñador gráfico y director creativo">
 <meta property="og:description" content="Diseño para redes, marca, fotografía y video. Todo el trabajo se ve en la misma página.">
 <meta property="og:url" content="https://yuzucr.github.io/Yuzu-Catalogo/estudio.html">
-<meta property="og:image" content="https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f482ae255442189.6aa0711395d32.png">
+<meta property="og:image" content="https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/7df507254988299.6a937d764b8d9.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0b0a">
 <link rel="icon" href="images/icono/estudio.ico" sizes="32x32">
@@ -190,6 +190,14 @@
   .fl b { font: 400 10px/1 var(--fm); opacity: .75; }
   .fl:hover { color: var(--tx); border-color: var(--tx-2); }
   .fl[aria-pressed="true"] { background: var(--tx); color: var(--bg); border-color: var(--tx); }
+  /* «Hecho sin IA» y «Antes de la IA» van primero, con el trazo punteado del sello */
+  .fl.mano { border-style: dashed; color: var(--tx); }
+  .fl.mano[aria-pressed="true"] { border-style: solid; }
+  .fl.ac b { color: var(--ac); opacity: 1; }
+  .fl.ac[aria-pressed="true"] { background: var(--ac); border-color: var(--ac); color: var(--ac-tx); }
+  .fl.ac[aria-pressed="true"] b { color: inherit; }
+  .fl-sep { flex: none; width: 1px; margin: 8px 4px; background: var(--ln); }
+  .filtros { scroll-margin-top: 84px; }
 
   /* Rejilla de proyectos */
   .rej { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(168px, 47vw, 250px); grid-auto-flow: dense; gap: 10px; }
@@ -203,6 +211,9 @@
   .pj-n { position: absolute; left: 12px; top: 12px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(12,11,10,.62); font: 400 9.5px/26px var(--fm); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
   /* El sello «Hecho sin IA» también en la tarjeta: que se vea sin abrir el proyecto (mismo trazo punteado que en la ficha) */
   .pj-s { position: absolute; left: 12px; top: 44px; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px dashed rgba(246,242,234,.72); background: rgba(12,11,10,.5); font: 400 9px/22px var(--fm); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  /* Trabajo de antes de la IA (2017 a 2022): el mismo lugar del sello, en color y con el año */
+  .pj-s.pj-a { border: 0; background: var(--ac); color: var(--ac-tx); line-height: 24px; font-weight: 700; }
+  @media (max-width: 759px) { .pj-s.pj-a { white-space: normal; height: auto; max-width: calc(100% - 58px); padding: 5px 10px; line-height: 1.3; border-radius: 12px; } }
   .pj-ir { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: #f1ece2; color: #17130e; display: grid; place-items: center; transition: transform .5s var(--e), background .3s; }
   .pj:hover .pj-ir { transform: rotate(45deg); background: var(--ac); }
   .pj-m { position: absolute; left: 15px; right: 15px; bottom: 14px; }
@@ -379,6 +390,53 @@
   .luz .cta-n { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font: 400 11px/1 var(--fm); letter-spacing: .12em; color: #a69f92; white-space: nowrap; }
   @media (max-width: 700px) { .luz .ant, .luz .sig { top: auto; bottom: 10px; margin: 0; } .luz .ant { left: 14px; } }
 
+  /* ===== SERVICIOS: qué hago y para quién; cada servicio filtra su trabajo ===== */
+  .srv-sec { padding-top: clamp(64px, 8vw, 112px); }
+  .srv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sv { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 236px; padding: 18px 18px 16px; border-radius: var(--r); border: 1px solid var(--ln); background: var(--bg-2); transition: border-color .35s, transform .5s var(--e); }
+  a.sv:hover { border-color: var(--tx-2); transform: translateY(-3px); }
+  .sv-ic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #1c1916; border: 1px solid rgba(241,236,226,.16); transition: background .35s, border-color .35s; }
+  .sv-ic svg { width: 25px; height: 25px; fill: none; stroke: #f6f2ea; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  a.sv:hover .sv-ic { background: var(--ac); border-color: var(--ac); }
+  [data-tema="hueso"] .sv-ic { background: #17130e; border-color: transparent; }
+  .sv h3 { margin-top: 6px; font: 600 clamp(19px, 1.7vw, 23px)/1.02 var(--fd); font-stretch: 82%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+  .sv p { font-size: 13.5px; line-height: 1.5; color: var(--tx-2); }
+  .sv-n { margin-top: auto; padding-top: 4px; display: inline-flex; align-items: center; gap: 6px; font: 400 10px/1 var(--fm); letter-spacing: .12em; text-transform: uppercase; color: var(--tx); }
+  .sv-n .ic { width: 12px; height: 12px; transition: transform .5s var(--e); }
+  a.sv:hover .sv-n .ic { transform: translateX(4px); }
+  .srv-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; padding: 10px 10px 10px 24px; border-radius: 999px; border: 1px solid var(--ln); background: var(--bg-2); }
+  .srv-cta p { flex: 1 1 260px; font: 600 15.5px/1.3 var(--fd); }
+  .srv-cta .btn { height: 50px; }
+  @media (max-width: 599px) { .sv { min-height: 0; padding: 16px 14px 14px; } .sv p { font-size: 12.5px; } .sv-ic { width: 48px; height: 48px; } .srv-cta { border-radius: var(--r); padding: 18px; } .srv-cta .btn { flex: 1 1 auto; justify-content: space-between; } }
+  @media (min-width: 900px) { .srv { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .sv { padding: 22px 22px 18px; min-height: 270px; } }
+
+  /* ===== HECHO SIN IA: banda con el conteo real, contado de los datos ===== */
+  .sinb { display: grid; gap: 10px; margin-bottom: 18px; padding: 10px; border-radius: clamp(22px, 2.6vw, 30px); border: 1.5px dashed rgba(166,159,146,.55); }
+  .sinb-tx { padding: 12px 10px 6px; }
+  .sinb-tx h3 { margin-top: 12px; font: 600 clamp(32px, 3.8vw, 54px)/.94 var(--fd); font-stretch: 80%; text-transform: uppercase; letter-spacing: -.03em; }
+  .sinb-tx h3 em { font: italic 400 1em/1 var(--fs); text-transform: none; letter-spacing: -.02em; color: var(--ac); }
+  .sinb-tx p { margin-top: 12px; max-width: 46ch; font-size: 14.5px; color: var(--tx-2); }
+  .sinb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sinb-c { display: flex; flex-direction: column; gap: 10px; min-height: 176px; padding: 16px 16px 14px; border-radius: 18px; background: var(--bg-2); border: 1px solid var(--ln-2); transition: transform .5s var(--e), border-color .3s; }
+  .sinb-c:hover { transform: translateY(-2px); border-color: var(--tx-2); }
+  .sinb-n { font: 600 clamp(50px, 6vw, 86px)/.9 var(--fd); font-stretch: 80%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .sinb-n small { font-size: .42em; letter-spacing: 0; color: var(--tx-2); margin-left: 3px; }
+  .sinb-q { font: 400 10.5px/1.4 var(--fm); letter-spacing: .1em; text-transform: uppercase; color: var(--tx-2); }
+  .sinb-ir { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 13.5px/1 var(--fd); }
+  .sinb-ir .ic { width: 13px; height: 13px; transition: transform .5s var(--e); }
+  .sinb-c:hover .sinb-ir .ic { transform: translateX(4px); }
+  .sinb-c.ac { background: var(--ac); color: var(--ac-tx); border-color: transparent; }
+  .sinb-c.ac .sinb-q { color: inherit; opacity: .8; }
+  .chip.ac { background: var(--ac); border-color: var(--ac); color: var(--ac-tx); }
+  @media (min-width: 900px) { .sinb { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding: 12px; } .sinb-tx { padding: 18px 18px 14px; align-self: center; } .sinb-c { min-height: 204px; padding: 20px 20px 18px; } }
+
+  /* Contacto: WhatsApp primero y en color; el titular en dos pesos */
+  .via.wa { background: var(--ac); color: var(--ac-tx); border-color: var(--ac); }
+  .via.wa small { color: inherit; opacity: .75; }
+  .via.wa .o { background: var(--ac-tx); color: var(--ac); }
+  .cta .t2 em { display: block; font-size: .5em; margin-top: .1em; }
+  @media (min-width: 760px) { .vias { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
   .cargando { padding: 46vh 18px 40vh; text-align: center; color: var(--tx-2); font: 400 11px/1 var(--fm); letter-spacing: .14em; text-transform: uppercase; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -400,6 +458,7 @@
       <span class="mn">Arley Andre<small>Estudio</small></span>
     </a>
     <nav class="pill nav-links" aria-label="Secciones">
+      <a href="#servicios" data-sec="servicios">Servicios</a>
       <a href="#trabajo" data-sec="trabajo">Trabajo</a>
       <a href="#reels" data-sec="reels">Video</a>
       <a href="#ia" data-sec="ia" style="display:none">Con IA</a>
@@ -422,6 +481,7 @@
 </main>
 
 <nav class="muelle" aria-label="Secciones">
+  <a href="#servicios" data-sec="servicios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Servicios</a>
   <a href="#trabajo" data-sec="trabajo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Trabajo</a>
   <a href="#reels" data-sec="reels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.500z"/></svg>Video</a>
   <a href="#ia" data-sec="ia" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>IA</a>
@@ -512,7 +572,12 @@
       calendario: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
       plantilla: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 9v12"/>',
       rayo: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
-      celular: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/>'
+      celular: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/>',
+      // Servicios
+      publicacion: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="8.6" y="6" width="6.8" height="6.8" rx="1"/><path d="M8.6 15.6h6.8M8.6 18.2h4"/>',
+      pluma: '<path d="M12 2.8l5.6 6.6L12 21.2 6.4 9.4 12 2.8z"/><path d="M12 2.8v6.6"/><circle cx="12" cy="11.2" r="1.8"/>',
+      camara: '<path d="M3.5 8.5h3.6l1.7-2.6h6.4l1.7 2.6h3.6v10.6h-17z"/><circle cx="12" cy="13.6" r="3.5"/>',
+      filmadora: '<rect x="2.8" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.8 10.6l5.4-3.1v9l-5.4-3.1"/>'
     };
     var o = {};
     Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>'; });
@@ -570,6 +635,9 @@
         c: (p.c || []).filter(function (c) { return CAT[c]; }),
         d: String(p.d || ''),
         k: String(p.k || ''),
+        y: limpiaAnio(p.y),                                     // año del trabajo, si se sabe
+        pub: /^\d{4}-\d{2}$/.test(p.pub || '') ? p.pub : '',     // mes en que salió en Behance
+        antes: p.antes === true,                                // ya estaba publicado en 2022 aunque no se sepa el año
         t: (p.t || []).map(String),
         cl: dir(p.cl),
         f: (p.f || []).filter(function (x) { return x && /^images\/estudio\/[\w\/.-]+\.(jpe?g|png|webp)$/i.test(String(x[0])); }).map(function (x) { return [String(x[0]), +x[1] || 900, +x[2] || 1200, String(x[3] || '')]; }),
@@ -580,16 +648,29 @@
     B.dest = (b.dest || []).filter(function (x) { return x && B.p[x[0]]; });
     B.reels = (b.reels || []).filter(function (x) { return x && B.p[x[0]] && RX_VIDEO.test(x[1]); });
   }
+  function limpiaAnio(a) { return String(a == null ? '' : a).replace(/[^0-9–-]/g, '').slice(0, 9); }
+  // «Antes de la IA» = trabajo de 2017 a 2022. Con año, se decide por el año; sin año, solo si los datos prueban que ya estaba publicado en 2022.
+  function antesDeIA(anio, bandera) {
+    var a = String(anio || '').match(/\d{4}/g);
+    if (a) { var max = Math.max.apply(null, a.map(Number)); return max >= 2017 && max <= 2022; }
+    return !!bandera;
+  }
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+  function mesAnio(p) { var m = /^(\d{4})-(\d{2})$/.exec(p || ''); return m ? MESES[+m[2] - 1] + ' de ' + m[1] : ''; }
   function prepararProyectos(d) {
     var n = 0;
     (d.bloques || []).forEach(function (bl) {
-      if ((bl.tipo || 'texto') !== 'proyectos') return;
+      // Un bloque con "oculto": true queda guardado en los datos pero no sale en la página (hoy: «Proyectos personales»).
+      if ((bl.tipo || 'texto') !== 'proyectos' || bl.oculto === true) return;
       (bl.proyectos || []).forEach(function (p) {
         if (!p || !p.titulo) return;
         var m = /behance\.net\/gallery\/(\d+)/.exec(p.enlace || '');
         var bid = m ? m[1] : '';
         var b = bid && B.p[bid] ? B.p[bid] : null;
         var pr = { t: String(p.titulo), k: String(p.descripcion || ''), enlace: dir(p.enlace), imagen: p.imagen, tipo: String(p.tipo || ''), sinIA: !!p.sinIA, stats: dir(p.estadistica), bid: bid, b: b, bloque: n, cats: b ? b.c : [], clase: '', orden: 100 + proys.length };
+        pr.anio = limpiaAnio(p.anio) || (b ? b.y : '');
+        pr.pub = b ? b.pub : '';
+        pr.antes = antesDeIA(pr.anio, b && b.antes);
         pr.slug = b ? b.s : aSlug(pr.t);
         while (porSlug[pr.slug]) pr.slug += '-2';
         porSlug[pr.slug] = pr;
@@ -635,8 +716,10 @@
 
   function htmlCima(d, wa, cv) {
     var tt = partirTitulo(d.titulo);
+    // Etiqueta de disponibilidad: sale de los datos ("disponibilidad"); si falta, la de siempre.
+    var disp = typeof d.disponibilidad === 'string' && d.disponibilidad.trim() ? d.disponibilidad.trim() : 'Disponible para proyectos y tiempo completo';
     var h = '<section class="cima"><div class="w cima-g"><div>';
-    h += '<p class="vivo"><b><i></i>Disponible para proyectos y tiempo completo</b>' + (d.subtitulo ? '<span class="pt"></span><span>' + esc(d.subtitulo) + '</span>' : '') + '<span class="pt"></span><span id="hora"></span></p>';
+    h += '<p class="vivo"><b><i></i>' + esc(disp) + '</b>' + (d.subtitulo ? '<span class="pt"></span><span>' + esc(d.subtitulo) + '</span>' : '') + '<span class="pt"></span><span id="hora"></span></p>';
     h += '<h1 class="t1"><span class="a">' + esc(tt[0]) + '</span>';
     if (tt[1]) h += '<span class="b"><span class="sel" id="sel">' + esc(tt[1]) + '<i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i><b class="dim" id="dim" aria-hidden="true"></b><span class="cur" aria-hidden="true">' + I.cursor + '<em>Arley</em></span></span></span>';
     h += '</h1>';
@@ -654,6 +737,40 @@
     return h + '</section>';
   }
 
+  // Servicios: cuatro íconos de trazo blanco en círculo; cada uno lleva a su trabajo ya filtrado.
+  function htmlServicios(d, wa, mail) {
+    var sv = (d.servicios || []).filter(function (s) { return s && s.titulo; }).slice(0, 4);
+    if (!sv.length) return '';
+    var con = {};
+    proys.forEach(function (p) { p.cats.forEach(function (c) { con[c] = (con[c] || 0) + 1; }); });
+    var h = '<section class="sec srv-sec" id="servicios"><div class="w">';
+    h += '<div class="sec-h rv"><div><span class="eti">Servicios</span><h2 class="t2">Lo que hago <em>por tu marca</em></h2></div>';
+    h += '<p>Para negocios, marcas y agencias que venden por redes y WhatsApp. Tocá un servicio y te muestro solo ese trabajo.</p></div><div class="srv">';
+    sv.forEach(function (s) {
+      var f = CAT[s.filtro] && con[s.filtro] ? s.filtro : '';
+      var cuerpo = '<span class="sv-ic">' + (ICONOS[s.icono] || ICONOS.capas) + '</span><h3>' + esc(s.titulo) + '</h3>' + (s.texto ? '<p>' + esc(s.texto) + '</p>' : '');
+      if (f) h += '<a class="sv rv" href="#trabajo" data-ir-f="' + f + '">' + cuerpo + '<span class="sv-n">Ver ' + plural(con[f], 'proyecto', 'proyectos') + ' ' + I.der + '</span></a>';
+      else h += '<div class="sv rv">' + cuerpo + '</div>';
+    });
+    h += '</div>';
+    if (wa || mail) {
+      h += '<div class="srv-cta rv"><p>¿Tenés un proyecto o una vacante? Escribime y lo vemos.</p>';
+      if (wa) h += '<a class="btn p" href="' + esc(wa) + '"' + externo(wa) + '>WhatsApp <span class="o">' + I.ne + '</span></a>';
+      if (mail) h += '<a class="btn" href="' + esc(mail) + '">Correo <span class="o">' + I.ne + '</span></a>';
+      h += '</div>';
+    }
+    return h + '</div></section>';
+  }
+
+  // Banda «Hecho sin IA»: los números salen de los datos (sello sinIA y año de cada proyecto), no se escriben a mano.
+  function htmlManos(nSin, nAntes) {
+    var h = '<div class="sinb rv"><div class="sinb-tx"><span class="eti">Cómo trabajo</span><h3>Hecho <em>sin IA</em></h3>';
+    h += '<p>' + nSin + ' de ' + proys.length + ' proyectos llevan el sello «Hecho sin IA»' + (nAntes ? ' y ' + nAntes + ' son de antes de la IA, de 2017 a 2022' : '') + '. El sello va en cada tarjeta.</p></div><div class="sinb-g">';
+    if (nSin) h += '<a class="sinb-c" href="#trabajo" data-ir-f="sinia"><span class="sinb-n">' + nSin + '<small>/' + proys.length + '</small></span><span class="sinb-q">Proyectos hechos sin IA</span><span class="sinb-ir">' + (nSin === 1 ? 'Verlo' : 'Ver los ' + nSin) + ' ' + I.der + '</span></a>';
+    if (nAntes) h += '<a class="sinb-c ac" href="#trabajo" data-ir-f="antes"><span class="sinb-n">' + nAntes + '</span><span class="sinb-q">De antes de la IA · 2017 a 2022</span><span class="sinb-ir">' + (nAntes === 1 ? 'Verlo' : 'Ver los ' + nAntes) + ' ' + I.der + '</span></a>';
+    return h + '</div></div>';
+  }
+
   function htmlMarcas() {
     var m = proys.filter(function (p) { return p.bloque === 0; }).slice().sort(function (a, b) { return a.orden - b.orden; });
     if (m.length < 6) return '';
@@ -663,25 +780,32 @@
 
   function htmlTrabajo() {
     if (!proys.length) return '';
-    var con = {};
-    proys.forEach(function (p) { p.cats.forEach(function (c) { con[c] = (con[c] || 0) + 1; }); });
+    var con = {}, nSin = 0, nAntes = 0;
+    proys.forEach(function (p) { p.cats.forEach(function (c) { con[c] = (con[c] || 0) + 1; }); if (p.sinIA) nSin++; if (p.antes) nAntes++; });
     var h = '<section class="sec" id="trabajo"><div class="w">';
     h += '<div class="sec-h rv"><div><span class="eti">Portafolio</span><h2 class="t2">Trabajo <em>por proyecto</em></h2></div>';
     h += '<p>' + plural(proys.length, 'proyecto', 'proyectos') + (totalI ? ', ' + plural(totalI, 'pieza', 'piezas') : '') + (totalV ? ' y ' + plural(totalV, 'video', 'videos') : '') + '. Abrí cualquiera: todo se ve aquí mismo, sin salir de la página.</p></div>';
+    if (nSin || nAntes) h += htmlManos(nSin, nAntes);
     var cs = ORDEN_CAT.filter(function (c) { return con[c]; });
-    if (cs.length > 1) {
-      h += '<div class="filtros" role="group" aria-label="Filtrar proyectos por tipo"><button class="fl" type="button" data-f="" aria-pressed="true">Todo <b>' + proys.length + '</b></button>';
-      cs.forEach(function (c) { h += '<button class="fl" type="button" data-f="' + c + '" aria-pressed="false">' + CAT[c] + ' <b>' + con[c] + '</b></button>'; });
+    if (cs.length > 1 || nSin || nAntes) {
+      h += '<div class="filtros" role="group" aria-label="Filtrar proyectos"><button class="fl" type="button" data-f="" aria-pressed="true">Todo <b>' + proys.length + '</b></button>';
+      if (nSin) h += '<button class="fl mano" type="button" data-f="sinia" aria-pressed="false">Hecho sin IA <b>' + nSin + '</b></button>';
+      if (nAntes) h += '<button class="fl mano ac" type="button" data-f="antes" aria-pressed="false">Antes de la IA <b>' + nAntes + '</b></button>';
+      if ((nSin || nAntes) && cs.length > 1) h += '<span class="fl-sep" aria-hidden="true"></span>';
+      if (cs.length > 1) cs.forEach(function (c) { h += '<button class="fl" type="button" data-f="' + c + '" aria-pressed="false">' + CAT[c] + ' <b>' + con[c] + '</b></button>'; });
       h += '</div>';
     }
     h += '<div class="rej" id="rej">';
     proys.forEach(function (pr, k) {
       var pt = portada(pr, pr.clase.indexOf('g2') >= 0 ? (CHICO ? 'm' : 'g') : (CHICO ? 'c' : 'm'));
       var href = pr.b ? '#/p/' + pr.slug : pr.enlace;
-      h += '<a class="pj ' + pr.clase + '" href="' + esc(href || '#trabajo') + '"' + (pr.b ? ' data-slug="' + esc(pr.slug) + '"' : externo(href)) + ' data-cat="' + pr.cats.join(' ') + '">';
+      var marcas = pr.cats.concat(pr.sinIA ? ['sinia'] : [], pr.antes ? ['antes'] : []).join(' ');
+      h += '<a class="pj ' + pr.clase + '" href="' + esc(href || '#trabajo') + '"' + (pr.b ? ' data-slug="' + esc(pr.slug) + '"' : externo(href)) + ' data-cat="' + marcas + '">';
       if (pt.src) h += '<img src="' + esc(pt.src) + '"' + (pt.resp ? ' data-resp="' + esc(pt.resp) + '"' : '') + ' alt="" loading="' + (k < 4 ? 'eager' : 'lazy') + '" decoding="async">';
-      h += '<span class="pj-n">' + esc(cuenta(pr)) + '</span>' + (pr.sinIA ? '<span class="pj-s">Hecho sin IA</span>' : '') + '<span class="pj-ir">' + I.ne + '</span>';
-      h += '<span class="pj-m"><span class="pj-t">' + esc(pr.t) + '</span><span class="pj-k">' + esc(etiquetaCats(pr)) + '</span></span></a>';
+      // Antes de la IA (2017 a 2022) lleva su año en color; el resto del trabajo sin IA, el sello punteado.
+      var sello = pr.antes ? '<span class="pj-s pj-a">Antes de la IA' + (pr.anio ? ' · ' + esc(pr.anio) : '') + '</span>' : (pr.sinIA ? '<span class="pj-s">Hecho sin IA</span>' : '');
+      h += '<span class="pj-n">' + esc(cuenta(pr)) + '</span>' + sello + '<span class="pj-ir">' + I.ne + '</span>';
+      h += '<span class="pj-m"><span class="pj-t">' + esc(pr.t) + '</span><span class="pj-k">' + esc(etiquetaCats(pr) + (pr.anio && !pr.antes ? ' · ' + pr.anio : '')) + '</span></span></a>';
     });
     h += '</div></div></section>';
     return h;
@@ -763,23 +887,24 @@
 
   function htmlContacto(bl) {
     var en = (bl.enlaces || []).filter(function (e) { return e && e.texto && dir(e.url); });
-    var h = '<section class="sec" id="contacto"><div class="w"><div class="cta rv"><span class="eti">Contacto</span><h2 class="t2">' + esc(bl.titulo || 'Hablemos') + '</h2>';
-    h += '<p>Contame qué necesitás y para cuándo.</p><div class="vias">';
+    var h = '<section class="sec" id="contacto"><div class="w"><div class="cta rv"><span class="eti">Contacto</span><h2 class="t2">' + esc(bl.titulo || 'Hablemos') + (bl.acento ? ' <em>' + esc(bl.acento) + '</em>' : '') + '</h2>';
+    h += '<p>' + esc(bl.descripcion || 'Contame qué necesitás y para cuándo.') + '</p><div class="vias">';
     en.forEach(function (e) {
       var u = dir(e.url), p = String(e.texto).split(/\s+·\s+/);
-      h += '<a class="via" href="' + esc(u) + '"' + (/\.pdf(\?|$)/i.test(u) ? ' target="_blank" rel="noopener"' : externo(u)) + '><span><small>' + esc(p.length > 1 ? p[0] : 'Enlace') + '</small><strong>' + esc(p.length > 1 ? p.slice(1).join(' · ') : p[0]) + '</strong></span><span class="o">' + I.ne + '</span></a>';
+      h += '<a class="via' + (/wa\.me|whatsapp/i.test(u) ? ' wa' : '') + '" href="' + esc(u) + '"' + (/\.pdf(\?|$)/i.test(u) ? ' target="_blank" rel="noopener"' : externo(u)) + '><span><small>' + esc(p.length > 1 ? p[0] : 'Enlace') + '</small><strong>' + esc(p.length > 1 ? p.slice(1).join(' · ') : p[0]) + '</strong></span><span class="o">' + I.ne + '</span></a>';
     });
     return h + '</div></div></div></section>';
   }
 
   function pintar(d) {
     proys.forEach(function (p) { if (p.b) { totalI += p.b.i.length; totalV += p.b.v.length; } });
-    var contacto = (d.bloques || []).filter(function (b) { return b.tipo === 'contacto'; })[0];
-    var wa = '', cv = '';
-    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); if (!cv && /\.pdf(\?|$)/i.test(e.url || '')) cv = dir(e.url); });
-    var h = htmlCima(d, wa, cv) + htmlMarcas();
+    var bloques = (d.bloques || []).filter(function (b) { return b && b.oculto !== true; });
+    var contacto = bloques.filter(function (b) { return b.tipo === 'contacto'; })[0];
+    var wa = '', cv = '', mail = '';
+    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); if (!cv && /\.pdf(\?|$)/i.test(e.url || '')) cv = dir(e.url); if (!mail && /^mailto:/i.test(e.url || '')) mail = dir(e.url); });
+    var h = htmlCima(d, wa, cv) + htmlServicios(d, wa, mail) + htmlMarcas();
     var hechoTrabajo = false;
-    (d.bloques || []).forEach(function (bl) {
+    bloques.forEach(function (bl) {
       var t = bl.tipo || 'texto';
       if (t === 'proyectos') { if (!hechoTrabajo) { h += htmlTrabajo() + htmlVideo(); hechoTrabajo = true; } }
       else if (t === 'casos') h += htmlCasos(bl);
@@ -788,7 +913,7 @@
     });
     h += '<footer><div class="w"><div class="pie-marca" aria-hidden="true">Arley Andre</div><div class="pie-fila"><span>Arley Andre · Estudio de diseño · ' + esc(d.subtitulo || 'San José, Costa Rica') + '</span><span><a href="https://www.behance.net/eilgash" target="_blank" rel="noopener">Behance</a> &nbsp;·&nbsp; <a href="index.html">Tienda Yuzu</a></span></div></div></footer>';
     main.innerHTML = h;
-    ['trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var hay = !!document.getElementById(id); $$('[data-sec="' + id + '"]').forEach(function (a) { a.style.display = hay ? '' : 'none'; }); });
+    ['servicios', 'trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var hay = !!document.getElementById(id); $$('[data-sec="' + id + '"]').forEach(function (a) { a.style.display = hay ? '' : 'none'; }); });
   }
 
   // ============================================================
@@ -871,13 +996,22 @@
   function filtros() {
     var rej = $('#rej');
     if (!rej) return;
-    $$('.fl').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var f = b.getAttribute('data-f');
-        $$('.fl').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        rej.classList.toggle('filt', !!f);
-        $$('.pj', rej).forEach(function (el) { el.classList.toggle('fuera', !!f && (' ' + el.getAttribute('data-cat') + ' ').indexOf(' ' + f + ' ') < 0); });
-      });
+    var poner = function (f) {
+      var hay = false;
+      $$('.filtros .fl').forEach(function (x) { var on = x.getAttribute('data-f') === f; if (on) hay = true; x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      if (!hay) { f = ''; var t = $('.filtros .fl[data-f=""]'); if (t) t.setAttribute('aria-pressed', 'true'); }
+      rej.classList.toggle('filt', !!f);
+      $$('.pj', rej).forEach(function (el) { el.classList.toggle('fuera', !!f && (' ' + el.getAttribute('data-cat') + ' ').indexOf(' ' + f + ' ') < 0); });
+    };
+    $$('.filtros .fl').forEach(function (b) { b.addEventListener('click', function () { poner(b.getAttribute('data-f')); }); });
+    // Servicios y banda «Hecho sin IA»: llevan al trabajo con el filtro ya puesto.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('[data-ir-f]') : null;
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      poner(a.getAttribute('data-ir-f'));
+      var fl = $('.filtros') || rej;
+      fl.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
     });
   }
 
@@ -966,7 +1100,7 @@
     var ojo = new IntersectionObserver(function (ents) {
       ents.forEach(function (e) { if (e.isIntersecting) $$('[data-sec]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-sec') === e.target.id); }); });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) ojo.observe(el); });
+    ['servicios', 'trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) ojo.observe(el); });
     var cima = $('.cima');
     if (cima) new IntersectionObserver(function (es) { if (es[0].isIntersecting) $$('[data-sec]').forEach(function (a) { a.classList.remove('on'); }); }, { rootMargin: '-45% 0px -50% 0px' }).observe(cima);
   }
@@ -1031,8 +1165,11 @@
       var cats = pr.cats.map(function (c) { return CAT[c]; }).join(' · ');
       var tt = pr.t.split(/\s+·\s+/);
       var h = '<div class="w f-h"><div><span class="eti">' + esc(cats || 'Proyecto') + '</span><h2 class="f-t" id="fichaT">' + esc(tt[0]) + (tt[1] ? ' <em>' + esc(oracion(tt.slice(1).join(' · '))) + '</em>' : '') + '</h2><div class="f-chips">';
+      if (pr.antes) h += '<span class="chip ac">Antes de la IA' + (pr.anio ? ' · ' + esc(pr.anio) : '') + '</span>';
+      else if (pr.anio) h += '<span class="chip">' + esc(pr.anio) + '</span>';
       b.t.forEach(function (t) { h += '<span class="chip">' + esc(t) + '</span>'; });
       if (pr.sinIA) h += '<span class="chip mano">Hecho sin IA</span>';
+      if (pr.antes && !pr.anio && pr.pub) h += '<span class="chip">En Behance desde ' + esc(mesAnio(pr.pub)) + '</span>';
       if (b.cl) h += '<a class="chip" href="' + esc(b.cl) + '" target="_blank" rel="noopener">Cliente · ' + esc(nombreCliente(b.cl)) + ' ' + I.ne + '</a>';
       h += '</div></div><div class="f-d">' + parrafos(b.d || pr.k) + '</div></div>';
       h += '<div class="f-tabs"><div class="w"><div class="gr" role="group" aria-label="Material del proyecto">';
@@ -1174,7 +1311,7 @@
   // ============================================================
   var TITULO = document.title;
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
-  Promise.all([json('data/estudio.json?t=' + Date.now()), json('data/behance.json?v=3').catch(function () { return null; })])
+  Promise.all([json('data/estudio.json?t=' + Date.now()), json('data/behance.json?v=4').catch(function () { return null; })])
     .then(function (r) {
       prepararBehance(r[1]);
       prepararProyectos(r[0] || {});
