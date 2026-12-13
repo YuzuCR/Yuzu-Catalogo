@@ -162,6 +162,10 @@
   .cf:last-child { background: var(--ac); color: var(--ac-tx); border-color: transparent; }
   .cf:last-child .q { color: inherit; opacity: .78; }
   @media (min-width: 860px) { .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .cf { min-height: 150px; padding: 22px 24px 20px; } }
+  /* Cinco cifras: en el celular la última ocupa el ancho; en tableta, los dos años arriba y el volumen abajo; en escritorio, una sola fila */
+  .cifras.c5 .cf:last-child { grid-column: span 2; }
+  @media (min-width: 860px) { .cifras.c5 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .cifras.c5 .cf, .cifras.c5 .cf:last-child { grid-column: span 2; } .cifras.c5 .cf:nth-child(-n+2) { grid-column: span 3; } }
+  @media (min-width: 1200px) { .cifras.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cifras.c5 .cf, .cifras.c5 .cf:last-child, .cifras.c5 .cf:nth-child(-n+2) { grid-column: auto; } .cifras.c5 .cf .n { font-size: clamp(38px, 4.2vw, 62px); } }
 
   /* Cinta de marcas */
   .marcas { margin-top: clamp(40px, 6vw, 76px); border-block: 1px solid var(--ln); padding: 20px 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -730,8 +734,9 @@
     h += '</div></div>';
     h += '<div class="cols" id="cols" aria-hidden="true"></div></div>';
     if (d.cifras && d.cifras.length) {
-      h += '<div class="w"><div class="cifras">';
-      d.cifras.slice(0, 4).forEach(function (c) { h += '<div class="cf rv"><div class="n" data-n="' + esc(c.n) + '">' + esc(c.n) + '</div><div class="q">' + esc(c.q) + '</div></div>'; });
+      var cf = d.cifras.slice(0, 5);   // hasta 5: con 5, los años van juntos y el volumen debajo
+      h += '<div class="w"><div class="cifras' + (cf.length === 5 ? ' c5' : '') + '">';
+      cf.forEach(function (c) { h += '<div class="cf rv"><div class="n" data-n="' + esc(c.n) + '">' + esc(c.n) + '</div><div class="q">' + esc(c.q) + '</div></div>'; });
       h += '</div></div>';
     }
     return h + '</section>';
