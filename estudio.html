@@ -264,7 +264,7 @@
     .flechas { display: none; }
   }
 
-  /* ===== CONSTRUYO CON IA (casos) ===== */
+  /* ===== VIBE CODING (casos) ===== */
   .vc-p0 { max-width: 62ch; color: var(--tx-2); margin-bottom: 12px; }
   .vc { display: grid; gap: 14px; margin-top: 26px; }
   .vc-l { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad); }
@@ -301,6 +301,17 @@
   .captura img { width: 100%; height: auto; }
   .captura figcaption { font: 400 10px/1.3 var(--fm); letter-spacing: .12em; text-transform: uppercase; color: #a39d90; padding: 12px 16px; }
   @media (min-width: 760px) { .zona { grid-template-columns: repeat(4, minmax(0, 1fr)); } .capturas { grid-template-columns: 1.4fr 1fr; } .capturas .captura:first-child { grid-row: span 2; } }
+  .vc-met { margin-top: clamp(44px, 6vw, 80px); }
+  .vc-st { font: 600 clamp(26px, 3.2vw, 42px)/.95 var(--fd); font-stretch: 80%; text-transform: uppercase; letter-spacing: -.03em; text-wrap: balance; margin-bottom: 12px; }
+  .vc-met .zona { margin-top: 20px; }
+  .vc-cta { margin-top: clamp(14px, 2vw, 22px); border-radius: clamp(22px, 2.6vw, 32px); background: var(--inv); color: var(--inv-tx); padding: clamp(22px, 3.6vw, 48px); display: grid; gap: 14px; }
+  .vc-cta h3 { font: 600 clamp(28px, 3.6vw, 50px)/.95 var(--fd); font-stretch: 80%; text-transform: uppercase; letter-spacing: -.03em; text-wrap: balance; max-width: 20ch; }
+  .vc-cta p { max-width: 62ch; font-size: 15px; line-height: 1.5; opacity: .8; }
+  .vc-cta .vc-en { margin-top: 4px; }
+  .vc-cta a.chip { color: var(--inv-tx); border-color: currentColor; }
+  .vc-cta a.chip:hover { background: var(--inv-tx); color: var(--inv); }
+  @media (max-width: 559px) { .vc-met .zona { grid-template-columns: 1fr; } .vc-met .bento.ancho { grid-column: auto; } .vc-met .bento { min-height: 0; } .vc-met .bento h4 { margin-top: 8px; } }
+  @media (min-width: 900px) { .vc-cta { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); align-items: end; } .vc-cta h3 { grid-row: span 2; align-self: start; } .vc-cta .vc-en { margin-top: 0; } }
   @media (min-width: 900px) { .vc-top { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 30px; align-items: start; } }
   @media (min-width: 1100px) { .vc { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; } .vc-l { flex-direction: column; position: sticky; top: 76px; overflow: visible; margin: 0; padding: 0; } .vc-b { min-width: 0; } .vc-b:hover { transform: translateX(4px); } }
 
@@ -465,7 +476,7 @@
       <a href="#servicios" data-sec="servicios">Servicios</a>
       <a href="#trabajo" data-sec="trabajo">Trabajo</a>
       <a href="#reels" data-sec="reels">Video</a>
-      <a href="#ia" data-sec="ia" style="display:none">Con IA</a>
+      <a href="#ia" data-sec="ia" style="display:none">Vibe coding</a>
       <a href="#contacto" data-sec="contacto">Contacto</a>
     </nav>
     <div class="pill nav-acc">
@@ -488,7 +499,7 @@
   <a href="#servicios" data-sec="servicios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Servicios</a>
   <a href="#trabajo" data-sec="trabajo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Trabajo</a>
   <a href="#reels" data-sec="reels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.500z"/></svg>Video</a>
-  <a href="#ia" data-sec="ia" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>IA</a>
+  <a href="#ia" data-sec="ia" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>Vibe</a>
   <a href="#contacto" data-sec="contacto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>Contacto</a>
 </nav>
 
@@ -851,7 +862,20 @@
       });
       h += '</div><div class="vc-p" id="vcp" role="tabpanel" aria-labelledby="vcb0" tabindex="0"></div></div>';
     }
+    // Cómo trabajo con Claude (cuadros) y la invitación a construir algo juntos
+    var met = (bl.metodo || []).filter(function (z) { return z && z.titulo; });
+    if (met.length) h += '<div class="vc-met rv">' + (bl.metodoTitulo ? '<h3 class="vc-st">' + esc(bl.metodoTitulo) + '</h3>' : '') + (bl.metodoTexto ? '<p class="vc-p0">' + esc(bl.metodoTexto) + '</p>' : '') + '<div class="zona">' + met.map(bento).join('') + '</div></div>';
+    var sv = bl.servicio;
+    if (sv && sv.titulo) h += '<div class="vc-cta rv"><h3>' + esc(sv.titulo) + '</h3>' + (sv.texto ? '<p>' + esc(sv.texto) + '</p>' : '') + chips(sv.enlaces) + '</div>';
     return h + '</div></section>';
+  }
+  function bento(z) {
+    var col = /^#[0-9a-f]{3,8}$/i.test(z.color || '') ? z.color : '#1f2420';
+    return '<div class="bento' + (z.ancho ? ' ancho' : '') + '" style="--c:' + col + '">' + (ICONOS[z.icono] || '') + '<h4>' + esc(z.titulo || '') + '</h4>' + (z.texto ? '<p>' + esc(z.texto) + '</p>' : '') + '</div>';
+  }
+  function chips(lista) {
+    var en = (lista || []).filter(function (e) { return e && e.texto && dir(e.url); });
+    return en.length ? '<div class="vc-en">' + en.map(function (e) { var u = dir(e.url); return '<a class="chip" href="' + esc(u) + '"' + externo(u) + '>' + esc(e.texto) + ' ' + I.ne + '</a>'; }).join('') + '</div>' : '';
   }
   function htmlCaso(c) {
     var n = Math.max(0, Math.min(3, parseInt(c.nivel, 10) || 0));
@@ -868,14 +892,7 @@
     if (c.herramientas) h += '<div class="con">Hecho con ' + esc(c.herramientas) + '</div>';
     if (en.length) h += '<div class="vc-en">' + en.map(function (e) { var u = dir(e.url); return '<a class="chip" href="' + esc(u) + '"' + externo(u) + '>' + esc(e.texto) + ' ' + I.ne + '</a>'; }).join('') + '</div>';
     h += '</div></div>';
-    if ((c.zona || []).length) {
-      h += '<div class="zona">';
-      c.zona.forEach(function (z) {
-        var col = /^#[0-9a-f]{3,8}$/i.test(z.color || '') ? z.color : '#1f2420';
-        h += '<div class="bento' + (z.ancho ? ' ancho' : '') + '" style="--c:' + col + '">' + (ICONOS[z.icono] || '') + '<h4>' + esc(z.titulo || '') + '</h4>' + (z.texto ? '<p>' + esc(z.texto) + '</p>' : '') + '</div>';
-      });
-      h += '</div>';
-    }
+    if ((c.zona || []).length) h += '<div class="zona">' + c.zona.map(bento).join('') + '</div>';
     var caps = (c.capturas || []).filter(function (k) { return k && dir(k.imagen); });
     if (caps.length) h += '<div class="capturas">' + caps.map(function (k) { return '<figure class="captura"><img src="' + esc(dir(k.imagen)) + '" alt="' + esc(k.alt || k.texto || '') + '" loading="lazy" decoding="async">' + (k.texto ? '<figcaption>' + esc(k.texto) + '</figcaption>' : '') + '</figure>'; }).join('') + '</div>';
     return h;
