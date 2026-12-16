@@ -193,7 +193,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -255,7 +255,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -306,7 +306,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -361,7 +361,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -422,7 +422,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -471,7 +471,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -529,7 +529,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -591,7 +591,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -652,7 +652,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -710,7 +710,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -775,7 +775,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -845,7 +845,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -901,7 +901,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -959,7 +959,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -1008,7 +1008,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -1065,7 +1065,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1135,7 +1135,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1184,7 +1184,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1233,7 +1233,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1283,7 +1283,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1346,7 +1346,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1393,7 +1393,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1449,7 +1449,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1505,7 +1505,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1554,7 +1554,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1603,7 +1603,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1653,7 +1653,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1706,7 +1706,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1760,7 +1760,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1816,7 +1816,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1865,7 +1865,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1914,7 +1914,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -1965,7 +1965,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -2018,7 +2018,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2095,7 +2095,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2151,7 +2151,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Blanco",
     "vivo": true
@@ -2206,7 +2206,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2257,7 +2257,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2316,7 +2316,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2373,7 +2373,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2426,7 +2426,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2479,7 +2479,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2532,7 +2532,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2586,7 +2586,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2644,7 +2644,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2703,7 +2703,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2752,7 +2752,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2804,7 +2804,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2858,7 +2858,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2912,7 +2912,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -2961,7 +2961,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3008,7 +3008,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3055,7 +3055,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3101,7 +3101,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3152,7 +3152,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3196,7 +3196,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3243,7 +3243,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3291,7 +3291,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3348,7 +3348,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3397,7 +3397,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3455,7 +3455,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3514,7 +3514,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3558,7 +3558,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3609,7 +3609,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3660,7 +3660,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3711,7 +3711,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3762,7 +3762,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3813,7 +3813,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3864,7 +3864,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3915,7 +3915,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -3968,7 +3968,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -4019,7 +4019,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -4070,7 +4070,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -4121,7 +4121,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -4163,7 +4163,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4208,7 +4208,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4253,7 +4253,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4298,7 +4298,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4343,7 +4343,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4388,7 +4388,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4433,7 +4433,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4490,7 +4490,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4547,7 +4547,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4604,7 +4604,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4661,7 +4661,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4718,7 +4718,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4775,7 +4775,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Basics"
@@ -4817,7 +4817,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4859,7 +4859,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4901,7 +4901,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4943,7 +4943,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -4985,7 +4985,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5027,7 +5027,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5069,7 +5069,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5111,7 +5111,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5153,7 +5153,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5195,7 +5195,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5237,7 +5237,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5279,7 +5279,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5321,7 +5321,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5363,7 +5363,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5405,7 +5405,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5447,7 +5447,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5489,7 +5489,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "colecciones": [
       "Manga"
@@ -5541,7 +5541,7 @@
         }
       }
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "portada": "Negro",
     "vivo": true
@@ -13107,7 +13107,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -24577,7 +24577,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -30458,7 +30458,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "colecciones": [
       "Basics"
@@ -32604,7 +32604,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32654,7 +32654,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32704,7 +32704,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32754,7 +32754,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32804,7 +32804,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32854,7 +32854,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -32904,7 +32904,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33004,7 +33004,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33054,7 +33054,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33104,7 +33104,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33154,7 +33154,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33204,7 +33204,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33254,7 +33254,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33304,7 +33304,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33354,7 +33354,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33404,7 +33404,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33454,7 +33454,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33504,7 +33504,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33554,7 +33554,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33604,7 +33604,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33654,7 +33654,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33704,7 +33704,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33754,7 +33754,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33804,7 +33804,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33854,7 +33854,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -33904,7 +33904,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -35097,7 +35097,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "vivo": true
   },
@@ -35913,7 +35913,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "vivo": true
   },
@@ -36732,8 +36732,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -36783,8 +36783,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -36834,8 +36834,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -36885,8 +36885,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -36936,8 +36936,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -36987,8 +36987,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -37038,8 +37038,8 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
-    "oculto": true,
+    "destacado": true,
+    "oculto": false,
     "vivo": true,
     "colecciones": [
       "Basics"
@@ -37242,7 +37242,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37293,7 +37293,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37344,7 +37344,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37395,7 +37395,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37446,7 +37446,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37497,7 +37497,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37548,7 +37548,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37599,7 +37599,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37650,7 +37650,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37701,7 +37701,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37752,7 +37752,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37803,7 +37803,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37854,7 +37854,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37905,7 +37905,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -37956,7 +37956,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38007,7 +38007,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38058,7 +38058,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38109,7 +38109,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38160,7 +38160,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38211,7 +38211,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38262,7 +38262,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38364,7 +38364,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38415,7 +38415,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38466,7 +38466,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38517,7 +38517,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38568,7 +38568,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38619,7 +38619,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38670,7 +38670,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38721,7 +38721,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38772,7 +38772,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38823,7 +38823,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38874,7 +38874,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38925,7 +38925,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -38976,7 +38976,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": false,
+    "destacado": true,
     "oculto": true,
     "vivo": true,
     "colecciones": [
@@ -40456,7 +40456,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40504,7 +40504,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40552,7 +40552,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40600,7 +40600,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40648,7 +40648,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40696,7 +40696,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40744,7 +40744,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40792,7 +40792,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40840,7 +40840,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40888,7 +40888,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40936,7 +40936,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -40984,7 +40984,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41032,7 +41032,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41080,7 +41080,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41128,7 +41128,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41176,7 +41176,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41224,7 +41224,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -41272,7 +41272,7 @@
       "v": 2
     },
     "destacado": false,
-    "oculto": true,
+    "oculto": false,
     "vivo": true
   },
   {
@@ -44977,7 +44977,7 @@
     "ajuste": {
       "v": 2
     },
-    "destacado": true,
+    "destacado": false,
     "oculto": false,
     "vivo": true
   },
