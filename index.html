@@ -1611,6 +1611,9 @@ function precioVigente(p) { var pn = precioNormal(p), r = p._ofDia || ((p.enDesc
 // Ofertas del día: unas pocas piezas rebajadas que cambian solas a medianoche (hora de Costa Rica).
 // Rebaja real sobre el precio de siempre; sin cuenta regresiva. Se configura en el admin (tienda.json → ofertaDia).
 var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
+// «Cazá el error»: el cliente avisa de una portada mala por WhatsApp. APAGADO hasta que Andre apruebe las condiciones (tienda.json → caza).
+var CAZA = { activo: false, pct: 5, max: 3 };
+function cazaHTML() { return CAZA.activo ? '<button class="link-wa" id="prCaza" type="button">¿La foto tiene un error? Avisanos y ganás ' + Number(CAZA.pct) + ' % →</button>' : ''; }
 // Textos editables desde Admin → Inicio → «Textos de la tienda» (un renglón = un paso o un párrafo; **así** = resaltado)
 var TEXTOS = {};
 function mdCorto(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
@@ -1787,6 +1790,7 @@ function cargar() {
     if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
     if (T.textos) { TEXTOS = T.textos; pintarTextos(); }
     INICIO = T.inicio || {};
+    if (T.caza) { CAZA.activo = T.caza.activo === true; if (+T.caza.pct > 0) CAZA.pct = +T.caza.pct; if (+T.caza.max > 0) CAZA.max = +T.caza.max; }
     if (T.piso) Object.keys(T.piso).forEach(function (k) { if (+T.piso[k] >= 0) PISO[k] = +T.piso[k]; });
     var P = T.precios || {};
     PRENDAS.forEach(function (pr) { if (P[pr.id] > 0) pr.precio = Number(P[pr.id]); });
@@ -2726,7 +2730,7 @@ function mostrarProducto(r) {
         '<div class="corte oculto" data-corte="caja"></div>' +
         '<div class="acciones">' +
           '<button class="btn btn-ancho" id="prAgregar">Agregar a la bolsa</button>' +
-          '<button class="link-wa" id="prPedir">o pedila directo por WhatsApp →</button>' +
+          '<button class="link-wa" id="prPedir">o pedila directo por WhatsApp →</button>' + cazaHTML() +
         '</div>' +
         '<ul class="confianza">' +
           '<li>' + svg('chat') + esc(PAGO.corto) + '</li>' +
@@ -2990,6 +2994,10 @@ function retoqueVarita() {
     });
   }).catch(function () { PR.retAviso = 'No pude abrir el diseño. Revisá tu conexión y probá otra vez.'; pintarRetoque(); });
 }
+$('vProducto').addEventListener('click', function (e) {
+  if (!e.target.closest('#prCaza') || !PR.p) return;
+  window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Yuzu, encontré un error en una foto.\nPieza: ' + PR.p.nombre + ' (' + ref(PR.p) + ')\nColor: ' + PR.color + '\nLo que veo mal: '), '_blank');
+});
 (function () {
   var reloj = null;
   $('vProducto').addEventListener('click', function (e) {
