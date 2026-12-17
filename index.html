@@ -975,6 +975,13 @@
     <div class="carril" id="carrilDest"><div class="hueco card"></div><div class="hueco card"></div><div class="hueco card"></div></div>
   </section>
 
+  <section class="seccion envoltura oculto" id="secTraga" data-riel="Tu par" aria-label="¿Cuál es tu par?">
+    <div class="sec-cab">
+      <div><span class="dato" id="tragaDato">Girá y armá tu par</span><h2>¿Cuál es tu par?</h2></div>
+    </div>
+    <div id="traga"></div>
+  </section>
+
   <section class="seccion envoltura oculto vt-ofertas" id="secOfertas" data-riel="Ofertas">
     <div class="sec-cab">
       <div><span class="dato">Mañana cambian por otras</span><h2>Ofertas de hoy</h2></div>
@@ -1456,6 +1463,7 @@
 <script src="estudio.js?v=9x"></script>
 <script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=15"></script>
+<script src="tragamonedas.js?v=1"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -1966,7 +1974,8 @@ function pintarMenus() {
     (nOf ? '<a class="vt-rojo" href="#/c/ofertas">' + (nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') + '<span>' + nOf + (nOf === 1 ? ' pieza · ' : ' piezas · ') + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
-    '<a href="#/como">Cómo funciona<span>En 3D</span></a></div>';
+    '<a href="#/como">Cómo funciona<span>En 3D</span></a>' +
+    '<a href="#/par">¿Cuál es tu par?<span>Girá la tragamonedas</span></a></div>';
   m += '<details class="acordeon"><summary>Series</summary>' +
     ARBOL.map(function (c) {
       return '<details class="acordeon"><summary>' + esc(c.nombre) + '</summary><ul class="cajon-lista">' +
@@ -2188,6 +2197,24 @@ function fechaHasta(p) {
   var d = new Date(p.hasta + 'T12:00:00-06:00'), z = 'America/Costa_Rica'; if (isNaN(d)) return '';
   return d.toLocaleDateString('es-CR', { weekday: 'long', timeZone: z }) + ' ' + d.toLocaleDateString('es-CR', { day: 'numeric', timeZone: z }) + ' de ' + d.toLocaleDateString('es-CR', { month: 'long', timeZone: z });
 }
+// «¿Cuál es tu par?»: dos rodillos con el catálogo visible. Los precios salen de totalDe/repartoPromo2, lo mismo que cobra la bolsa.
+function costoPar(a, b) {
+  var linea = function (p) { return { prenda: '', prendaId: 'boxy', talla: '', precio: precioVigente(p), cant: 1, manifiesto: esManifiesto(p) }; };
+  var items = [linea(a), linea(b)], r = repartoPromo2(items), ahorro = ahorroPromo2(items);
+  return { total: totalDe(items), ahorro: ahorro, rebaja: ahorro, segunda: r[0] ? 0 : 1 };
+}
+function pintarTraga() {
+  var sec = $('secTraga'); if (!sec || !window.YuzuTraga) return;
+  var ok = YuzuTraga.montar($('traga'), {
+    lista: VISIBLES.filter(function (p) { return !esManifiesto(p); }),
+    foto: fotoBase, precio: precioVigente, plata: plata, costoPar: costoPar,
+    href: function (p) { return '#/p/' + ref(p); },
+    promo: function () { return promo2Activa() ? { precio: PROMO2.precio, fin: PROMO2.fin } : null; },
+    evento: function (a, b) { evento('tragamonedas', { ref: ref(a) + '+' + ref(b) }); }
+  });
+  $('tragaDato').textContent = promo2Activa() ? textoPromo2() : 'Una para regalar, otra para vos';
+  sec.classList.toggle('oculto', !ok);
+}
 function pintarInicio() {
   // ----- Hero -----
   var heroImg = $('heroImg'), fallback = DROP_ACTUAL ? productosDeSub(DROP_ACTUAL.nombre)[0] : VISIBLES[0];
@@ -2229,6 +2256,9 @@ function pintarInicio() {
   if (SELECCION_DIA) { var cab = $('secDestacados').querySelector('.sec-cab'); if (cab) { cab.querySelector('.dato').textContent = 'Cambia todos los días'; cab.querySelector('h2').textContent = 'Selección de hoy'; } }
   $('carrilDest').innerHTML = dest.map(function (p, i) { return tarjeta(p, i); }).join('');
   contarCarril('carrilDest', 'contDest');
+
+  // ----- ¿Cuál es tu par? (tragamonedas con los diseños visibles; 14 dic) -----
+  pintarTraga();
 
   // ----- Banners -----
   var subsB = (BANNERS || []).map(buscarSub).filter(Boolean);
@@ -3584,6 +3614,7 @@ function accionesPaleta() {
     { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
     { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
     { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
+    { t: '¿Cuál es tu par?', s: 'Girá la tragamonedas y armá tu par', href: '#/par', ic: IC.oferta, k: 'tragamonedas par juego girar regalo dos boxy suerte' },
     { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
   ];
   if (nOf) l.push({ t: 'Ofertas', s: nOf + (nOf === 1 ? ' pieza rebajada' : ' piezas rebajadas'), href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
@@ -4650,12 +4681,13 @@ function enrutar() {
     return;
   }
   if ($('pers').classList.contains('abierta')) { $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta'); }
-  if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios') {
+  if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios' || partes[0] === 'par') {
     mostrarVista('vInicio');
     document.title = 'Yuzu — Archivo';
     // Anclas del inicio: la historia 3D (#/como, y el enlace viejo #/taller/historia), los precios y el taller
     if (partes[0] === 'como' || (partes[0] === 'taller' && partes[1] === 'historia')) destino = $('secHistoria');
     else if (partes[0] === 'precios') destino = $('secPrecios');
+    else if (partes[0] === 'par') destino = $('secTraga');
     else if (partes[0] === 'taller') destino = $('detras');
   } else if (partes[0] === 'c') {
     mostrarVista('vColeccion');
