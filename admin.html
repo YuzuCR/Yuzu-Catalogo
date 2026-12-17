@@ -1160,9 +1160,10 @@
       <p class="mini" id="subPrevVacio">Elegí los archivos y acá ves cada diseño. Tocá cualquier diseño de la lista, o usá ‹ › (o las flechas del teclado).</p>
         <div class="quitar-box">
           <div class="mini" style="margin:0 0 6px">Quitar un color del diseño (por ejemplo un fondo negro o blanco)</div>
-          <select id="subQModo"><option value="ninguno">No quitar nada</option><option value="negro">Quitar el negro</option><option value="blanco">Quitar el blanco</option><option value="esquina">Quitar el color de las esquinas</option></select>
+          <select id="subQModo"><option value="ninguno">No quitar nada</option><option value="fondo">Quitar el fondo · bordes limpios (recomendado)</option><option value="fondoh">Quitar el fondo y todo lo encerrado del mismo color</option><option value="negro">Quitar el negro</option><option value="blanco">Quitar el blanco</option><option value="esquina">Quitar el color de las esquinas</option></select>
           <label class="mini" style="margin:8px 0 0">Tolerancia: <span id="subQTolV">40</span><input type="range" id="subQTol" min="5" max="120" step="5" value="40"></label>
-          <label class="check-row" style="margin-top:6px"><input type="checkbox" id="subQGlobal"><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>
+          <label class="check-row" id="subQGlobalFila" style="margin-top:6px"><input type="checkbox" id="subQGlobal"><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>
+          <p class="mini" style="margin:6px 0 0">Para un diseño en particular (huecos encerrados, pincel, borde), tocá su ✂.</p>
         </div>
         <label>¿Qué camiseta será la portada?</label>
         <select id="subPrev"></select>
@@ -1233,6 +1234,7 @@
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9hu"></script>
 <script src="estudio.js?v=9w"></script>
+<script src="quitafondo.js?v=1"></script>
 <script src="prenda3d.js?v=14"></script>
 <script>
 // ============================================================
@@ -3966,12 +3968,14 @@ function pdfACanvas(file) {
 function esPDF(file) { return file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')); }
 // Lee un PNG o PDF: versión liviana (1000 px) para mockups + versión de impresión (hasta 3600 px)
 // Quita un color (negro, blanco o el de las esquinas). Por defecto solo el que toca los bordes (así no se pierden negros dentro del diseño)
-function quitarColor(im, q) {
-  var W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height, e = Math.min(1, 3600 / Math.max(W0, H0)), W = Math.round(W0 * e), H = Math.round(H0 * e);
+function quitarColor(im, q, lado) {
+  var W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height, e = Math.min(1, (lado || 3600) / Math.max(W0, H0)), W = Math.round(W0 * e), H = Math.round(H0 * e);
   var c = document.createElement('canvas'); c.width = W; c.height = H;
   var x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
   var img = x.getImageData(0, 0, W, H), d = img.data, ob;
   if (q.modo === 'varita') { aplicarVarita(d, W, H, q); x.putImageData(img, 0, 0); return c; }
+  // Quitafondo (quitafondo.js): fondo, huecos elegidos, bordes limpios y pincel
+  if (q.modo === 'fondo') { if (window.YuzuQF) { c._qf = YuzuQF.aplicar(d, W, H, q); x.putImageData(img, 0, 0); } return c; }
   if (q.modo === 'negro') ob = [0, 0, 0]; else if (q.modo === 'blanco') ob = [255, 255, 255];
   else {
     var s = [0, 0, 0], n = 0;
@@ -3998,10 +4002,12 @@ function quitarColor(im, q) {
 }
 function leerPNG(file, recortar, quitar, liviano) {
   var procesar = function (im) {
-    if (quitar && quitar.modo && quitar.modo !== 'ninguno') im = quitarColor(im, quitar);
+    var qf = null;
+    // Para las vistas previas (liviano) el quitafondo trabaja a 1600 px; el archivo de impresión, a 3600
+    if (quitar && quitar.modo && quitar.modo !== 'ninguno') { im = quitarColor(im, quitar, liviano && quitar.modo === 'fondo' ? 1600 : 0); qf = im._qf || null; }
     if (recortar !== false) im = recortarTransparente(im);
     var url = escalarA(im, 1000), print = liviano ? null : escalarA(im, 3600), liv = liviano ? null : livianoPublico(im, url);
-    return new Promise(function (ok) { var out = new Image(); out.onload = function () { ok({ img: out, base64: url.split(',')[1], preview: url, liv: liv, print: print ? print.split(',')[1] : null, printPx: [im.width, im.height] }); }; out.src = url; });
+    return new Promise(function (ok) { var out = new Image(); out.onload = function () { ok({ img: out, base64: url.split(',')[1], preview: url, liv: liv, print: print ? print.split(',')[1] : null, printPx: [im.width, im.height], qf: qf }); }; out.src = url; });
   };
   if (esPDF(file)) return pdfACanvas(file).then(procesar).catch(function (e) { throw new Error('No pude leer el PDF: ' + e.message); });
   return new Promise(function (ok, mal) {
@@ -4058,7 +4064,7 @@ EditorDisenos.prototype._archivo = function (clave, file) {
     r.file = file; v.archivos[par[1]] = r;
     // Actualizar solo esa casilla (no redibujar todo, así no se pierde otro archivo que estés eligiendo)
     var inp = self.cont.querySelector('[data-v-archivo="' + clave + '"]'), sl = inp && inp.closest('.png-slot');
-    if (sl) { sl.classList.remove('cargando'); sl.classList.add('lleno'); sl.querySelector('img').src = r.preview; if (!sl.querySelector('.wand')) { var wb = document.createElement('button'); wb.type = 'button'; wb.className = 'wand'; wb.title = 'Varita mágica: elegir con cuentagotas qué quitar'; wb.setAttribute('data-v-varita', clave); wb.textContent = '🪄'; sl.insertBefore(wb, sl.querySelector('.wandon')); } sl.classList.toggle('conwand', !!(v.qs && v.qs[par[1]] && v.qs[par[1]].modo === 'varita')); }
+    if (sl) { sl.classList.remove('cargando'); sl.classList.add('lleno'); sl.querySelector('img').src = r.preview; if (!sl.querySelector('.wand')) { var wb = document.createElement('button'); wb.type = 'button'; wb.className = 'wand'; wb.title = 'Varita mágica: elegir con cuentagotas qué quitar'; wb.setAttribute('data-v-varita', clave); wb.textContent = '🪄'; sl.insertBefore(wb, sl.querySelector('.wandon')); } if (!sl.querySelector('.wand3')) { var wq = document.createElement('button'); wq.type = 'button'; wq.className = 'wand wand3'; wq.title = 'Quitafondo: huecos encerrados, pincel y bordes limpios'; wq.setAttribute('data-v-qf', clave); wq.textContent = '✂'; sl.insertBefore(wq, sl.querySelector('.wandon')); } sl.classList.toggle('conwand', !!(v.qs && v.qs[par[1]] && v.qs[par[1]].modo === 'varita')); sl.classList.toggle('conqf', !!(v.qs && v.qs[par[1]] && v.qs[par[1]].modo === 'fondo')); }
     else self.render();
     if (par[1] === 'espalda') self._sugerirColores();
     if (self.op.alNombre) self.op.alNombre(nombreDesdeArchivo(file.name), file.name);
@@ -4125,7 +4131,7 @@ EditorDisenos.prototype.render = function () {
       (e.versiones.length > 1 ? '<button type="button" class="prod-btn del" data-v-quitar="' + i + '" title="Quitar versión">✕</button>' : '') + '</div>' +
       '<div class="png-grid" style="grid-template-columns:repeat(4,1fr)">' + CAMPOS_V.map(function (c) {
         var a = v.archivos[c[0]];
-        return '<label class="png-slot' + (a ? ' lleno' : '') + (v.qs && v.qs[c[0]] && v.qs[c[0]].modo === 'varita' ? ' conwand' : '') + '"><input type="file" accept="image/png,application/pdf,.pdf" data-v-archivo="' + i + ':' + c[0] + '"><img alt=""' + (a ? ' src="' + esc(a.preview) + '"' : '') + '><span>' + c[1] + (i > 0 && c[0] !== 'espalda' ? '<br><small>(opcional)</small>' : '') + '</span><button type="button" class="x" data-v-borrar="' + i + ':' + c[0] + '">✕</button>' + (a && a.file ? '<button type="button" class="wand" data-v-varita="' + i + ':' + c[0] + '" title="Varita mágica: elegir con cuentagotas qué quitar">🪄</button><button type="button" class="wand wand2" data-v-estudio="' + i + ':' + c[0] + '" title="Abrir en el Estudio (capas, texto, contorno, posición)">✏️</button>' : '') + '<span class="wandon">🪄 varita</span></label>';
+        return '<label class="png-slot' + (a ? ' lleno' : '') + (v.qs && v.qs[c[0]] && v.qs[c[0]].modo === 'varita' ? ' conwand' : '') + (v.qs && v.qs[c[0]] && v.qs[c[0]].modo === 'fondo' ? ' conqf' : '') + '"><input type="file" accept="image/png,application/pdf,.pdf" data-v-archivo="' + i + ':' + c[0] + '"><img alt=""' + (a ? ' src="' + esc(a.preview) + '"' : '') + '><span>' + c[1] + (i > 0 && c[0] !== 'espalda' ? '<br><small>(opcional)</small>' : '') + '</span><button type="button" class="x" data-v-borrar="' + i + ':' + c[0] + '">✕</button>' + (a && a.file ? '<button type="button" class="wand" data-v-varita="' + i + ':' + c[0] + '" title="Varita mágica: elegir con cuentagotas qué quitar">🪄</button><button type="button" class="wand wand2" data-v-estudio="' + i + ':' + c[0] + '" title="Abrir en el Estudio (capas, texto, contorno, posición)">✏️</button><button type="button" class="wand wand3" data-v-qf="' + i + ':' + c[0] + '" title="Quitafondo: huecos encerrados, pincel y bordes limpios">✂</button>' : '') + '<span class="wandon">🪄 varita</span><span class="qfon">✂ a mano</span></label>';
       }).join('') + '</div>' +
       '<div class="mini">Se ve bien en: <span data-v-sug="' + i + '" style="color:var(--yuzu)"></span></div><div class="tela-chips">' + COLORES_TELA.map(function (c) {
         return '<button type="button" class="tela' + (v.colores.indexOf(c) !== -1 ? ' on' : '') + '" data-v-tela="' + i + '" data-c="' + esc(c) + '" title="' + esc(c) + '" style="background:' + (YuzuMockup.HEX[c] || '#888') + '"></button>';
@@ -4152,8 +4158,9 @@ EditorDisenos.prototype._cambio = function (ev) {
   } else if (t.matches('[data-v-recortar]')) {
     this.e.recortar = t.checked; localStorage.setItem('yuzu_recortar', t.checked ? '1' : '0');
   } else if (t.matches('[data-v-qmodo],[data-v-qtol],[data-v-qglobal]')) {
-    var q = this.e.quitar;
-    if (t.matches('[data-v-qmodo]')) q.modo = t.value; else if (t.matches('[data-v-qtol]')) q.tol = +t.value; else q.global = t.checked;
+    var cq = this.cont, vq = cq.querySelector('[data-v-qmodo]').value, gf = cq.querySelector('[data-v-qglobalfila]');
+    this.e.quitar = quitarDeValor(vq, +cq.querySelector('[data-v-qtol]').value || 40, !!(cq.querySelector('[data-v-qglobal]') || {}).checked, this.e.quitar);
+    if (gf) gf.style.display = esFondoNuevo(vq) ? 'none' : '';
     this._reprocesar();
   } else if (t.matches('[data-v-prenda]')) {
     var k = t.getAttribute('data-v-prenda'), i = this.e.prendas.indexOf(k);
@@ -4174,9 +4181,10 @@ EditorDisenos.prototype._click = function (ev) {
   if (b.hasAttribute('data-v-estudio')) {
     ev.preventDefault(); var yo = this, cl = b.getAttribute('data-v-estudio'), pe = cl.split(':'), ve = this.e.versiones[+pe[0]], ar = ve && ve.archivos[pe[1]];
     if (!ar || !ar.file) return;
-    var PZ = { espalda: 'espalda', pecho: 'frente', manga: 'lado', costado: 'costado' }[pe[1]];
-    YuzuEstudio.abrir({ titulo: 'Estudio · ' + (ve.nombre || 'Versión'), prenda: 'boxy', color: this.e.colorPrev || 'Negro', colores: COLORES_TELA.filter(function (c) { return YuzuMockup.disponible('boxy', c); }), piezas: [PZ],
-      capas: (function () { var o = {}; o[PZ] = [{ fuente: ar.file, nombre: ar.file.name || 'Diseño', q: ve.qs && ve.qs[pe[1]] }]; return o; })(), textoAplicar: 'Usar este diseño',
+    var PZ = { espalda: 'espalda', pecho: 'frente', manga: 'lado', costado: 'costado' }[pe[1]], qEst = (ve.qs && ve.qs[pe[1]]) || (this.e.quitar && this.e.quitar.modo === 'fondo' ? this.e.quitar : null);
+    fuenteParaEstudio(ar.file, qEst).then(function (fe) {
+    YuzuEstudio.abrir({ titulo: 'Estudio · ' + (ve.nombre || 'Versión'), prenda: 'boxy', color: yo.e.colorPrev || 'Negro', colores: COLORES_TELA.filter(function (c) { return YuzuMockup.disponible('boxy', c); }), piezas: [PZ],
+      capas: (function () { var o = {}; o[PZ] = [{ fuente: fe.fuente, nombre: ar.file.name || 'Diseño', q: fe.q }]; return o; })(), textoAplicar: 'Usar este diseño',
       alAplicar: function (res) {
         var r = res.piezas[PZ]; if (!r) return;
         YuzuEstudio.aArchivo(r.canvas, String(ar.file.name || 'diseno').replace(/\.[a-z0-9]+$/i, '')).then(function (f) {
@@ -4185,6 +4193,13 @@ EditorDisenos.prototype._click = function (ev) {
           yo.e.colorPrev = res.color; yo._archivo(cl, f);
         });
       } });
+    }).catch(function (er) { alert('No pude abrir el Estudio: ' + er.message); });
+    return;
+  }
+  if (b.hasAttribute('data-v-qf')) {
+    ev.preventDefault(); var yq = this, cq2 = b.getAttribute('data-v-qf'), pq = cq2.split(':'), vq2 = this.e.versiones[+pq[0]], aq = vq2 && vq2.archivos[pq[1]];
+    if (!aq || !aq.file) return;
+    abrirQuitafondo(aq.file, (vq2.qs && vq2.qs[pq[1]]) || this.e.quitar, function (q) { vq2.qs = vq2.qs || {}; vq2.qs[pq[1]] = q; yq._archivo(cq2, aq.file); });
     return;
   }
   if (b.hasAttribute('data-v-varita')) {
@@ -5276,14 +5291,45 @@ function ghLeerFresco(path) {
 }
 
 // ---------- Quitar un color (fondo negro, blanco…) ----------
+// Opciones de «Quitar fondo» (las mismas en el lote, en cada diseño y en el producto).
+// «fondo» y «fondoh» son el quitafondo nuevo (quitafondo.js); «fondom», el mismo con cambios hechos a mano en ✂.
+// (función y no variable: el editor de producto se arma al cargar la página, antes de llegar a esta línea)
+function opsQuitar() { return [['ninguno', 'No quitar nada'], ['fondo', 'Quitar el fondo · bordes limpios (recomendado)'], ['fondoh', 'Quitar el fondo y todo lo encerrado del mismo color'], ['negro', 'Quitar el negro'], ['blanco', 'Quitar el blanco'], ['esquina', 'Quitar el color de las esquinas']]; }
+function valorQuitar(q) {
+  if (!q || !q.modo) return 'ninguno';
+  if (q.modo === 'fondo') return window.YuzuQF && YuzuQF.cambiosAMano(q) ? 'fondom' : q.huecos === 'si' ? 'fondoh' : 'fondo';
+  return q.modo;
+}
+function opcionesQuitar(q) {
+  var v = valorQuitar(q), ops = opsQuitar();
+  if (v === 'fondom') ops.splice(1, 0, ['fondom', '✂ Quitafondo a mano (' + YuzuQF.resumen(q) + ')']);
+  if (q && q.modo === 'varita') ops.push(['varita', 'Varita mágica (' + varitaResumen(q) + ')']);
+  return ops.map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+}
+// Del valor del menú a la receta; «fondom» conserva lo hecho a mano (solo cambia la tolerancia)
+function quitarDeValor(v, tol, global, previo) {
+  if (v === 'fondom' && previo && previo.modo === 'fondo') { var c = JSON.parse(JSON.stringify(previo)); c.tol = tol; return c; }
+  if ((v === 'fondo' || v === 'fondoh' || v === 'fondom') && window.YuzuQF) { var q = YuzuQF.nuevo({ tol: tol }); q.huecos = v === 'fondoh' ? 'si' : 'no'; return q; }
+  return { modo: v === 'fondom' || v === 'fondoh' ? 'fondo' : v, tol: tol, global: global };
+}
+function esFondoNuevo(v) { return /^fondo/.test(v || ''); }
+// Abre el quitafondo (huecos, pincel, bordes) sobre un archivo; al aplicar devuelve la receta
+function abrirQuitafondo(fuente, q, alAplicar) {
+  if (!window.YuzuQF) { alert('El quitafondo no cargó. Recargá la página.'); return; }
+  YuzuQF.abrir(fuente, q, alAplicar, { nombre: fuente && fuente.name ? String(fuente.name) : '', telas: COLORES_TELA, hex: YuzuMockup.HEX });
+}
+// El Estudio recibe el diseño ya sin fondo si se usó el quitafondo (la varita la aplica él mismo)
+function fuenteParaEstudio(file, q) {
+  if (!q || q.modo !== 'fondo') return Promise.resolve({ fuente: file, q: q && q.modo === 'varita' ? q : null });
+  return cargarOriginalVarita(file).then(function (im) { return { fuente: quitarColor(im, q), q: null }; });
+}
 function quitarHTML(q) {
   q = q || { modo: 'ninguno', tol: 40, global: false };
-  var ops = [['ninguno', 'No quitar nada'], ['negro', 'Quitar el negro'], ['blanco', 'Quitar el blanco'], ['esquina', 'Quitar el color de las esquinas']];
-  return '<div class="quitar-box"><div class="mini" style="margin:0 0 6px">Quitar un color del diseño (por ejemplo un fondo negro o blanco)</div>' +
-    '<select data-v-qmodo>' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (q.modo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+  return '<div class="quitar-box"><div class="mini" style="margin:0 0 6px">Quitar el fondo del diseño (blanco, negro o del color que sea)</div>' +
+    '<select data-v-qmodo>' + opcionesQuitar(q) + '</select>' +
     '<label class="mini" style="margin:8px 0 0">Tolerancia: <span data-v-qtolv>' + q.tol + '</span><input type="range" min="5" max="120" step="5" value="' + q.tol + '" data-v-qtol></label>' +
-    '<label class="check-row" style="margin-top:6px"><input type="checkbox" data-v-qglobal' + (q.global ? ' checked' : '') + '><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>' +
-    '<p class="mini" style="margin:8px 0 0">¿Querés elegir el color con cuentagotas, por dentro o por fuera? Subí el archivo y tocá la 🪄 de su casilla (esa selección manda sobre esta opción).</p></div>';
+    '<label class="check-row" data-v-qglobalfila style="margin-top:6px' + (esFondoNuevo(valorQuitar(q)) ? ';display:none' : '') + '"><input type="checkbox" data-v-qglobal' + (q.global ? ' checked' : '') + '><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>' +
+    '<p class="mini" style="margin:8px 0 0">Para quitar también el blanco encerrado (entre un brazo y el cuerpo), retocar con pincel o limpiar el borde: subí el archivo y tocá la ✂ de su casilla. La 🪄 elige un color con cuentagotas. Lo que hagas ahí manda sobre esta opción.</p></div>';
 }
 
 // ---------- Subida en lote ----------
@@ -5317,7 +5363,7 @@ function subComun() {
     impresion: $('subImpresion').value, precio: $('subPrecio').value.replace(/\D/g, ''),
     enDescuento: $('subDescCheck').checked, precioDescuento: parseInt($('subPrecioDesc').value.replace(/\D/g, ''), 10) || 0,
     hasta: $('subHasta').value, destacado: $('subDest').checked, oculto: $('subOculto').checked,
-    quitar: { modo: $('subQModo').value, tol: parseInt($('subQTol').value, 10) || 40, global: $('subQGlobal').checked },
+    quitar: quitarDeValor($('subQModo').value, parseInt($('subQTol').value, 10) || 40, $('subQGlobal').checked),
     prev: $('subPrev').value
   };
 }
@@ -5369,12 +5415,11 @@ function subDetalleHTML(k, i) {
     '<button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-copiar="pos-abajo">Esta posición → los de abajo</button>' +
     '<button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-copiar="pos-todos">Esta posición → todos</button></div>' +
     '<div class="mini">Quitar fondo de este diseño</div>' + (function () {
-      var q = subQuitarDe(k, subComun()), ops = [['ninguno', 'No quitar nada'], ['negro', 'Quitar el negro'], ['blanco', 'Quitar el blanco'], ['esquina', 'Quitar el color de las esquinas']];
-      if (q.modo === 'varita') ops.push(['varita', 'Varita mágica (' + varitaResumen(q) + ')']);
-      return '<div class="quitar-box" style="margin-top:4px"><select data-sk-qmodo>' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (q.modo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      var q = subQuitarDe(k, subComun());
+      return '<div class="quitar-box" style="margin-top:4px"><select data-sk-qmodo>' + opcionesQuitar(q) + '</select>' +
         '<label class="mini" style="margin:8px 0 0">Tolerancia: <span data-sk-qtolv>' + q.tol + '</span><input type="range" min="5" max="120" step="5" value="' + q.tol + '" data-sk-qtol></label>' +
-        '<label class="check-row" style="margin-top:6px"><input type="checkbox" data-sk-qglobal' + (q.global ? ' checked' : '') + '><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>' +
-        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-varita>🪄 Varita mágica…</button><button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-copiar="quitar-abajo">Esto → los de abajo</button>' +
+        '<label class="check-row" style="margin-top:6px' + (esFondoNuevo(valorQuitar(q)) ? ';display:none' : '') + '"><input type="checkbox" data-sk-qglobal' + (q.global ? ' checked' : '') + '><span>También dentro del diseño (si no, solo el fondo que toca los bordes)</span></label>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" style="padding:6px 12px;font-size:12px;flex:none" data-sk-qf>✂ Quitafondo: huecos, pincel y borde…</button><button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-varita>🪄 Varita mágica…</button><button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-copiar="quitar-abajo">Esto → los de abajo</button>' +
         '<button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-copiar="quitar-todos">Esto → todos</button>' +
         (k.ov.quitar ? '<button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12px;flex:none" data-sk-qreset>Volver al de «Para todos»</button>' : '') + '</div></div>';
     })() +
@@ -5396,9 +5441,10 @@ function subCardHTML(k, i) {
     '<button type="button" class="prod-btn" data-sk-copiar="precio-abajo" title="Copiar este precio a los diseños de abajo">₡↓</button>' +
     '<button type="button" class="prod-btn" data-sk-pos title="Ubicar este diseño en la camiseta">◐</button>' +
     '<button type="button" class="prod-btn" data-sk-estudio title="Abrir en el Estudio (capas, texto, contorno, posición)">✏️</button>' +
+    '<button type="button" class="prod-btn' + (k.ov.quitar && k.quitar && k.quitar.modo === 'fondo' ? ' qf-on' : '') + '" data-sk-qf title="Quitafondo: huecos encerrados, pincel y bordes limpios">✂</button>' +
     '<button type="button" class="prod-btn" data-sk-varita title="Varita mágica: elegir con cuentagotas qué quitar"' + (k.ov.quitar && k.quitar && k.quitar.modo === 'varita' ? ' style="border-color:var(--yuzu);color:var(--yuzu)"' : '') + '>🪄</button>' +
     '<button type="button" class="prod-btn" data-sk-det title="Más opciones">⋯</button><button type="button" class="prod-btn del" data-sk-quitar title="Quitar de la lista">✕</button></div>' +
-    '<div class="mini sub-est">' + esc(k.msg || k.file.name) + '</div>' + (k.abierto ? subDetalleHTML(k, i) : '') + '</div></div>';
+    '<div class="mini sub-est">' + esc(k.msg || k.file.name) + '</div><div class="mini sub-qf"' + (subAvisoQf(k) ? '' : ' hidden') + '>' + esc(subAvisoQf(k)) + '</div>' + (k.abierto ? subDetalleHTML(k, i) : '') + '</div></div>';
 }
 function subRender() {
   $('subCards').innerHTML = SUB.cards.map(subCardHTML).join('');
@@ -5408,8 +5454,16 @@ function subRender() {
   $('btnSubSubir').disabled = !pend || SUB.corriendo;
 }
 function subActualizarThumb(k) {
-  var i = SUB.cards.indexOf(k), el = $('subCards').querySelector('.sub-card[data-i="' + i + '"] .th');
+  var i = SUB.cards.indexOf(k), card = $('subCards').querySelector('.sub-card[data-i="' + i + '"]'), el = card && card.querySelector('.th');
   if (el && k.thumb) el.src = k.thumb;
+  var av = card && card.querySelector('.sub-qf'); if (av) { var t = subAvisoQf(k); av.textContent = t; av.hidden = !t; }
+}
+// Con el quitafondo: si quedan huecos encerrados del color del fondo que nadie revisó, se avisa en la tarjeta
+function subAvisoQf(k) {
+  var q = subQuitarDe(k, subComun()), r = k.qf;
+  if (!r || !q || q.modo !== 'fondo' || r.sinFondo || !r.huecos) return '';
+  var quedan = r.huecos - r.quitados; if (!quedan || (q.islas && q.islas.length)) return '';
+  return (quedan === 1 ? 'Queda 1 zona encerrada' : 'Quedan ' + quedan + ' zonas encerradas') + ' del color del fondo. Si alguna es fondo, tocá ✂.';
 }
 function subClon(o) { return JSON.parse(JSON.stringify(o)); }
 // Quitar fondo: el propio del diseño si lo cambió en su ⋯, si no el de "Para todos"
@@ -5426,6 +5480,7 @@ function subPortadaDe(k, c) {
 function subMiniatura(k) {
   var c = subComun();
   return leerPNG(k.file, RECORTAR_PNG(), subQuitarDe(k, c), true).then(function (r) {
+    k.qf = r.qf || null;
     var color = subPortadaDe(k, c);
     var v1 = { nombre: 'V1', colores: [] }; v1[subSlot(c)] = r.img;
     return YuzuMockup.generarTodas('boxy', color, [v1], 0, subAjuste(k)).then(function (cvs) {
@@ -5507,7 +5562,9 @@ function subPosicion(i) {
 // Abrir una tarjeta (o una nueva, sin archivo) en el Estudio; al aplicar, el resultado reemplaza el archivo y la posición
 function subEstudio(i, nuevo) {
   var k = nuevo ? null : SUB.cards[i], c = subComun(), pz = subSlot(c) === 'pecho' ? 'frente' : 'espalda', capas = {};
-  if (k) capas[pz] = [{ fuente: k.file, nombre: k.file.name, q: k.ov.quitar && k.quitar && k.quitar.modo === 'varita' ? k.quitar : null }];
+  var qk = k ? subQuitarDe(k, c) : null;
+  (k ? fuenteParaEstudio(k.file, qk && (qk.modo === 'fondo' || (k.ov.quitar && qk.modo === 'varita')) ? qk : null) : Promise.resolve(null)).then(function (fe) {
+  if (k) capas[pz] = [{ fuente: fe.fuente, nombre: k.file.name, q: fe.q }];
   YuzuEstudio.abrir({ titulo: k ? 'Estudio · ' + (k.nombre || k.file.name) : 'Estudio · diseño nuevo', prenda: 'boxy', color: k ? subPortadaDe(k, c) : c.prev || 'Negro',
     colores: COLORES_TELA.filter(function (x) { return YuzuMockup.disponible('boxy', x); }), piezas: [pz], capas: capas, textoAplicar: k ? 'Usar este diseño' : 'Agregar al lote',
     alAplicar: function (res) {
@@ -5521,6 +5578,7 @@ function subEstudio(i, nuevo) {
         SUB.prevIdx = SUB.cards.indexOf(k); subRender(); subMiniaturas(); subPrevGrande();
       });
     } });
+  }).catch(function (e) { statusDe('subStatus', 'err', 'No pude abrir el Estudio: ' + e.message); });
 }
 function subAgregar(files) {
   var lista = Array.prototype.filter.call(files, function (f) { return /\.(png|pdf)$/i.test(f.name) || f.type === 'image/png' || f.type === 'application/pdf'; });
@@ -5728,6 +5786,7 @@ $('subCuerpo').addEventListener('change', function (e) {
   if (t.id === 'subSub' || t.id === 'subSubNueva') { subAutoNombre(); subPropagar(); return; }
   if (t.id === 'subNumModo') { try { localStorage.setItem('yuzu_num_modo', t.value); } catch (er) {} $('subDesdeCaja').style.display = t.value === 'archivo' ? 'none' : ''; SUB.cards.forEach(function (k) { k.ov.nombre = false; }); subPropagar(); return; }
   if (t.id === 'subQTol') { $('subQTolV').textContent = t.value; }
+  if (t.id === 'subQModo') $('subQGlobalFila').style.display = esFondoNuevo(t.value) ? 'none' : '';
   if (t.id === 'subQModo' || t.id === 'subQTol' || t.id === 'subQGlobal' || t.id === 'subPrev' || t.id === 'subImpresion') { SUB.tv++; subPropagar(); subMiniaturas(); subPrevGrande(); return; }
   if (t.classList.contains('sub-c')) subPropagar();
 });
@@ -5754,6 +5813,12 @@ $('subCuerpo').addEventListener('click', function (e) {
   if (b.hasAttribute('data-sk-copiar')) subCopiar(i, b.getAttribute('data-sk-copiar'));
   else if (b.hasAttribute('data-sk-pos')) subPosicion(i);
   else if (b.hasAttribute('data-sk-estudio')) subEstudio(i);
+  else if (b.hasAttribute('data-sk-qf')) {
+    abrirQuitafondo(k.file, subQuitarDe(k, subComun()), function (q) {
+      k.quitar = q; k.ov.quitar = true; k.tv = -1; SUB.prevIdx = i; subRender(); subMiniaturas(); subPrevGrande();
+      statusDe('subStatus', 'ok', 'Quitafondo aplicado a ' + (k.nombre || k.file.name) + '.');
+    });
+  }
   else if (b.hasAttribute('data-sk-varita')) {
     abrirVarita(k.file, k.ov.quitar && k.quitar && k.quitar.modo === 'varita' ? k.quitar : null, function (q) {
       if (q.modo === 'varita') { k.quitar = q; k.ov.quitar = true; } else { k.quitar = null; k.ov.quitar = false; }
@@ -5770,7 +5835,7 @@ $('subCuerpo').addEventListener('click', function (e) {
 // Quitar fondo propio de un diseño
 function subQuitarCambio(k, card, redibujar) {
   if (card.querySelector('[data-sk-qmodo]').value === 'varita') return;
-  var q = { modo: card.querySelector('[data-sk-qmodo]').value, tol: parseInt(card.querySelector('[data-sk-qtol]').value, 10) || 40, global: card.querySelector('[data-sk-qglobal]').checked };
+  var q = quitarDeValor(card.querySelector('[data-sk-qmodo]').value, parseInt(card.querySelector('[data-sk-qtol]').value, 10) || 40, card.querySelector('[data-sk-qglobal]').checked, subQuitarDe(k, subComun()));
   k.quitar = q; k.ov.quitar = true; k.tv = -1;
   if (redibujar) subRender();
   subMiniaturas();
@@ -6015,7 +6080,7 @@ window.YuzuAPI = (function () {
       }).map(resumen);
     },
     /* opciones: { categoria (obligatoria), subcategoria, precio, colecciones: 'A, B', oculto (por defecto true), impresion: 'espalda'|'pecho',
-                   numerar (true), numModo: 'archivo'|'serie', prefijo, desde, digitos, quitar: { modo: 'ninguno'|'negro'|'blanco'|'esquina', tol, global },
+                   numerar (true), numModo: 'archivo'|'serie', prefijo, desde, digitos, quitar: { modo: 'ninguno'|'fondo'|'negro'|'blanco'|'esquina', tol, global, huecos: 'no'|'si' (solo «fondo») },
                    portada: 'Negro', destacado, hasta: 'AAAA-MM-DD', colores: ['Negro', ...] } */
     prepararLote: function (o) {
       o = o || {};
@@ -6032,7 +6097,7 @@ window.YuzuAPI = (function () {
       ponerValor('subNumerar', o.numerar == null ? true : o.numerar);
       if (o.numModo) { $('subNumModo').value = o.numModo; $('subDesdeCaja').style.display = o.numModo === 'archivo' ? 'none' : ''; }
       ponerValor('subPrefijo', o.prefijo); ponerValor('subDesde', o.desde); ponerValor('subDigitos', o.digitos);
-      if (o.quitar) { ponerValor('subQModo', o.quitar.modo); ponerValor('subQTol', o.quitar.tol); ponerValor('subQGlobal', o.quitar.global); }
+      if (o.quitar) { ponerValor('subQModo', o.quitar.modo === 'fondo' ? (o.quitar.huecos === 'si' ? 'fondoh' : 'fondo') : o.quitar.modo); ponerValor('subQTol', o.quitar.tol); ponerValor('subQGlobal', o.quitar.global); $('subQGlobalFila').style.display = o.quitar.modo === 'fondo' ? 'none' : ''; }
       if (o.portada) ponerValor('subPrev', o.portada);
       if (o.colores) Array.prototype.forEach.call(document.querySelectorAll('#subColGrid input'), function (i) { i.checked = o.colores.indexOf(i.value) !== -1; });
       subPropagar();
@@ -6374,6 +6439,13 @@ details.carpeta > summary .n { font-family: var(--mono); font-size: 11px; backgr
 .reels-acc .btn { flex: 1 1 200px; margin: 0; }
 @media (max-width: 760px) { .reels-dos { grid-template-columns: minmax(0, 1fr); } .rf-acc .prod-btn { width: 34px; height: 34px; } }
 
+/* Quitafondo: botones en las casillas y tarjetas */
+.png-slot .wand3 { left: 56px; }
+.png-slot .qfon { position: absolute; bottom: 3px; right: 3px; font-size: 8px; background: var(--yuzu); color: #111; border-radius: 6px; padding: 1px 5px; display: none; }
+.png-slot.conqf .qfon { display: block; }
+.prod-btn.qf-on { border-color: var(--yuzu); color: var(--yuzu); }
+.sub-qf { color: #e6c06a; }
+.qf-entrar { display: inline-flex; align-items: center; gap: 6px; }
 </style>
 <script id="yzs-js">
 (function () {
@@ -6503,6 +6575,7 @@ details.carpeta > summary .n { font-family: var(--mono); font-size: 11px; backgr
     ['Elegir los reels del portafolio', 'portafolio', '', 'reels videos video edicion favoritos orden elegir mostrar portafolio behance', { id: 'cardReels' }],
     ['Editar los textos de mi portafolio', 'portafolio', '', 'portafolio estudio titulo descripcion cifras numeros textos', { h: 'Textos de arriba' }],
     ['Bloques y proyectos del portafolio', 'portafolio', '', 'bloques proyectos trabajos clientes behance contacto portafolio', { h: 'Bloques del portafolio' }],
+    ['Quitar el fondo de un diseño (también lo blanco encerrado)', 'productos', 'Productos', 'fondo quitar sacar blanco negro transparente recortar halo borde encerrado brazo hueco quitafondo png', { id: 'btnSubidaLote', click: 'btnSubidaLote' }],
     ['Ventana emergente de la tienda (boletín)', 'mas', 'Boletines', 'boletin boletines ventana emergente anuncio aviso', { h: 'Nuevo boletín' }],
     ['Cambiar el token o la conexión con GitHub', 'mas', 'Conexión', 'token github conexion clave llave sesion usuario repositorio entrar', {}]
   ];
