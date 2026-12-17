@@ -771,7 +771,7 @@
   .caza { border: 1px solid var(--linea); border-radius: 18px; margin-top: 18px; }
   .caza summary { display: flex; gap: 12px; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none; } .caza summary::-webkit-details-marker { display: none; }
   .caza summary strong { display: block; font-size: 14px; line-height: 1.3; } .caza summary strong + span { display: block; font-size: 13px; color: var(--tinta-2); margin-top: 2px; }
-  .caza-det { padding: 0 16px 16px; font-size: 13px; line-height: 1.5; color: var(--tinta-2); } .caza-det ul { margin: 10px 0 14px; padding-left: 18px; list-style: disc; } .caza-det li { margin-bottom: 5px; }
+  .caza-det { padding: 0 16px 16px; font-size: 13px; line-height: 1.5; color: var(--tinta-2); } .caza-det .caza-sub { margin: 16px 0 4px; font-weight: 600; color: var(--tinta); } .caza-det .chip { min-height: 42px; white-space: normal; text-align: left; } .caza-det ul { margin: 10px 0 0; padding-left: 18px; list-style: disc; } .caza-det li { margin-bottom: 5px; }
   .chip[disabled], .chip.no { opacity: .35; pointer-events: none; }
   .mi-mockup { margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--linea); font-size: 13px; color: var(--tinta-2); }
   .mi-mockup .btn { margin-top: 10px; min-height: 40px; }
@@ -860,7 +860,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
-<link rel="stylesheet" href="vitrina.css?v=5">
+<link rel="stylesheet" href="vitrina.css?v=6">
 <style id="vt-estudio-css">
 .vt-opcion.vt-opcion-estudio{position:relative;border-color:#c3c24d;background:linear-gradient(135deg,rgba(195,194,77,.2),rgba(195,194,77,.04) 60%)}
 .vt-opcion.vt-opcion-estudio .vt-op-nuevo{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;line-height:1;background:#c3c24d;color:#0b0b0a;padding:4px 8px;border-radius:99px}
@@ -1626,13 +1626,24 @@ var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
 // «Cazá el error»: el cliente avisa de una foto mala por WhatsApp. Andre lo confirma y le manda un código CAZA-XXXX (Admin → Precios → Descuentos).
 // Máximo 10 % por pieza, calculado el 17 dic con el piso por prenda: con 15 % el hoodie, la sin mangas y la 2XL quedaban por debajo. El hoodie llega a 9 %.
 var CAZA = { activo: false, pct: 5, max: 10, hoodie: 9, semana: 3 };
+// «Consultá algo sobre esta prenda»: va pegado a la foto (pedido de Andre, 17 dic). Abre WhatsApp con la pieza, el color y la prenda que está viendo.
+var CONSULTAS = {
+  raro: ['¿El diseño es así o está mal puesto?', 'Vi esta prenda y me quedó la duda: ¿el diseño es así o está mal puesto?\nLo que veo raro: '],
+  talla: ['¿Qué talla me queda?', 'Quiero esta prenda y no sé qué talla pedir. Mido y peso: '],
+  otra: ['Otra pregunta', 'Tengo una pregunta sobre esta prenda: ']
+};
+function consultar(tipo, p, extra) {
+  var c = CONSULTAS[tipo] || CONSULTAS.otra;
+  window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Yuzu. ' + c[1] + '\n\nPieza: ' + p.nombre + ' (' + ref(p) + ')' + (extra ? '\n' + extra : '') + '\n' + location.origin + location.pathname.replace(/index\.html$/, '') + 'p/' + ref(p) + '.html'), '_blank');
+  evento('consulta_prenda', { item_id: ref(p), tipo: tipo });
+}
+window.yuzuConsultar = consultar;
 function cazaHTML() {
-  if (!CAZA.activo) return '';
-  var p = Number(CAZA.pct), m = Number(CAZA.max);
-  return '<details class="caza"><summary><span class="ret-ico" aria-hidden="true">◎</span><span><strong>¿Ves un error en esta foto?</strong><span>Avisanos y ganás ' + p + ' % de descuento.</span></span></summary>' +
-    '<div class="caza-det"><p>Vale si el diseño no se ve, está cortado o no corresponde a la pieza. Revisamos tu aviso y, si sos la primera persona en reportarlo, te mandamos un código.</p>' +
-    '<ul><li>Se suman: dos errores son ' + m + ' % en una misma pieza, el máximo' + (CAZA.hoodie < m ? ' (' + Number(CAZA.hoodie) + ' % en hoodie)' : '') + '.</li><li>Hasta ' + Number(CAZA.semana) + ' errores por persona cada semana. Si te sobra uno, sirve para otra pieza.</li><li>El código vale para una pieza, dura 30 días y no se junta con ofertas ni con otros códigos.</li></ul>' +
-    '<button class="btn btn-hueco btn-ancho" id="prCaza" type="button">Avisar por WhatsApp</button></div></details>';
+  var on = CAZA.activo, p = Number(CAZA.pct), m = Number(CAZA.max);
+  return '<details class="caza" id="prConsulta"><summary><span class="ret-ico" aria-hidden="true">?</span><span><strong>Consultá algo sobre esta prenda</strong><span>' + (on ? '¿Se ve raro? Si hay un error, ganás ' + p + ' % de descuento.' : 'Te respondemos por WhatsApp.') + '</span></span></summary>' +
+    '<div class="caza-det"><div class="chips-prenda">' + Object.keys(CONSULTAS).map(function (k) { return '<button type="button" class="chip" data-consulta="' + k + '">' + CONSULTAS[k][0] + '</button>'; }).join('') + '</div>' +
+    (on ? '<p class="caza-sub">Si la foto tiene un error</p><p>Cuenta si el diseño no se ve, está cortado, mal repartido o no corresponde. Si sos la primera persona en avisar, te mandamos un código.</p>' +
+    '<ul><li>Se suman: dos errores son ' + m + ' % en una misma pieza, el máximo' + (CAZA.hoodie < m ? ' (' + Number(CAZA.hoodie) + ' % en hoodie)' : '') + '.</li><li>Hasta ' + Number(CAZA.semana) + ' por persona cada semana.</li><li>El código vale para una pieza, dura 30 días y no se junta con ofertas ni con otros códigos.</li></ul>' : '') + '</div></details>';
 }
 // Textos editables desde Admin → Inicio → «Textos de la tienda» (un renglón = un paso o un párrafo; **así** = resaltado)
 var TEXTOS = {};
@@ -2746,7 +2757,7 @@ function mostrarProducto(r) {
       '<div class="galeria">' +
         '<div class="gal-principal" id="galPrincipal"><div class="gal-pista" id="galPista"></div>' +
           '<span class="gal-lupa" aria-hidden="true">' + svg('lupa') + '</span><span class="gal-cont" id="galCont"></span><span class="gal-puntos" id="galPuntos"></span><span class="gal-aviso" id="galAviso"></span></div>' +
-        '<div class="miniaturas" id="miniaturas"></div>' +
+        '<div class="miniaturas" id="miniaturas"></div>' + cazaHTML() +
       '</div>' +
       '<div class="info">' +
         '<span class="dato vendedor">Yuzu · ' + ref(p) + '</span>' +
@@ -2780,7 +2791,6 @@ function mostrarProducto(r) {
           '<li>' + svg('calendario') + esc(PAGO.cambios) + ' <a href="#/ayuda/pagos">Pagos y cambios</a></li>' +
           (RESENAS.length ? '<li>★ ' + RESENAS.length + (RESENAS.length === 1 ? ' reseña real' : ' reseñas reales') + ' de clientes</li>' : '') +
         '</ul>' +
-        cazaHTML() +
         (hayOpcionesFicha() ? '<div class="mi-mockup oculto" id="prMiMockup"><strong>Tu versión es distinta a la del catálogo.</strong> Descargá tu mockup (o compartilo desde el celular) y mandámelo en el chat junto con el pedido, así veo exactamente lo que elegiste.<br><button class="btn btn-hueco" id="prCompartirMockup" type="button">' + ((navigator.canShare && navigator.share) ? 'Compartir mi mockup' : 'Descargar mi mockup') + '</button><p class="dato nota-mini" id="prMiMockupEstado"></p></div>' : '') +
         '<button class="btn btn-hueco btn-ancho pers-btn-ficha" data-abrir-pers data-pers-base>Personalizá este diseño · desde ' + plata(prendaPorId('boxy').precio + precioDisenoMinimo()) + '</button>' +
         '<div style="display:flex;gap:18px;flex-wrap:wrap"><button class="compartir" id="prCompartir"><span id="prCompartirTxt">' + (navigator.share ? 'Compartir esta pieza' : 'Copiar enlace de esta pieza') + '</span></button><button class="compartir" id="prDescargar">Descargar esta imagen</button></div>' +
@@ -3038,8 +3048,9 @@ function retoqueVarita() {
   }).catch(function () { PR.retAviso = 'No pude abrir el diseño. Revisá tu conexión y probá otra vez.'; pintarRetoque(); });
 }
 $('vProducto').addEventListener('click', function (e) {
-  if (!e.target.closest('#prCaza') || !PR.p) return;
-  window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Yuzu, encontré un error en una foto.\nPieza: ' + PR.p.nombre + ' (' + ref(PR.p) + ')\nColor: ' + PR.color + '\nLo que veo mal: '), '_blank');
+  var b = e.target.closest('[data-consulta]'); if (!b || !PR.p) return;
+  var pr = prendaPorId(PR.prenda || 'boxy');
+  consultar(b.getAttribute('data-consulta'), PR.p, (pr ? pr.nombre + ' · ' : '') + PR.color);
 });
 (function () {
   var reloj = null;
@@ -4862,6 +4873,6 @@ cargarBoletin();
 <script src="motion.js?v=11"></script>
 <script src="taller-mini.js?v=6" defer></script>
 <script src="mascota-salta.js?v=3" defer></script>
-<script src="vitrina.js?v=4"></script>
+<script src="vitrina.js?v=5"></script>
 </body>
 </html>

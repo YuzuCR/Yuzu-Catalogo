@@ -46391,7 +46391,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/ori-011-negro-1797044538087-portada.jpg"
+        "images/ori-011-negro-1797044538087-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -46406,9 +46406,13 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/ori-011-1797044538087-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/ori-011-1797044538087-v2-espalda.png",
+          "pecho": "privado:images/disenos/print/ori-011-1797044538087-v2-pecho.png",
+          "manga": "privado:images/disenos/print/ori-011-1797044538087-v2-manga.png"
         },
-        "espalda": "images/disenos/ori-011-1797044538087-v1-espalda.webp"
+        "espalda": "images/disenos/ori-011-1797044538087-v2-espalda.webp",
+        "pecho": "images/disenos/ori-011-1797044538087-v2-pecho.webp",
+        "manga": "images/disenos/ori-011-1797044538087-v2-manga.webp"
       }
     ],
     "prendas": [
@@ -46418,7 +46422,35 @@
       "hoodie"
     ],
     "ajuste": {
-      "v": 2
+      "v": 2,
+      "boxy": {
+        "lado": {
+          "cx": 532,
+          "cy": 632,
+          "w": 31
+        }
+      },
+      "hoodie": {
+        "lado": {
+          "cx": 542,
+          "cy": 866,
+          "w": 80
+        }
+      },
+      "mangalarga": {
+        "lado": {
+          "cx": 532.5,
+          "cy": 855.5,
+          "w": 85
+        }
+      },
+      "sinmangas": {
+        "lado": {
+          "cx": 548.5,
+          "cy": 971,
+          "w": 73
+        }
+      }
     },
     "destacado": false,
     "oculto": false,

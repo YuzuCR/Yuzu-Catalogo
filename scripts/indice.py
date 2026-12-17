@@ -67,6 +67,35 @@ def refs_unicas(productos):
         out[p['id']] = b if n[b] == 1 else b + chr(64 + n[b])
     return out
 
+TITULOS = {'Bluelock': 'Blue Lock', 'Pokemon': 'Pokémon', 'Akame Ga Kill!': 'Akame ga Kill!'}  # igual que alias.js
+
+def pagina(p, ref, nombres):
+    """p/YZ-xxxx.html: vista previa al compartir. Antes solo la escribía el admin, y las piezas subidas de otra forma
+    quedaban con el enlace del pedido roto (17 dic: 25 de 58). Misma plantilla que escribirPaginaProducto() del admin."""
+    from html import escape
+    BASE = 'https://yuzucr.github.io/Yuzu-Catalogo/'
+    serie = p.get('subcategoria') or ''
+    t = (nombres.get(serie) or {}).get('titulo') or TITULOS.get(serie) or serie
+    m = re.match(r'^\s*[A-Za-zÁ-ú]{1,6}\s*[-_ ]?\s*\(?(\d{1,4})\)?\s*$', str(p.get('nombre') or ''))
+    nom = f'{t} · {m.group(1)}' if m and serie else str(p.get('nombre') or '')
+    precio = p['precioDescuento'] if p.get('enDescuento') and p.get('precioDescuento') else p.get('precio') or 0
+    desc = (t + ' · ' if t else '') + '₡' + f'{int(precio):,}'.replace(',', '\u00a0') + ' · Envío incluido a todo Costa Rica'
+    mk, c = p.get('mockups') or {}, p.get('portada') or (p.get('colores') or [''])[0]
+    l = mk.get(c) or (next(iter(mk.values())) if mk else []) or p.get('imagenes') or ['images/portada.jpg']
+    foto, dest, tit = (l if isinstance(l, str) else l[0]), '../index.html#/p/' + ref, nom + ' — Yuzu'
+    e = lambda x: escape(str(x), quote=True)
+    h = ('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+         f'<title>{e(tit)}</title><meta name="description" content="{e(desc)}"><meta property="og:type" content="product"><meta property="og:site_name" content="Yuzu">'
+         f'<meta property="og:title" content="{e(tit)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{e(BASE + foto)}">'
+         f'<meta property="og:url" content="{e(BASE)}p/{e(ref)}.html"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0; url={e(dest)}">'
+         f'<script>location.replace({json.dumps(dest)});</script></head><body style="background:#0b0b0a;color:#ece7db;font-family:sans-serif;text-align:center;padding:40px">'
+         f'<a style="color:#c3c24d" href="{e(dest)}">Ver {e(nom)} en Yuzu</a></body></html>')
+    ruta = os.path.join(RAIZ, 'p', ref + '.html')
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    if os.path.exists(ruta) and open(ruta, encoding='utf-8').read() == h: return 0
+    with open(ruta, 'w', encoding='utf-8', newline='') as f: f.write(h)
+    return 1
+
 def main():
     with open(os.path.join(RAIZ, 'data/products.json'), encoding='utf-8') as f:
         productos = json.load(f)
@@ -96,6 +125,9 @@ def main():
         if viejo.endswith('.json') and viejo not in vigentes: os.remove(os.path.join(destino, viejo))
     with open(os.path.join(RAIZ, 'data/indice.json'), 'w', encoding='utf-8') as f:
         json.dump({'v': 1, 'origen': len(productos), 'productos': indice}, f, ensure_ascii=False, separators=(',', ':'))
+    try: nombres = json.load(open(os.path.join(RAIZ, 'data/tienda.json'), encoding='utf-8')).get('nombres') or {}
+    except Exception: nombres = {}
+    print(sum(pagina(p, refs[p['id']], nombres) for p in visibles), 'páginas para compartir escritas')
     print(f'{len(indice)} piezas en el índice, {len(series)} series')
 
 if __name__ == '__main__':

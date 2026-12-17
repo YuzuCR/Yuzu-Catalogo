@@ -84,7 +84,7 @@ var YuzuVitrina = (function () {
       return '<article class="vt-cap" data-i="' + i + '"><span class="vt-cap-paso"><i>' + (i + 1) + '</i>de 4</span><h3>' + c[0] + '</h3><p>' + c[1] + '</p><div class="vt-cap-extra">' + c[2] + '</div></article>';
     }).join('');
     var pin = sec.querySelector('.vt-hist-pin');
-    pin.insertAdjacentHTML('beforeend', '<span class="vt-hist-cargando">Cargando la camiseta en 3D…</span><span class="vt-hist-nombre" data-vt-nombre></span><div class="vt-hist-puntos" aria-hidden="true">' + caps.map(function () { return '<i></i>'; }).join('') + '</div>');
+    pin.insertAdjacentHTML('beforeend', '<span class="vt-hist-cargando">Cargando la camiseta en 3D…</span><div class="vt-hist-nombre"><span data-vt-nombre></span><button type="button" class="vt-hist-duda" data-vt-duda hidden>¿Se ve raro? Consultá</button></div><div class="vt-hist-puntos" aria-hidden="true">' + caps.map(function () { return '<i></i>'; }).join('') + '</div>');
     if (!gl3d) { sec.classList.add('plano'); return; }
     H = { sec: sec, pin: pin, caps: sec.querySelectorAll('.vt-cap'), puntos: sec.querySelectorAll('.vt-hist-puntos i'), barra: $('histBarra'),
       talla: sec.querySelector('[data-vt-talla]'), dis: sec.querySelector('[data-vt-dis]'), visor: null, cap: -1, tallaAct: 'L', vis: false, top: 0, alto: 0, total: 1 };
@@ -137,6 +137,8 @@ var YuzuVitrina = (function () {
     }
     var color = p.portada || (p.colores || [])[0] || 'Negro', vs = YuzuMockup.versionesDe(p);
     var nom = H.sec.querySelector('[data-vt-nombre]'); if (nom) nom.textContent = 'En pantalla: ' + (p.nombre || '');
+    var duda = H.sec.querySelector('[data-vt-duda]');
+    if (duda && window.yuzuConsultar) { duda.hidden = false; duda.onclick = function () { yuzuConsultar('raro', p, 'En el 3D del inicio · ' + color); }; }
     YuzuPrenda3D.montar(H.sec.querySelector('.vt-hist-prenda'), { prenda: 'boxy', color: color, versiones: vs, iVersion: YuzuMockup.recomendada(vs, color), ajuste: p.ajuste }, { talla: 'L', externo: true, angulo: 0 })
       .then(function (visor) {
         if (!H) return;

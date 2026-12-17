@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "yuzu-bot"
           git config user.email "yuzu-bot@users.noreply.github.com"
-          git add data/indice.json data/series images/mini || true
+          git add data/indice.json data/series images/mini p || true
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Índice liviano y miniaturas (automático)"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
