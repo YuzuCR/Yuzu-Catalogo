@@ -365,7 +365,7 @@ var YuzuMockup = (function () {
       var tv = document.createElement('canvas'); tv.width = r.w; tv.height = r.h;
       var tctx = tv.getContext('2d'); tctx.imageSmoothingQuality = 'high';
       if (esFelpa) { try { tctx.filter = 'blur(0.55px)'; } catch (eF) {} }   // en felpa la tinta no queda con filo de vinilo
-      if (ang) { tctx.translate(r.w / 2, r.h / 2); tctx.rotate(ang); tctx.drawImage(capa.img, -r0.w / 2, -r0.h / 2, r0.w, r0.h); }
+      if (ang || capa.espejo) { tctx.translate(r.w / 2, r.h / 2); tctx.rotate(ang); if (capa.espejo) tctx.scale(-1, 1); tctx.drawImage(capa.img, -r0.w / 2, -r0.h / 2, r0.w, r0.h); }
       else tctx.drawImage(capa.img, 0, 0, r.w, r.h);
       var dd = tctx.getImageData(0, 0, r.w, r.h).data;
 
@@ -496,7 +496,9 @@ var YuzuMockup = (function () {
      - pos: ajuste del cliente. Centro = (zona.x + u·zona.w, zona.y + v·zona.h) y ancho = k·zona.w, siempre dentro de los límites. */
   function normOpc(o) {
     o = o || {};
-    return { layout: o.layout === 'frente' ? 'frente' : 'espalda', logo: o.logo === 'nuca' || o.logo === 'ninguno' ? o.logo : 'pecho', pos: o.pos || {} };
+    var n = { layout: o.layout === 'frente' ? 'frente' : 'espalda', logo: o.logo === 'nuca' || o.logo === 'ninguno' ? o.logo : 'pecho', pos: o.pos || {} };
+    if (o.libre) n.libre = o.libre;
+    return n;
   }
   // Piezas que se pintan en una foto: [{ pz, src }]
   function piezasActivas(prenda, color, vista, versiones, iVersion, opc) {
@@ -559,26 +561,163 @@ var YuzuMockup = (function () {
     return (pos && rectDePos(prenda, pz, img, pos)) || rectDiseno(prenda, color, pz, img, ajuste);
   }
 
-  // Genera una vista → canvas (o null si no hay diseño para esa vista)
-  // tr (opcional): función (rect, pieza, vista) → rect para mostrar otra talla; la arma YuzuPrenda3D.ajusteTalla
-  function generar(prenda, color, vista, versiones, iVersion, ajuste, opc, tr) {
-    var f = fuente(prenda, color, vista);
-    if (!f) return Promise.resolve(null);
+  /* ---------- Acomodo libre (17 dic 2026) ----------
+     Cada pieza se puede poner en cualquier parte del frente o la espalda (las mangas se ven en las dos), girar, voltear y cambiar de tamaño.
+       mapa = { id: { c: 'f' | 'e', x, y, w, r, f, o } }   centro y ancho en píxeles de foto (1080 × 1440); r = grados horarios; f = espejo; o = quitada
+     Ids: espalda, frente (pecho), lado (manga), costado, logo (el de Yuzu) y los de version.extras = [{ id, nombre, src }].
+     Manda el del cliente (opc.libre); si no, el de la pieza (version.libre[prenda]); si solo hay el de la boxy, se adapta en cm. Sin mapa, todo sigue como siempre. */
+  // Puntos de referencia por prenda. «izq» y «der» son las de quien la lleva puesta. rot = inclinación de la manga en la foto.
+  var ANCLAS = {
+    boxy: { pecho: [540, 560], corazon: [653, 596], nuca: [541, 322], espalda: [540, 700], izq: [893, 640, -23], der: [187, 640, 23] },
+    sinmangas: { pecho: [540, 560], corazon: [669, 560], nuca: [541, 252], espalda: [540, 660], izq: [720, 1060, 0], der: [360, 1060, 0] },
+    mangalarga: { pecho: [540, 560], corazon: [675, 564], nuca: [541, 290], espalda: [540, 660], izq: [902, 800, -8], der: [178, 800, 8] },
+    hoodie: { pecho: [540, 700], corazon: [651, 649], nuca: [541, 470], espalda: [540, 760], izq: [880, 860, -9], der: [200, 860, 9] }
+  };
+  // Cuello (y capucha): ahí no se imprime. Óvalo [centro y, medio ancho, medio alto] en el frente; en la espalda de la hoodie, todo lo de arriba.
+  var CUELLO = { boxy: [262, 122, 116], sinmangas: [150, 146, 104], mangalarga: [150, 146, 104], hoodie: [300, 185, 150] };
+  function enCuello(prenda, c, x, y) {
+    var q = CUELLO[prenda]; if (!q) return false;
+    if (c === 'e') return prenda === 'hoodie' && y < 436 && Math.abs(x - 540) < 190;
+    if (y < q[0]) return Math.abs(x - 540) < q[1];
+    var u = (x - 540) / q[1], v = (y - q[0]) / q[2]; return u * u + v * v < 1;
+  }
+  // Lugar listo para usar: 'pecho' | 'corazon' | 'nuca' | 'espalda' | 'izq' | 'der' → { c, x, y, r }
+  function lugar(prenda, cual) {
+    var A = ANCLAS[prenda] || ANCLAS.boxy, a = A[cual]; if (!a) return null;
+    return { c: cual === 'nuca' || cual === 'espalda' ? 'e' : 'f', x: a[0], y: a[1], r: a[2] || 0 };
+  }
+  function esManga(prenda, p) { var A = ANCLAS[prenda] || ANCLAS.boxy; return Math.abs(p.x - 540) > (Math.abs(A.izq[0] - 540) + Math.abs(A.corazon[0] - 540)) / 2; }
+  // Lleva un mapa de la boxy a otra prenda: mismos cm, mismo lugar
+  function adaptarLibre(mapa, de, a) {
+    if (de === a) return mapa;
+    var A = ANCLAS[de], B = ANCLAS[a], k = ((PRENDAS[de] || {}).cmPx || 0.1) / ((PRENDAS[a] || {}).cmPx || 0.1), out = {}; if (!A || !B) return mapa;
+    Object.keys(mapa).forEach(function (id) {
+      var p = mapa[id], n = { c: p.c, x: 540 + (p.x - 540) * k, y: p.y, w: p.w * k, r: p.r || 0, f: p.f ? 1 : 0 }; if (p.o) n.o = 1;
+      var pz = p.c === 'e' ? 'espalda' : 'pechoGrande', za = (ZONAS[de] || {})[pz], zb = (ZONAS[a] || {})[pz];
+      if (esManga(de, p)) {
+        var lado = p.x > 540 ? 'izq' : 'der', s = B[lado]; n.x = s[0] + (p.x - A[lado][0]) * k * 0.5; n.y = s[1] + (p.y - A[lado][1]) * k; n.r = (p.r || 0) - A[lado][2] + s[2];
+        n.w = Math.min(n.w, a === 'hoodie' || a === 'mangalarga' ? 130 : 200);
+      } else if (za && zb && p.w > za.w * 0.5) {   // estampado grande: ocupa la misma parte de la zona, como hereda el catálogo
+        n.x = zb.x + (p.x - za.x) / za.w * zb.w; n.y = zb.y + (p.y - za.y) / za.h * zb.h; n.w = p.w / za.w * zb.w;
+      } else { var cr = p.c === 'e' ? 'nuca' : 'pecho', otro = p.c === 'e' ? 'espalda' : 'pecho', usa = p.c === 'e' && p.y > (A.nuca[1] + A.espalda[1]) / 2 ? otro : cr; n.y = B[usa][1] + (p.y - A[usa][1]) * k; }
+      out[id] = n;
+    });
+    return out;
+  }
+  function libreDe(prenda, versiones, i, opc) {
+    if (opc && opc.libre) return opc.libre;
+    var v = (versiones || [])[i || 0], l = v && v.libre; if (!l) return null;
+    // Las opciones de siempre («al frente», «logo en la nuca») siguen valiendo si alguien las manda sobre una pieza con acomodo
+    return l[prenda] || (l.boxy ? adaptarLibre(l.boxy, 'boxy', prenda) : null);
+  }
+  function srcLibre(versiones, i, id, color) {
+    if (id === 'logo') return logoPara(color);
+    var v = (versiones || [])[i || 0] || {}, ex = (v.extras || []).filter(function (x) { return x.id === id; })[0];
+    if (ex) return ex.src;
+    return DISENO_DE_VISTA[id] ? archivoDe(versiones, i || 0, id) : null;
+  }
+  function rectLibre(img, p) { var m = medidas(img), h = p.w * m[1] / m[0]; return { x: Math.round(p.x - p.w / 2), y: Math.round(p.y - h / 2), w: Math.round(p.w), h: Math.round(h) }; }
+  function abrirSrc(s) { return typeof s === 'string' ? cargar(s) : Promise.resolve(s); }
+  // Todo lo que se pinta en una foto, ya resuelto: [{ pz, img, rect, rot, espejo }]. Lo usan las fotos planas y la textura de la 3D.
+  function capasDe(prenda, color, vista, versiones, iVersion, ajuste, opc) {
     opc = normOpc(opc);
+    var mapa = libreDe(prenda, versiones, iVersion, opc);
+    if (mapa) {
+      // La foto de lado muestra una sola manga: ahí se ven las piezas que están en esa
+      var lado = vista === 'lado', c = vista === 'frente' ? 'f' : 'e', ids = Object.keys(mapa).filter(function (id) {
+        var p = mapa[id]; return !p.o && (lado ? prenda !== 'sinmangas' && esManga(prenda, p) && ((p.c === 'f') === (p.x > 540) ? 'izq' : 'der') === mangaDeFoto(prenda, color) : p.c === c) && srcLibre(versiones, iVersion, id, color);
+      });
+      if (lado) mapa = JSON.parse(JSON.stringify(mapa), function (k, p) {
+        if (!p || !p.c) return p;
+        var z = (ZONAS[prenda] || {}).lado || { x: 480, y: 500, w: 120, h: 120 }, q = ANCLAS[prenda] || ANCLAS.boxy, A = p.x > 540 ? q.izq : q.der;
+        return { c: p.c, x: z.x + z.w / 2, y: z.y + z.h / 2 + (p.y - A[1]), w: p.w, r: (p.r || 0) - A[2] + (z.rot || 0), f: p.f, o: p.o };
+      });
+      return Promise.all(ids.map(function (id) { return abrirSrc(srcLibre(versiones, iVersion, id, color)); })).then(function (im) {
+        return ids.map(function (id, k) { return { pz: id, img: im[k], rect: rectLibre(im[k], mapa[id]), rot: mapa[id].r || 0, espejo: !!mapa[id].f }; });
+      });
+    }
     var piezas = piezasActivas(prenda, color, vista, versiones, iVersion, opc);
-    if (!piezas.length) return Promise.resolve(null);
-    return Promise.all([cargar(f.foto)].concat(piezas.map(function (it) {
-      return typeof it.src === 'string' ? cargar(it.src) : Promise.resolve(it.src);
-    }))).then(function (r) {
-      var capas = piezas.map(function (it, k) { return { pz: it.pz, img: r[k + 1], rect: rectPieza(prenda, color, it.pz, r[k + 1], ajuste, opc), rot: ((ZONAS[prenda] || {})[it.pz] || {}).rot || 0 }; });
+    return Promise.all(piezas.map(function (it) { return abrirSrc(it.src); })).then(function (im) {
+      var capas = piezas.map(function (it, k) { return { pz: it.pz, img: im[k], rect: rectPieza(prenda, color, it.pz, im[k], ajuste, opc), rot: ((ZONAS[prenda] || {})[it.pz] || {}).rot || 0 }; });
       // Si el logo va en la nuca y el diseño de la espalda quedaría encima, el diseño baja lo justo (siempre dentro de sus límites)
       var nu = capas.filter(function (c) { return c.pz === 'nuca'; })[0], es = capas.filter(function (c) { return c.pz === 'espalda'; })[0];
       if (nu && nu.rect && es && es.rect) {
         var libre = nu.rect.y + nu.rect.h + 10, falta = libre - es.rect.y, L = limitesPieza(prenda, 'espalda');
         if (falta > 0 && L) es.rect.y = Math.round(Math.min(es.rect.y + falta, L.region.y + L.region.h - es.rect.h));
       }
-      if (tr) capas.forEach(function (c) { if (c.rect) c.rect = tr(c.rect, c.pz, vista) || c.rect; });
-      return componer(r[0], f.tinte, capas.filter(function (c) { return c.rect; }));
+      return capas.filter(function (c) { return c.rect; });
+    });
+  }
+  // ---- Nombres, medidas y código corto del acomodo (viaja en el pedido; el admin lo vuelve a armar) ----
+  var NOMBRE_LIBRE = { espalda: 'Diseño grande', frente: 'Detalle del pecho', lado: 'Detalle de la manga', costado: 'Detalle del costado', logo: 'Logo de Yuzu' };
+  function nombreLibre(versiones, i, id) {
+    var v = (versiones || [])[i || 0] || {}, ex = (v.extras || []).filter(function (x) { return x.id === id; })[0];
+    return (ex && ex.nombre) || (v.nombres || {})[id] || NOMBRE_LIBRE[id] || id;
+  }
+  // Qué manga se ve en la foto de lado: todas miran a la derecha (manga derecha) menos la hoodie negra
+  function mangaDeFoto(prenda, color) { return prenda === 'hoodie' && (PLANTILLAS.hoodie || []).indexOf('Negro') !== -1 && color === 'Negro' ? 'izq' : 'der'; }
+  function nombreLugar(prenda, p) {
+    var A = ANCLAS[prenda] || ANCLAS.boxy, izq = (p.c === 'f') === (p.x > 540), d = Math.abs(p.x - 540);
+    if (esManga(prenda, p)) return (prenda === 'sinmangas' ? 'costado ' : 'manga ') + (izq ? (prenda === 'sinmangas' ? 'izquierdo' : 'izquierda') : (prenda === 'sinmangas' ? 'derecho' : 'derecha'));
+    if (p.c === 'e') return p.y < A.nuca[1] + 70 && p.w < 220 ? 'nuca' : d < 40 ? 'centro de la espalda' : 'espalda, lado ' + (izq ? 'izquierdo' : 'derecho');
+    return d < 40 ? (p.y > A.pecho[1] + 260 ? 'frente, abajo al centro' : 'centro del pecho') : (p.y > A.pecho[1] + 260 ? 'frente abajo' : 'pecho') + ', lado ' + (izq ? 'izquierdo' : 'derecho');
+  }
+  // → [{ id, nombre, lugar, w, h (cm), r, f }]
+  function describirLibre(prenda, color, versiones, i, opc) {
+    var mapa = libreDe(prenda, versiones, i, opc), cm = (PRENDAS[prenda] || {}).cmPx || 0.1; if (!mapa) return Promise.resolve([]);
+    var ids = Object.keys(mapa).filter(function (id) { return !mapa[id].o && srcLibre(versiones, i, id, color); });
+    return Promise.all(ids.map(function (id) { return abrirSrc(srcLibre(versiones, i, id, color)); })).then(function (im) {
+      return ids.map(function (id, k) { var p = mapa[id], r = rectLibre(im[k], p); return { id: id, nombre: nombreLibre(versiones, i, id), lugar: nombreLugar(prenda, p), w: r.w * cm, h: r.h * cm, r: p.r || 0, f: !!p.f }; });
+    });
+  }
+  function textoLibre(l) {
+    var n = function (x) { return x.toFixed(1).replace('.0', ''); };
+    return l.map(function (x) { return x.nombre + ': ' + x.lugar + ' ≈ ' + n(x.w) + ' × ' + n(x.h) + ' cm' + (x.f ? ', espejado' : ''); }).join(' · ');
+  }
+  // Solo minúsculas, números y guiones, para que WhatsApp no lo cambie: A1-espalda-e540x700w300r0-logo-o (o = quitada, v al final = espejado)
+  var RE_LIBRE = /\bA1(?:-[a-z][a-z0-9]{0,11}-(?:o|[fe]\d{1,4}x\d{1,4}w\d{1,4}r\d{1,3}v?)){1,12}(?![a-z0-9-])/;
+  function libreATexto(m) {
+    var g = function (r) { return ((Math.round(r || 0) % 360) + 360) % 360; }, n = function (x, a) { return Math.max(0, Math.min(a, Math.round(x))); };
+    return 'A1' + Object.keys(m).map(function (id) { var p = m[id]; return '-' + id + '-' + (p.o ? 'o' : p.c + n(p.x, 1080) + 'x' + n(p.y, 1440) + 'w' + n(p.w, 1080) + 'r' + g(p.r) + (p.f ? 'v' : '')); }).join('');
+  }
+  function libreDeTexto(t) {
+    var m = RE_LIBRE.exec(String(t || '')); if (!m) return null;
+    var p = m[0].split('-').slice(1), out = {};
+    for (var i = 0; i < p.length; i += 2) {
+      if (p[i + 1] === 'o') { out[p[i]] = { c: 'f', x: 540, y: 560, w: 90, r: 0, f: 0, o: 1 }; continue; }
+      var q = /^([fe])(\d+)x(\d+)w(\d+)r(\d+)(v?)$/.exec(p[i + 1]); if (!q || +q[2] > 1080 || +q[3] > 1440 || +q[4] < 8 || +q[4] > 1080 || +q[5] > 359) return null;
+      out[p[i]] = { c: q[1], x: +q[2], y: +q[3], w: +q[4], r: +q[5], f: q[6] ? 1 : 0 };
+    }
+    return out;
+  }
+  // Lo que se ve hoy, pasado a mapa libre: punto de partida del editor (lo de la foto de lado pasa a la manga que se ve en ella)
+  function aLibre(prenda, color, versiones, iVersion, ajuste, opc) {
+    var ya = libreDe(prenda, versiones, iVersion, opc); if (ya) return Promise.resolve(JSON.parse(JSON.stringify(ya)));
+    return Promise.all(['espalda', 'frente', 'lado'].map(function (v) { return capasDe(prenda, color, v, versiones, iVersion, ajuste, opc); })).then(function (l) {
+      var out = {};
+      l.forEach(function (capas, k) {
+        capas.forEach(function (c) {
+          var id = c.pz === 'pechoGrande' ? 'espalda' : c.pz === 'nuca' || (c.pz === 'frente' && !archivoDe(versiones, iVersion, 'frente')) ? 'logo' : c.pz;
+          var q = { c: k === 0 ? 'e' : 'f', x: c.rect.x + c.rect.w / 2, y: c.rect.y + c.rect.h / 2, w: c.rect.w, r: c.rot || 0, f: 0 };
+          if (k === 2) { var L = lugar(prenda, mangaDeFoto(prenda, color)); q.x = L.x; q.y = L.y + (c.pz === 'costado' ? 120 : 0); q.r = L.r; }
+          out[id] = q;
+        });
+      });
+      return out;
+    });
+  }
+
+  // Genera una vista → canvas (o null si no hay diseño para esa vista)
+  // tr (opcional): función (rect, pieza, vista) → rect para mostrar otra talla; la arma YuzuPrenda3D.ajusteTalla
+  function generar(prenda, color, vista, versiones, iVersion, ajuste, opc, tr) {
+    var f = fuente(prenda, color, vista);
+    if (!f) return Promise.resolve(null);
+    return capasDe(prenda, color, vista, versiones, iVersion, ajuste, opc).then(function (capas) {
+      if (!capas.length) return null;
+      return cargar(f.foto).then(function (foto) {
+        if (tr) capas.forEach(function (c) { c.rect = tr(c.rect, c.pz, vista) || c.rect; });
+        return componer(foto, f.tinte, capas);
+      });
     });
   }
   // Solo la prenda (sin diseño), para el editor de posición
@@ -600,6 +739,7 @@ var YuzuMockup = (function () {
   return {
     TOPES: TOPES,
     RUTA: RUTA, VISTAS: VISTAS, NOMBRE_VISTA: NOMBRE_VISTA, PIEZAS: PIEZAS, NOMBRE_PIEZA: NOMBRE_PIEZA, FOTO_DE: FOTO_DE, PRENDAS: PRENDAS, PLANTILLAS: PLANTILLAS, ZONAS: ZONAS, HEX: HEX, topeCm: topeCm,
+    ANCLAS: ANCLAS, lugar: lugar, CUELLO: CUELLO, enCuello: enCuello, adaptarLibre: adaptarLibre, libreDe: libreDe, srcLibre: srcLibre, rectLibre: rectLibre, capasDe: capasDe, aLibre: aLibre, esManga: esManga, nombreLibre: nombreLibre, nombreLugar: nombreLugar, describirLibre: describirLibre, textoLibre: textoLibre, libreATexto: libreATexto, libreDeTexto: libreDeTexto,
     slug: slug, configurar: configurar, cargar: cargar, fuente: fuente, disponible: disponible, esOscuro: esOscuro,
     zonaAjustada: zonaAjustada, encajar: encajar, componer: componer, generar: generar, generarTodas: generarTodas, generarVistas: generarVistas,
     PIEZAS_ZONA: PIEZAS_ZONA, normOpc: normOpc, piezasActivas: piezasActivas, limitesPieza: limitesPieza, rectBase: rectBase, rectPieza: rectPieza, rectDePos: rectDePos, posDeRect: posDeRect, medidas: medidas,

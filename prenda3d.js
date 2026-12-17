@@ -149,6 +149,16 @@ var YuzuPrenda3D = (function () {
     return g;
   }
 
+  // Profundidad de la tela en un punto de la foto del frente (misma cuenta que malla())
+  function fondoZ(S, prenda) {
+    var mw = S.mw, mh = S.mh, sd = S.sd, cm = ESC * cmPx(prenda), R = 11, PROF = prenda === 'hoodie' ? 12 : 9.5;
+    return function (px, py) {
+      var x = Math.max(0, Math.min(mw - 1.001, px / ESC - 0.5)), y = Math.max(0, Math.min(mh - 1.001, py / ESC - 0.5)), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, k = y0 * mw + x0;
+      var v = sd[k] * (1 - fx) * (1 - fy) + sd[k + 1] * fx * (1 - fy) + sd[k + mw] * (1 - fx) * fy + sd[k + mw + 1] * fx * fy, t = Math.min(1, Math.max(0, v) * cm / R);
+      return PROF * Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t))) * (1 - 0.18 * Math.max(0, (py - S.cuello) / (S.abajo - S.cuello) - 0.75) / 0.25);
+    };
+  }
+
   // ---------- El diseño a su tamaño en cm para una talla ----------
   // La foto es siempre la de la talla L y el diseño conserva sus cm: en una talla más chica ocupa más prenda
   // y en una más grande, menos. Lo usan la textura de la 3D y la vista plana, para que las dos muestren lo mismo.
@@ -176,14 +186,13 @@ var YuzuPrenda3D = (function () {
   function textura(cfg, vista, talla, S) {
     var prenda = cfg.prenda || 'boxy', color = cfg.color || 'Negro', f = YuzuMockup.fuente(prenda, color, vista);
     if (!f) return Promise.reject(new Error('Sin foto de ' + vista));
-    var piezas = cfg.versiones && cfg.versiones.length ? YuzuMockup.piezasActivas(prenda, color, vista, cfg.versiones, cfg.iVersion || 0, cfg.opc) : [];
-    return Promise.all([YuzuMockup.cargar(f.foto)].concat(piezas.map(function (it) { return typeof it.src === 'string' ? YuzuMockup.cargar(it.src) : Promise.resolve(it.src); }))).then(pausa).then(function (r) {
+    var hay = cfg.versiones && cfg.versiones.length ? YuzuMockup.capasDe(prenda, color, vista, cfg.versiones, cfg.iVersion || 0, cfg.ajuste, cfg.opc) : Promise.resolve([]);
+    return Promise.all([YuzuMockup.cargar(f.foto), hay]).then(pausa).then(function (r) {
       var e = escalaTalla(prenda, talla), info = [];
-      var capas = piezas.map(function (it, k) {
-        var rc = YuzuMockup.rectPieza(prenda, color, it.pz, r[k + 1], cfg.ajuste, cfg.opc); if (!rc) return null;
-        info.push({ pz: it.pz, cm: [rc.w * cmPx(prenda), rc.h * cmPx(prenda)] });
-        return { pz: it.pz, img: r[k + 1], rect: rectTalla(rc, e, S.cuello), rot: ((YuzuMockup.ZONAS[prenda] || {})[it.pz] || {}).rot || 0 };
-      }).filter(Boolean);
+      var capas = r[1].map(function (c) {
+        info.push({ pz: c.pz, cm: [c.rect.w * cmPx(prenda), c.rect.h * cmPx(prenda)] });
+        return { pz: c.pz, img: c.img, rect: rectTalla(c.rect, e, S.cuello), rot: c.rot, espejo: c.espejo };
+      });
       var cv = YuzuMockup.componer(r[0], f.tinte, capas);
       return pausa().then(function () { return { canvas: sangrar(cv, siluetaLlena(S, vista), YuzuMockup.HEX[color] || '#888'), info: info }; });
     });
@@ -314,7 +323,7 @@ var YuzuPrenda3D = (function () {
       // Arrastre: solo horizontal; el vertical sigue siendo scroll de la página
       var ultimoX = 0, ultimoT = 0, movio = false;
       if (op.externo) raiz.style.cursor = 'default', raiz.style.touchAction = 'auto';
-      if (!op.externo) raiz.addEventListener('pointerdown', function (e) { estado.arr = { x: e.clientX, y: e.clientY, a: estado.ang, id: e.pointerId }; ultimoX = e.clientX; ultimoT = performance.now(); movio = false; bucle(); });
+      if (!op.externo) raiz.addEventListener('pointerdown', function (e) { if (op.alBajar && op.alBajar(e)) { estado.vel = 0; return; } estado.arr = { x: e.clientX, y: e.clientY, a: estado.ang, id: e.pointerId }; ultimoX = e.clientX; ultimoT = performance.now(); movio = false; bucle(); });
       raiz.addEventListener('pointermove', function (e) {
         var A = estado.arr; if (!A || A.id !== e.pointerId) return;
         var dx = e.clientX - A.x, dy = e.clientY - A.y;
@@ -325,7 +334,7 @@ var YuzuPrenda3D = (function () {
       function soltar() { if (!estado.arr) return; estado.arr = null; raiz.classList.remove('agarrado'); if (Math.abs(estado.vel) < 0.002 && op.giro !== false) estado.vel = 0.006 * (estado.vel < 0 ? -1 : 1); }
       raiz.addEventListener('pointerup', soltar); raiz.addEventListener('pointercancel', soltar);
       raiz.addEventListener('click', function (e) { if (movio) { e.stopPropagation(); e.preventDefault(); movio = false; return; } if (op.alTocar) op.alTocar(); });
-      if (op.modal) raiz.addEventListener('wheel', function (e) { e.preventDefault(); estado.zoom = Math.max(0.8, Math.min(2.6, estado.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); camara(); }, { passive: false });
+      if (op.modal) raiz.addEventListener('wheel', function (e) { e.preventDefault(); if (op.alRodar && op.alRodar(e)) return; estado.zoom = Math.max(0.8, Math.min(2.6, estado.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); camara(); }, { passive: false });
 
       var io = new IntersectionObserver(function (es) { estado.visible = es[0].isIntersecting; if (estado.visible) bucle(); }, { rootMargin: '80px' });
       io.observe(raiz);
@@ -343,13 +352,13 @@ var YuzuPrenda3D = (function () {
             var oe0 = estado.objEscala, quieto = Math.abs(estado.objAng - estado.ang) < 0.001 && Math.abs(estado.objZoom - estado.zoom) < 0.001 && Math.abs((estado.objMirar || 0) - estado.mirar) < 0.02 && Math.abs(estado.objX - grupo.position.x) < 0.02 && (!oe0 || Math.abs(oe0.sx - cuerpo.scale.x) < 0.0005 && Math.abs(oe0.sy - cuerpo.scale.y) < 0.0005);
             estado.quietos = quieto ? (estado.quietos || 0) + 1 : 0;
           }
-          else { if (!estado.arr) { estado.ang += estado.vel; if (op.giro !== false) estado.vel += ((estado.vel < 0 ? -0.006 : 0.006) - estado.vel) * 0.02; else estado.vel *= 0.95; } grupo.rotation.x = op.reposo ? 0.06 : 0.06 + Math.sin(tt / 1800) * 0.015; }
+          else { if (estado.destino != null) { if (estado.arr) estado.destino = null; else { estado.ang += (estado.destino - estado.ang) * 0.16; if (Math.abs(estado.destino - estado.ang) < 0.004) { estado.ang = estado.destino; estado.destino = null; } } } if (!estado.arr) { estado.ang += estado.vel; if (op.giro !== false) estado.vel += ((estado.vel < 0 ? -0.006 : 0.006) - estado.vel) * 0.02; else estado.vel *= 0.95; } grupo.rotation.x = op.reposo ? 0.06 : 0.06 + Math.sin(tt / 1800) * 0.015; }
           var oe = estado.objEscala; if (oe) { cuerpo.scale.x += (oe.sx - cuerpo.scale.x) * 0.12; cuerpo.scale.y += (oe.sy - cuerpo.scale.y) * 0.12; cuerpo.scale.z = cuerpo.scale.x; }
           grupo.rotation.y = estado.ang + (estado.ladeo || 0); grupo.position.y = op.externo || op.reposo ? 0 : Math.sin(tt / 1400) * 0.8;
-          ren.render(escena, cam);
+          ren.render(escena, cam); if (op.alCuadro) op.alCuadro();
           // Modo reposo (vista dentro de un panel): sin flotar ni girar solo; deja de dibujar cuando nadie la toca
           if (op.reposo && !op.externo) {
-            var oeR = estado.objEscala, mueve = estado.arr || Math.abs(estado.vel) > 0.0004 || (oeR && (Math.abs(oeR.sx - cuerpo.scale.x) > 0.0005 || Math.abs(oeR.sy - cuerpo.scale.y) > 0.0005));
+            var oeR = estado.objEscala, mueve = estado.arr || estado.destino != null || Math.abs(estado.vel) > 0.0004 || (oeR && (Math.abs(oeR.sx - cuerpo.scale.x) > 0.0005 || Math.abs(oeR.sy - cuerpo.scale.y) > 0.0005));
             estado.quietos = mueve ? 0 : (estado.quietos || 0) + 1;
             if (estado.quietos > 2) { corriendo = false; return; }
           }
@@ -359,7 +368,62 @@ var YuzuPrenda3D = (function () {
       }
       document.addEventListener('visibilitychange', function () { if (!document.hidden) bucle(); });
 
+      /* ---------- Para el editor «Mover en 3D» (mueve3d.js): siempre en la talla de la foto ---------- */
+      var rayo = null, vivas = null, mallas = cuerpo.children.slice(0, 2);
+      // Toque en la pantalla → punto de la prenda en píxeles de foto: { c: 'f' | 'e', x, y } o null si no toca la tela
+      function tocar(px, py) {
+        var b = ren.domElement.getBoundingClientRect(); if (!b.width) return null;
+        rayo = rayo || new THREE.Raycaster();
+        rayo.setFromCamera(new THREE.Vector2((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2), cam);
+        var h = rayo.intersectObjects(mallas, false)[0]; if (!h || !h.uv) return null;
+        return { c: h.object === mallas[0] ? 'f' : 'e', x: h.uv.x * W, y: (1 - h.uv.y) * H };
+      }
+      var profundo = fondoZ(S, prenda), cyF = (S.cuello + S.abajo) / 2, cpF = cmPx(prenda), pv = new THREE.Vector3(), nv = new THREE.Vector3();
+      // Punto de la foto → pantalla (relativo al visor): { x, y, ve } (ve = si está de este lado)
+      function proyectar(c, x, y) {
+        var mx = c === 'f' ? x : W - x, z = profundo(mx, y), d = 6, s = c === 'f' ? 1 : -1;
+        var zx = (profundo(mx + d, y) - profundo(mx - d, y)) / (2 * d * cpF), zy = (profundo(mx, y + d) - profundo(mx, y - d)) / (2 * d * cpF);
+        pv.set((mx - W / 2) * cpF, (cyF - y) * cpF, s * z); nv.set(-zx, zy, 1).normalize(); if (s < 0) nv.set(-zx, zy, -1).normalize();
+        cuerpo.updateWorldMatrix(true, false); pv.applyMatrix4(cuerpo.matrixWorld); nv.transformDirection(cuerpo.matrixWorld);
+        var ve = nv.dot(new THREE.Vector3().subVectors(cam.position, pv)) > 0;
+        pv.project(cam); return { x: (pv.x + 1) / 2 * raiz.clientWidth, y: (1 - pv.y) / 2 * raiz.clientHeight, ve: ve };
+      }
+      // Pintado en vivo: la prenda lisa se arma una vez y en cada cuadro solo se dibujan las piezas encima.
+      // Al soltar, refinar() la deja con los pliegues y el tejido, igual que la foto de la tienda.
+      function enVivo() {
+        if (vivas) return vivas;
+        var lisa = { prenda: prenda, color: cfg.color, versiones: [] };
+        return (vivas = textura(lisa, 'frente', REF, S).then(function (f) { return textura(lisa, 'espalda', REF, S).then(function (b) {
+          function cara(base) { var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; return { base: base, cv: cv, g: cv.getContext('2d'), tx: tx }; }
+          return { f: cara(f.canvas), e: cara(b.canvas) };
+        }); }));
+      }
+      function pintarVivo(capas) {   // capas = { f: [{ img, x, y, w, r, f }], e: [...] }; solo las caras que vengan
+        return enVivo().then(function (V) {
+          if (!estado.vivo) return; estado.tok++;
+          ['f', 'e'].forEach(function (c) {
+            var v = V[c]; if (!capas[c]) return;
+            var g = v.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(v.base, 0, 0);
+            g.globalAlpha = 0.95; g.imageSmoothingQuality = 'medium';
+            capas[c].forEach(function (p) { var m = YuzuMockup.medidas(p.img), h = p.w * m[1] / m[0]; g.setTransform(1, 0, 0, 1, p.x, p.y); g.rotate((p.r || 0) * Math.PI / 180); if (p.f) g.scale(-1, 1); g.drawImage(p.img, -p.w / 2, -h / 2, p.w, h); });
+            v.tx.needsUpdate = true; var m0 = c === 'f' ? mF : mB; if (m0.map !== v.tx) { m0.map = v.tx; m0.needsUpdate = true; }
+          });
+          var ca = raiz.querySelector('.y3d-carga'); if (ca) ca.remove();
+          bucle();
+        });
+      }
+      function refinar(c, opc, sigue) {
+        return enVivo().then(function (V) { return textura({ prenda: prenda, color: cfg.color, versiones: cfg.versiones, iVersion: cfg.iVersion, ajuste: cfg.ajuste, opc: opc }, c === 'f' ? 'frente' : 'espalda', REF, S).then(function (t) {
+          if (!estado.vivo || (sigue && !sigue())) return; var v = V[c]; v.g.setTransform(1, 0, 0, 1, 0, 0); v.g.globalAlpha = 1; v.g.drawImage(t.canvas, 0, 0); v.tx.needsUpdate = true; bucle();
+        }); });
+      }
+
       var visor = {
+        tocar: tocar, proyectar: proyectar, pintarVivo: pintarVivo, refinar: refinar, dibujar: function () { bucle(); },
+        girarSuave: function (a) { estado.vel = 0; var k = Math.round((estado.ang - a) / (2 * Math.PI)); estado.destino = a + k * 2 * Math.PI; bucle(); },
+        angulo0: function () { return estado.ang; }, soltarGiro: function () { estado.arr = null; estado.vel = 0; raiz.classList.remove('agarrado'); }, raiz: raiz,
+        zoom: function (z) { estado.zoom = Math.max(0.8, Math.min(3.2, z)); camara(); bucle(); }, zoom0: function () { return estado.zoom; },
+        dentro: function (c, x, y) { return profundo(c === 'f' ? x : W - x, y) > 0.4; },
         talla: function (t) { if (t && t !== estado.talla) { estado.talla = t; return aplicarTalla().then(function (x) { bucle(); return x; }); } return Promise.resolve(); },
         tallaActual: function () { return estado.talla; },
         lista: function (t) { return !!listas[t]; },

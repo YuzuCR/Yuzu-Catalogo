@@ -1235,11 +1235,12 @@
 </div>
 
 <script src="alias.js?v=9"></script>
-<script src="mockup.js?v=9hv"></script>
+<script src="mockup.js?v=9hw"></script>
 <script src="estudio.js?v=9w"></script>
 <script src="quitafondo.js?v=1"></script>
 <script src="retoque.js?v=1"></script>
-<script src="prenda3d.js?v=15"></script>
+<script src="prenda3d.js?v=16"></script>
+<script src="mueve3d.js?v=1"></script>
 <script>
 // ============================================================
 // 1. UTILITARIOS Y CONFIG
@@ -1726,7 +1727,7 @@ function renderLista(abrirIdx) {
         '<div class="prod-meta">' + meta + '</div></div>' +
         '<button class="prod-btn" data-accion="visible" data-i="' + i + '" title="Mostrar u ocultar">' + (p.oculto ? '○' : '●') + '</button>' +
         '<button class="prod-btn" data-accion="disenos" data-i="' + i + '" title="Diseños PNG y versiones"' + (p.versiones || p.disenos ? ' style="color:var(--yuzu);border-color:var(--yuzu)"' : '') + '>◐</button>' +
-        ((p.versiones || p.disenos) && window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="prod-btn" data-accion="ver3d" data-i="' + i + '" title="Ver en 3D por talla">3D</button>' : '') +
+        ((p.versiones || p.disenos) && window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="prod-btn" data-accion="ver3d" data-i="' + i + '" title="Ver en 3D por talla">3D</button><button class="prod-btn" data-accion="mover3d" data-i="' + i + '" title="Mover el diseño en 3D y guardar">✥</button>' : '') +
         '<button class="prod-btn" data-accion="editar" data-i="' + i + '" title="Editar">✎</button>' +
         '<button class="prod-btn del" data-accion="borrar" data-i="' + i + '" title="Borrar">✕</button>' +
         '</div><div class="prod-edit" id="edit-' + i + '" style="display:none;"></div>';
@@ -1991,6 +1992,7 @@ $('listaProductos').addEventListener('click', function (e) {
   var i = parseInt(btn.getAttribute('data-i'), 10);
   var accion = btn.getAttribute('data-accion');
   if (accion === 'ver3d') { var p3 = PRODUCTOS[i], vs3 = YuzuMockup.versionesDe(p3), c3 = p3.portada || (p3.colores || [])[0] || 'Negro'; YuzuPrenda3D.abrir({ prenda: 'boxy', color: c3, versiones: vs3, iVersion: YuzuMockup.recomendada(vs3, c3), ajuste: p3.ajuste }, { titulo: p3.nombre, vista: 'espalda' }); return; }
+  if (accion === 'mover3d') { moverProducto3d(i); return; }
   if (accion === 'editar') abrirEdicion(i);
   else if (accion === 'disenos') abrirDisenosProducto(i);
   else if (accion === 'borrar') borrarProducto(i);
@@ -3376,11 +3378,17 @@ function renderProduccion() {
       '<div class="prod-fotos">' + (fotos.length ? fotos.map(function (f) { return '<a href="' + esc(f.src) + '" target="_blank" rel="noopener" class="' + (f.dis ? 'dis' : '') + '" title="Abrir en grande"><img loading="lazy" src="' + esc(f.src) + '" alt=""><span>' + esc(f.pie) + '</span></a>'; }).join('') :
         '<div class="prod-sinfoto">' + (v.ref === 'PERS' ? 'Personalizada: el diseño lo manda el cliente por WhatsApp' : 'Sin foto: este diseño ya no está en el catálogo') + '</div>') + '</div>' +
       '<div class="prod-datos"><strong>' + esc(v.nombre) + '</strong>' + datos.map(function (d) { return '<div><span>' + esc(d[0]) + '</span>' + esc(d[1]) + '</div>'; }).join('') +
-      (prod ? '<a class="prod-ver" href="index.html#/p/' + esc(refDe(prod)) + '" target="_blank" rel="noopener">Ver en la tienda</a>' : '') + '</div></div>';
+      (prod ? '<a class="prod-ver" href="index.html#/p/' + esc(refDe(prod)) + '" target="_blank" rel="noopener">Ver en la tienda</a>' + (YuzuPrenda3D.soportado() && YuzuMockup.versionesDe(prod).length ? ' <button type="button" class="prod-ver" style="background:none;border:0;cursor:pointer" data-ver-pedido3d="' + esc(String(v.id)) + '">Ver el pedido en 3D</button>' : '') : '') + '</div></div>';
   };
   $('prodResumen').innerHTML = '<p class="mini" style="margin-top:0">' + pen.length + ' pieza(s) en ' + Object.keys(porPedido).length + ' pedido(s). Llegan acá solo cuando alguien toca «Se vendió» en la Bandeja con esta cuenta; la tienda no las agrega sola.</p>' +
     Object.keys(porPedido).map(function (k) { var l = porPedido[k]; return '<div class="prod-pedido"><div class="prod-cab"><strong>' + esc(k) + '</strong><span>marcado vendido el ' + esc(l[0].fecha || '¿?') + ' · ' + l.length + ' pieza(s)</span><button type="button" class="prod-ir" data-ir-bandeja="1">¿No era venta? Verlo en Bandeja</button><button type="button" class="prod-listo" data-prod-hecho="' + esc(k) + '">Ya lo produje</button></div>' + l.map(piezaHTML).join('') + '</div>'; }).join('');
   Array.prototype.forEach.call($('prodResumen').querySelectorAll('[data-ir-bandeja]'), function (b) { b.onclick = function () { var chips = document.querySelectorAll('button, a'); for (var i = 0; i < chips.length; i++) if (chips[i].textContent.trim() === 'Bandeja') { chips[i].click(); break; } var f = document.querySelector('[data-bf="vendidos"]'); if (f) f.click(); }; });
+  Array.prototype.forEach.call($('prodResumen').querySelectorAll('[data-ver-pedido3d]'), function (b) { b.onclick = function () {
+    var v = pendientes().filter(function (x) { return String(x.id) === b.getAttribute('data-ver-pedido3d'); })[0], p = v && PRODUCTOS.filter(function (x) { return String(x.id) === String(v.productoId); })[0]; if (!p) return;
+    var vs = YuzuMockup.versionesDe(p), vi = v.versionI >= 0 && vs[v.versionI] ? v.versionI : YuzuMockup.recomendada(vs, v.color), det = String(v.det || ''), libre = YuzuMockup.libreDeTexto(det);
+    var opc = { layout: /al frente/i.test(det) ? 'frente' : 'espalda', logo: /en la nuca/i.test(det) ? 'nuca' : /sin logo/i.test(det) ? 'ninguno' : 'pecho', pos: {} }; if (libre) opc.libre = libre;
+    YuzuPrenda3D.abrir({ prenda: prendaIdDe(v.prenda) || 'boxy', color: v.color, versiones: vs, iVersion: vi, ajuste: p.ajuste, opc: opc }, { titulo: (v.pedido || '') + ' · ' + p.nombre, talla: v.talla || 'L', vista: 'espalda' });
+  }; });
   // Marcar un solo pedido como producido (antes solo se podía marcar todo junto)
   Array.prototype.forEach.call($('prodResumen').querySelectorAll('[data-prod-hecho]'), function (b) {
     b.onclick = function () {
@@ -3444,14 +3452,30 @@ function piezasLamina() {
     if (!p) { faltan.push((v.pedido || '') + ' ' + v.nombre + ': no está en el catálogo'); return; }
     var det = String(v.det || ''), sinPecho = /sin logo|nuca|al frente/i.test(det), ret = YuzuRetoque.buscar(det);
     if (!ret && /Retoque:/.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': trae un retoque del cliente que no se puede leer. Pedile el mensaje original antes de imprimir');
-    if (/nuca/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': logo Yuzu en la nuca (agregalo a mano en la lámina)');
-    if (/al frente/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': el diseño grande va AL FRENTE (no atrás)');
     var vs = YuzuMockup.versionesDe(p); if (!vs.length) { faltan.push(p.nombre + ': no tiene PNG de diseño'); return; }
     var vi = v.versionI >= 0 && vs[v.versionI] ? v.versionI : -1;
     if (vi < 0 && v.version) vs.forEach(function (x, k) { if (x.nombre === v.version) vi = k; });
     if (vi < 0) vi = YuzuMockup.recomendada(vs, v.color);
     var ver = vs[vi], sinManga = /sin mangas/i.test(v.prenda || '');
     var prendaId = 'boxy'; Object.keys(YuzuMockup.PRENDAS).forEach(function (k) { if (YuzuMockup.PRENDAS[k].nombre === v.prenda) prendaId = k; });
+    // Acomodo en 3D: el del cliente (código A1-… del pedido) o el del catálogo. Cada pieza sale con sus cm, también nuca y mangas.
+    var mapa = YuzuMockup.libreDeTexto(det), delCliente = !!mapa;
+    if (!mapa && /Acomodo:/.test(det)) { faltan.push((v.pedido || '') + ' ' + p.nombre + ': trae un acomodo del cliente que no se puede leer. Pedile el mensaje original antes de imprimir'); return; }
+    if (!mapa) mapa = YuzuMockup.libreDe(prendaId, vs, vi);
+    if (mapa) {
+      var campoDe = { espalda: 'espalda', frente: 'pecho', lado: 'manga', costado: 'costado' }, cmP = YuzuMockup.PRENDAS[prendaId].cmPx || 0.1;
+      Object.keys(mapa).forEach(function (id) {
+        var m = mapa[id]; if (m.o) return;
+        var campo = campoDe[id] || id, web = YuzuMockup.srcLibre(vs, vi, id, v.color), print = (ver.print || {})[campo];
+        if (!web) { faltan.push((v.pedido || '') + ' ' + p.nombre + ': el acomodo nombra una pieza que este diseño no tiene (' + id + ')'); return; }
+        if (!print && campoDe[id] && id !== 'espalda') vs.forEach(function (x) { if (!print) print = (x.print || {})[campo]; });
+        piezas.push({ ret: id === 'espalda' ? ret : '', baja: !print && id !== 'logo', ruta: print || web, anchoCm: m.w * cmP, espejo: !!m.f, etiqueta: (v.pedido || '') + ' ' + p.nombre + ' ' + YuzuMockup.nombreLibre(vs, vi, id) + ' (' + YuzuMockup.nombreLugar(prendaId, m) + ')', prenda: prendaId, color: v.color });
+      });
+      if (delCliente) faltan.push((v.pedido || '') + ' ' + p.nombre + ': el cliente movió el diseño; mirá el 3D del pedido antes de planchar');
+      return;
+    }
+    if (/nuca/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': logo Yuzu en la nuca (agregalo a mano en la lámina)');
+    if (/al frente/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': el diseño grande va AL FRENTE (no atrás)');
     ['espalda', 'pecho', 'manga', 'costado'].forEach(function (campo) {
       if (campo === 'manga' && sinManga) return;
       var ruta = (ver.print || {})[campo] || ver[campo];
@@ -3517,7 +3541,8 @@ $('btnArmarLamina').addEventListener('click', function () {
   Promise.all(r.piezas.map(function (pz) {
     return cargarPrint(pz.ruta, rec, pz.ret).then(function (im) {
       var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s;
-      var r = $('dtfReal').checked ? YuzuMockup.rectDiseno(pz.prenda, pz.color, pz.vista, { width: im._ow || iw, height: im._oh || ih }, pz.ajuste) : null;
+      if (pz.espejo) { var ce = document.createElement('canvas'); ce.width = iw; ce.height = ih; var xe = ce.getContext('2d'); xe.translate(iw, 0); xe.scale(-1, 1); xe.drawImage(im, 0, 0); ce._ow = im._ow; ce._oh = im._oh; im = ce; }
+      var r = pz.anchoCm ? { w: pz.anchoCm / (YuzuMockup.PRENDAS[pz.prenda].cmPx || 0.1) } : $('dtfReal').checked ? YuzuMockup.rectDiseno(pz.prenda, pz.color, pz.vista, { width: im._ow || iw, height: im._oh || ih }, pz.ajuste) : null;
       if (r) s = r.w * (YuzuMockup.PRENDAS[pz.prenda].cmPx || 0.1) * cm / (im._ow || iw);
       else s = Math.min(pz.caja[0] * cm / iw, pz.caja[1] * cm / ih);
       if (pz.baja) errores.push(pz.etiqueta.trim() + ': sin archivo de impresión, sale en baja resolución');
@@ -4112,7 +4137,10 @@ EditorDisenos.prototype.cargar = function (p) {
     versiones: vs.length ? vs.map(function (v) {
       var a = {};
       CAMPOS_V.forEach(function (c) { var r = v[c[0]]; if (r) a[c[0]] = { ruta: r, preview: r, rutaPrint: (v.print || {})[c[0]] || null }; });
-      return { nombre: v.nombre || '', colores: (v.colores || []).slice(), archivos: a };
+      var r = { nombre: v.nombre || '', colores: (v.colores || []).slice(), archivos: a };
+      ['extras', 'nombres', 'libre'].forEach(function (k) { if (v[k]) r[k] = JSON.parse(JSON.stringify(v[k])); });   // piezas extra y acomodo en 3D: se conservan al guardar
+      if (v.extras) { r.printExtra = {}; v.extras.forEach(function (x) { if ((v.print || {})[x.id]) r.printExtra[x.id] = v.print[x.id]; }); }
+      return r;
     }) : [{ nombre: 'Versión 1', colores: [], archivos: {} }],
     prendas: (p.prendas && p.prendas.length ? p.prendas : PRENDAS_IDS).slice(),
     ajuste: ajusteEsInicial(p.ajuste) ? { v: 2 } : JSON.parse(JSON.stringify(p.ajuste)),
@@ -4135,6 +4163,7 @@ EditorDisenos.prototype.tieneArchivos = function () {
 EditorDisenos.prototype.versionesImg = function () {
   return this.e.versiones.map(function (v) {
     var o = { nombre: v.nombre, colores: v.colores };
+    ['extras', 'nombres', 'libre'].forEach(function (k) { if (v[k]) o[k] = v[k]; });
     CAMPOS_V.forEach(function (c) { var a = v.archivos[c[0]]; if (a && a.img) o[c[0]] = a.img; });
     return o;
   });
@@ -4162,6 +4191,7 @@ EditorDisenos.prototype.render = function () {
     PRENDAS_IDS.map(function (k) { return '<option value="' + k + '"' + (k === (e.prendaPrev || 'boxy') ? ' selected' : '') + '>' + YuzuMockup.PRENDAS[k].nombre + '</option>'; }).join('') + '</select>' +
     '<select data-v-prevcolor style="width:auto;flex:1">' + COLORES_TELA.map(function (c) { return '<option' + (c === e.colorPrev ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>';
   h += '<p class="mk-ayuda">Tocá una vista para ubicar el diseño con el mouse. Espalda, pecho y manga se ajustan por separado; lo que ajustes en la boxy lo heredan las demás prendas.</p>';
+  h += '<div class="row" style="margin:8px 0;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-v-mover3d>✥ Mover en 3D</button>' + (e.versiones.some(function (v) { return v.libre; }) ? '<button type="button" class="btn btn-sec btn-sm" data-v-sinlibre>Volver a las zonas de siempre</button>' : '') + '</div>';
   h += '<div class="mk-prev" data-v-prevbox></div>';
   if (this.op.botones) h += this.op.botones;
   this.cont.innerHTML = h;
@@ -4192,7 +4222,17 @@ EditorDisenos.prototype._reprocesar = function () {
   var self = this;
   this.e.versiones.forEach(function (v, i) { CAMPOS_V.forEach(function (c) { var a = v.archivos[c[0]]; if (a && a.file) self._archivo(i + ':' + c[0], a.file); }); });
 };
+// Editor «Mover en 3D» (mueve3d.js) para el catálogo: lo que se mueve en la boxy lo heredan las demás prendas
+function guardarLibre(versiones, mapas) { versiones.forEach(function (v) { v.libre = Object.assign({}, v.libre || {}, JSON.parse(JSON.stringify(mapas))); Object.keys(v.libre).forEach(function (k) { if (!v.libre[k]) delete v.libre[k]; }); }); }
+EditorDisenos.prototype._mover3d = function () {
+  var self = this, e = this.e, vs = this.versionesImg(); if (!this.tieneArchivos()) { alert('Subí al menos un PNG.'); return; }
+  if (!YuzuPrenda3D.soportado()) { alert('Este navegador no muestra 3D. Usá las vistas de abajo.'); return; }
+  this._v2();
+  YuzuMueve3D.abrir({ admin: true, prenda: this._prenda(), prendas: PRENDAS_IDS, color: e.colorPrev, versiones: vs, iVersion: YuzuMockup.recomendada(vs, e.colorPrev), ajuste: e.ajuste, titulo: 'Acomodo del catálogo', alGuardar: function (mapas) { guardarLibre(e.versiones, mapas); self.render(); } });
+};
 EditorDisenos.prototype._click = function (ev) {
+  if (ev.target.closest('[data-v-mover3d]')) { this._mover3d(); return; }
+  if (ev.target.closest('[data-v-sinlibre]')) { if (confirm('¿Quitar el acomodo en 3D y volver a las zonas de siempre?')) { this.e.versiones.forEach(function (v) { delete v.libre; }); this.render(); } return; }
   var b = ev.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-tf-abrir')) { abrirTf(this, b.getAttribute('data-tf-abrir')); return; }
   if (b.hasAttribute('data-v-estudio')) {
@@ -4274,7 +4314,9 @@ EditorDisenos.prototype.preview = function () {
     var vs = self.versionesImg(), iv = YuzuMockup.recomendada(vs, color), vistas = YuzuMockup.VISTAS, turno = (self._turno = (self._turno || 0) + 1);
     var cmPx = YuzuMockup.PRENDAS[prenda].cmPx || 0.1;
     var piezasDe = function (v) { return YuzuMockup.PIEZAS.filter(function (pz) { return YuzuMockup.FOTO_DE[pz] === v && YuzuMockup.disenoDe(vs, iv, pz, color); }); };
+    var conLibre = !!YuzuMockup.libreDe(prenda, vs, iv);
     Promise.all(vistas.map(function (v) {
+      if (conLibre) return YuzuMockup.generar(prenda, color, v, vs, iv, aj).then(function (cv) { return cv ? [cv, { pz: '3d' }] : null; }).catch(function () { return null; });
       var pzs = piezasDe(v); if (!pzs.length) return null;
       return Promise.all([YuzuMockup.generar(prenda, color, v, vs, iv, aj)].concat(pzs.map(function (pz) {
         var src = YuzuMockup.disenoDe(vs, iv, pz, color);
@@ -4287,7 +4329,7 @@ EditorDisenos.prototype.preview = function () {
         if (!r || !r[0]) return;
         var medidas = r.slice(1).filter(function (x) { return x.r; }).map(function (x) { return (r.length > 2 ? YuzuMockup.NOMBRE_PIEZA[x.pz] + ' ' : '') + (x.r.w * cmPx).toFixed(1) + ' × ' + (x.r.h * cmPx).toFixed(1) + ' cm'; }).join(' · ');
         var t = document.createElement('button'); t.type = 'button'; t.className = 'mk-tile'; t.setAttribute('data-tf-abrir', r[1].pz);
-        t.title = 'Tocá para ubicar el diseño';
+        t.title = 'Tocá para ubicar el diseño'; if (r[1].pz === '3d') { t.removeAttribute('data-tf-abrir'); t.setAttribute('data-v-mover3d', ''); }
         t.appendChild(r[0]);
         t.insertAdjacentHTML('beforeend', '<span class="vnom">' + YuzuMockup.NOMBRE_VISTA[vistas[k]] + '</span>' + (medidas ? '<span class="mk-cm">' + medidas + '</span>' : '') + '<span class="mk-edit">Ajustar</span>');
         box.appendChild(t);
@@ -4505,6 +4547,8 @@ EditorDisenos.prototype.subir = function (base, avisar) {
   var e = this.e, cadena = Promise.resolve(), res = [];
   e.versiones.forEach(function (v, i) {
     var o = { nombre: v.nombre.trim() || ('Versión ' + (i + 1)), colores: v.colores.slice(), print: {} };
+    ['extras', 'nombres', 'libre'].forEach(function (k) { if (v[k]) o[k] = v[k]; });
+    Object.keys(v.printExtra || {}).forEach(function (k) { o.print[k] = v.printExtra[k]; });
     res.push(o);
     CAMPOS_V.forEach(function (c) {
       var a = v.archivos[c[0]]; if (!a) return;
@@ -4565,6 +4609,19 @@ function abrirDisenosProducto(i) {
   EDE.cargar(p);
   $('statusDis').className = 'status';
   $('modalDis').classList.add('abierto');
+}
+// Desde la lista: mover, «Listo», y queda guardado en la tienda con la portada rehecha
+function moverProducto3d(i) {
+  var p = PRODUCTOS[i], vs = YuzuMockup.versionesDe(p), c = p.portada || (p.colores || [])[0] || 'Negro'; if (!vs.length) return;
+  YuzuMueve3D.abrir({ admin: true, prenda: 'boxy', prendas: PRENDAS_IDS, color: c, versiones: vs, iVersion: YuzuMockup.recomendada(vs, c), ajuste: p.ajuste, titulo: p.nombre, alGuardar: function (mapas) {
+    if (!confirm('¿Guardar el acomodo nuevo de ' + p.nombre + ' en la tienda?' + (mapas.boxy ? ' La foto de portada se rehace sola.' : ''))) return;
+    var nuevas = JSON.parse(JSON.stringify(vs)); guardarLibre(nuevas, mapas); statusEdit('loading', 'Guardando el acomodo…');
+    var portada = mapas.boxy && p.vivo ? subirPortadaVivo(p.nombre, nuevas, c, p.ajuste, p.colores) : Promise.resolve(null);
+    portada.then(function (r) {
+      var viejos = r ? rutasMockups(p) : []; p.versiones = nuevas; delete p.disenos; if (r) { p.mockups = r.mapa; p.portada = r.color; }
+      return guardarProductos('Acomodo en 3D: ' + p.nombre).then(function () { viejos.forEach(function (x) { ghBorrarArchivo(x, 'Portada vieja'); }); return escribirPaginaProducto(p); });
+    }).catch(function (e) { statusEdit('err', e.message); });
+  } });
 }
 function cerrarDisenos() { $('modalDis').classList.remove('abierto'); }
 function guardarDisenos(regenerar) {

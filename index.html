@@ -761,6 +761,8 @@
   .ep-cm { font-family: var(--dato); font-size: 11px; letter-spacing: .08em; color: var(--tinta); white-space: nowrap; }
   .ep-nota { font-size: 12px; color: var(--tinta-2); }
   .nota-mini { margin-top: 8px; color: var(--tinta-2); }
+  .mover3d { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 1px solid var(--linea); border-radius: 18px; padding: 14px 16px; background: none; color: inherit; font: inherit; cursor: pointer; margin-bottom: 14px; transition: border-color .2s; }
+  .mover3d:hover { border-color: var(--tinta); } .mover3d strong { display: block; font-size: 15px; line-height: 1.25; } .mover3d strong + span { display: block; font-size: 13px; line-height: 1.4; color: var(--tinta-2); margin-top: 3px; }
   .ret { border: 1px solid var(--linea); border-radius: 18px; padding: 16px 16px 14px; }
   .ret-cab { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
   .ret-cab strong { display: block; font-size: 15px; line-height: 1.25; } .ret-cab div span { display: block; font-size: 13px; line-height: 1.4; color: var(--tinta-2); margin-top: 3px; }
@@ -1459,10 +1461,11 @@
 </aside>
 
 <script src="alias.js?v=9"></script>
-<script src="mockup.js?v=9hv"></script>
+<script src="mockup.js?v=9hw"></script>
 <script src="estudio.js?v=9x"></script>
 <script src="retoque.js?v=1"></script>
-<script src="prenda3d.js?v=15"></script>
+<script src="prenda3d.js?v=16"></script>
+<script src="mueve3d.js?v=1"></script>
 <script src="tragamonedas.js?v=1"></script>
 <script>
 /* =====================================================================
@@ -2774,6 +2777,7 @@ function mostrarProducto(r) {
         '<div class="campo"><div class="campo-tit"><span class="dato">Talla · <span class="valor" id="prMedida">elegí una</span></span><span style="display:flex;gap:14px"><button class="guia-link" id="prTalla">¿Qué talla soy?</button><button class="guia-link" id="prGuia">Guía de tallas</button></span></div>' +
           '<div class="tallas" id="prTallas">' + tallasHTML(PR.color, null) + '</div>' +
           '<p class="dato talla-aviso oculto" id="prAvisoTalla">Elegí una talla primero</p></div>' +
+        mover3dHTML() +
         retoqueHTML() +
         // Opciones del diseño ANTES de la cantidad y del botón: todo lo que define la pieza se elige antes de comprar
         ((PR.vs && PR.vs.length > 1) || hayOpcionesFicha() ? '<details class="plegable opc-diseno" id="prOpcDiseno"><summary>Opciones del diseño <span class="dato" style="margin-left:6px">dónde va · logo · tamaño</span></summary><div class="cuerpo-det">' + versionesFichaHTML() + disenoFichaHTML() + '</div></details>' : versionesFichaHTML()) +
@@ -2898,6 +2902,10 @@ $('vProducto').addEventListener('click', function (e) {
     var lg = b.getAttribute('data-logo');
     cambiarOpcFicha(function (o) { o.logo = lg; PR.logoAuto = false; });
     evento('opcion_logo', { item_id: ref(PR.p), logo: lg });
+  } else if (e.target.closest('[data-mover3d]')) {
+    abrirMover3d();
+  } else if (e.target.closest('#prSinLibre')) {
+    cambiarOpcFicha(function (o) { delete o.libre; });
   } else if (e.target.closest('#prAjustar')) {
     epAbrir({ prenda: PR.prenda, color: PR.color, versiones: PR.vs, iVersion: PR.version, ajuste: PR.p.ajuste, opc: PR.opc, piezas: piezasAjustables(), titulo: 'Ajustá el tamaño y la posición', alCerrar: function () { PR.medTxt = ''; pintarDisenoFicha(); actualizarGaleriaPR(); } });
   } else if (e.target.closest('#prCompartirMockup')) {
@@ -2944,10 +2952,14 @@ $('vProducto').addEventListener('click', function (e) {
    El cliente mueve y cambia el tamaño solo dentro de los límites que fija el admin (zonas de impresión).
    ===================================================================== */
 function opcPorDefecto() { return { layout: 'espalda', logo: 'pecho', pos: {} }; }
-function opcEsDefecto(o) { return !o || (o.layout === 'espalda' && o.logo === 'pecho' && !Object.keys(o.pos || {}).length); }
+function opcEsDefecto(o) { return !o || (!o.libre && o.layout === 'espalda' && o.logo === 'pecho' && !Object.keys(o.pos || {}).length); }
 function hayOpcionesFicha() { return !!(window.YuzuMockup && PR.p && PR.vs && PR.vs.length); }
 var ROTULO_PIEZA = { pechoGrande: 'Diseño al frente', frente: 'Detalle del pecho', nuca: 'Logo en la nuca', espalda: 'Diseño atrás' };
 function detalleOpc(o, medidas) {
+  if (libreActivo()) {   // «Diseño atrás / al frente» va siempre primero: así empieza el renglón que leen el admin y Somnia
+    var mp = YuzuMockup.libreDe(PR.prenda, PR.vs, PR.version, o), gr = mp.espalda;
+    return [gr && gr.c === 'f' ? 'Diseño al frente' : 'Diseño atrás'].concat(o.libre ? ['Acomodado en 3D'] : [], medidas ? [medidas] : []).join(' · ');
+  }
   var partes = [o.layout === 'frente' ? 'Diseño al frente' : 'Diseño atrás'];
   if (o.logo === 'nuca') partes.push('Logo Yuzu en la nuca');
   else if (o.logo === 'ninguno') partes.push('Sin logo Yuzu');
@@ -2967,7 +2979,29 @@ function piezasAjustables() {
   });
   return out;
 }
+// ---------- Mover el diseño en 3D (mueve3d.js) ----------
+function hay3D() { return !!(window.YuzuMueve3D && window.YuzuPrenda3D && YuzuPrenda3D.soportado()); }
+function libreActivo() { return hayOpcionesFicha() && !!YuzuMockup.libreDe(PR.prenda, PR.vs, PR.version, PR.opc); }
+function mover3dHTML() {
+  return hayOpcionesFicha() && hay3D() ? '<button type="button" class="mover3d" id="prMover3d" data-mover3d>' + mover3dTxt() + '</button>' : '';
+}
+function mover3dTxt() {
+  return '<span class="ret-ico" aria-hidden="true">✥</span><span><strong>' + (PR.opc.libre ? 'Así lo acomodaste' : 'Acomodá el diseño en 3D') + '</strong><span>' + (PR.opc.libre ? 'Tocá para seguir moviéndolo.' : 'Arrastrá cada pieza por la prenda, agrandala, girala o volteala. Cuesta lo mismo.') + '</span></span>';
+}
+function pintarMover3d() { var b = $('prMover3d'); if (b) b.innerHTML = mover3dTxt(); }
+function abrirMover3d() {
+  if (!PR.p || !hayOpcionesFicha() || !hay3D()) return;
+  var p = PR.p, prenda = PR.prenda || 'boxy', color = PR.color;
+  YuzuMueve3D.abrir({ prenda: prenda, color: color, versiones: PR.vs, iVersion: PR.version, ajuste: p.ajuste, opc: PR.opc, titulo: p.nombre, alGuardar: function (mapa, cara) {
+    if (PR.p !== p || (PR.prenda || 'boxy') !== prenda) return;
+    PR.cara = cara;   // la foto que se muestra primero es la del lado que acaba de mover
+    cambiarOpcFicha(function (o) { o.libre = mapa; });
+    evento('mover_3d', { item_id: ref(p) });
+  } });
+  evento('abrir_mover_3d', { item_id: ref(p) });
+}
 function disenoCajaHTML() {
+  if (libreActivo()) return '<div class="campo"><p class="dato nota-mini" id="prMedidasDis">' + esc(PR.medTxt || '') + '</p>' + (hay3D() ? '<button class="guia-link" type="button" data-mover3d>Mover en 3D</button>' : '') + (PR.opc.libre ? '<button class="guia-link" id="prSinLibre" type="button" style="margin-left:16px">Volver a como viene</button>' : '') + '</div>';
   var o = PR.opc, frente = o.layout === 'frente', hayLogo = !!YuzuMockup.logoPara(PR.color), aj = piezasAjustables();
   var h = '<div class="campo"><div class="campo-tit"><span class="dato">Dónde va el diseño</span></div><div class="chips-prenda">' +
     chipOpc('data-layout', 'espalda', !frente, 'Atrás + detalle pequeño') + chipOpc('data-layout', 'frente', frente, 'Al frente · ver cómo queda') + '</div></div>';
@@ -2976,13 +3010,14 @@ function disenoCajaHTML() {
       chipOpc('data-logo', 'pecho', o.logo === 'pecho' && !frente, 'En el pecho', frente) + chipOpc('data-logo', 'nuca', o.logo === 'nuca', 'En la nuca') + chipOpc('data-logo', 'ninguno', o.logo === 'ninguno', 'Sin logo') + '</div>' +
       (frente ? '<p class="dato nota-mini">Con el diseño al frente no va logo en el pecho.</p>' : '') + '</div>';
   }
-  h += '<div class="campo" style="margin-top:-6px">' + (aj.length ? '<button class="guia-link" id="prAjustar" type="button">Ajustar tamaño y posición</button>' : '') + '<p class="dato nota-mini" id="prMedidasDis">' + esc(PR.medTxt || '') + '</p></div>';
+  h += '<div class="campo" style="margin-top:-6px">' + (hay3D() ? '<button class="guia-link" type="button" data-mover3d>Mover en 3D</button>' : aj.length ? '<button class="guia-link" id="prAjustar" type="button">Ajustar tamaño y posición</button>' : '') + '<p class="dato nota-mini" id="prMedidasDis">' + esc(PR.medTxt || '') + '</p></div>';
   return h;
 }
-function pintarDisenoFicha() { var c = $('prDisenoCaja'); if (c) c.innerHTML = disenoCajaHTML(); var m = $('prMiMockup'); if (m) m.classList.toggle('oculto', opcEsDefecto(PR.opc)); }
+function pintarDisenoFicha() { var c = $('prDisenoCaja'); if (c) c.innerHTML = disenoCajaHTML(); var m = $('prMiMockup'); if (m) m.classList.toggle('oculto', opcEsDefecto(PR.opc)); pintarMover3d(); }
 // Medidas reales (cm) de las piezas que cambian con las opciones
 function medidasPR() {
   if (!hayOpcionesFicha()) return Promise.resolve('');
+  if (libreActivo()) return YuzuMockup.describirLibre(PR.prenda, PR.color, PR.vs, PR.version, PR.opc).then(YuzuMockup.textoLibre).catch(function () { return ''; });
   var cm = (YuzuMockup.PRENDAS[PR.prenda] || {}).cmPx || 0.1, jobs = [], p = PR.p, o = PR.opc;
   ['frente', 'espalda'].forEach(function (v) {
     YuzuMockup.piezasActivas(PR.prenda, PR.color, v, PR.vs, PR.version, o).forEach(function (it) { if (it.pz === 'pechoGrande' || it.pz === 'frente' || it.pz === 'nuca') jobs.push(it); });
@@ -3268,6 +3303,7 @@ function coloresFichaHTML() {
   }).join('');
 }
 function cambiarPrendaFicha(id) {
+  if (PR.opc.libre && PR.prenda) PR.opc.libre = YuzuMockup.adaptarLibre(PR.opc.libre, PR.prenda, id);   // mismos cm y mismo lugar en la otra prenda
   PR.prenda = id;
   var cols = coloresPR();
   if (cols.indexOf(PR.color) === -1) PR.color = cols[0];
@@ -3290,7 +3326,7 @@ function claveGal() { return PR.p.id + '|' + PR.prenda + '|' + PR.color + '|' + 
 function actualizarGaleriaPR() {
   var p = PR.p, def = opcEsDefecto(PR.opc), usarGuardadas = !p.vivo && def && !PR.ret && !prendaFicha() && (!PR.vs.length || (PR.version === YuzuMockup.recomendada(PR.vs, PR.color) && fotosDe(p, PR.color)));
   if (usarGuardadas || !PR.vs.length) { PR.fotos = fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); return; }
-  var clave = claveGal() + '|' + JSON.stringify(PR.opc);
+  var clave = claveGal() + '|' + JSON.stringify(PR.opc) + (PR.opc.libre ? '|' + (PR.cara || '') : '');
   if (CACHE_MOCKUP[clave]) { PR.fotos = CACHE_MOCKUP[clave]; pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); return; }
   // Mientras se arma: se queda la foto anterior, opaca, con el aviso encima
   $('galAviso').textContent = 'Armando tu ' + prendaPorId(PR.prenda).nombre.toLowerCase() + '…';
@@ -3300,18 +3336,18 @@ function actualizarGaleriaPR() {
   var opcAhora = JSON.stringify(PR.opc);
   YuzuMockup.generarVistas(PR.prenda, PR.color, PR.vs, PR.version, p.ajuste, PR.opc).then(function (lista) {
     // Con el diseño al frente, la primera foto es el frente
-    if (PR.opc.layout === 'frente') lista.sort(function (a, b) { return (a.vista === 'frente' ? 0 : 1) - (b.vista === 'frente' ? 0 : 1); });
+    if (PR.opc.libre ? PR.cara === 'f' : PR.opc.layout === 'frente') lista.sort(function (a, b) { return (a.vista === 'frente' ? 0 : 1) - (b.vista === 'frente' ? 0 : 1); });
     var fotos = lista.map(function (x) { return x.canvas.toDataURL('image/jpeg', 0.88); });
     if (p.vivo) (p.imagenes || []).forEach(function (f) { if (fotos.indexOf(f) === -1) fotos.push(f); });
     CACHE_MOCKUP[clave] = fotos;
-    if (PR.p === p && $('galPista') && claveGal() + '|' + JSON.stringify(PR.opc) === clave) { PR.fotos = fotos.length ? fotos : fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); }
+    if (PR.p === p && $('galPista') && claveGal() + '|' + JSON.stringify(PR.opc) + (PR.opc.libre ? '|' + (PR.cara || '') : '') === clave) { PR.fotos = fotos.length ? fotos : fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); }
   }).catch(function () { if (PR.p !== p || !$('galPista')) return; PR.fotos = fotosProducto(p, PR.color); pintarGaleria(); });   // si la ficha ya se cerró o cambió, no se pinta nada
 }
 function extraPR() {
   var pr = prendaFicha(), version = PR.vs.length > 1 ? PR.vs[PR.version].nombre : '', opciones = hayOpcionesFicha();
   if (!pr && !version && !opciones) return null;
   var det = opciones ? detalleOpc(PR.opc, PR.medTxt) + (PR.ret ? ' · Retocado: ' + YuzuRetoque.nombre(PR.ret) : '') : '';
-  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), normal: precioPR(true) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, ret: opciones ? PR.ret : '', opcKey: opciones ? JSON.stringify(PR.opc) + (PR.ret ? '|' + PR.ret : '') : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
+  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), normal: precioPR(true) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, ret: opciones ? PR.ret : '', aco: opciones && PR.opc.libre ? YuzuMockup.libreATexto(PR.opc.libre) : '', opcKey: opciones ? JSON.stringify(PR.opc) + (PR.ret ? '|' + PR.ret : '') : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
 }
 function tallaOk(t, color) { var so = tallasPR().solo; return !so[t] || so[t].indexOf(color) !== -1; }
 function tallasHTML(color, activa) {
@@ -3406,7 +3442,7 @@ function lineaDe(p, talla, color, cant, extra) {
   return {
     linea: Date.now() + Math.floor(Math.random() * 1000), id: p.id, nombre: p.nombre + (extra && extra.prenda ? ' · ' + extra.prenda : ''), ref: ref(p),
     talla: talla, color: color, precio: extra ? extra.precio : precioVigente(p) + (TALLA_EXTRA[talla] || 0), normal: extra ? (extra.normal || extra.precio) : precioNormal(p) + (TALLA_EXTRA[talla] || 0), cant: cant || 1,
-    prenda: extra ? extra.prenda : '', prendaId: extra ? extra.prendaId : 'boxy', version: extra ? extra.version : '', versionI: extra ? extra.versionI : 0, det: extra ? (extra.det || '') : '', opcKey: extra ? (extra.opcKey || '') : '', ret: extra ? (extra.ret || '') : '', layout: extra ? (extra.layout || '') : '', logo: extra ? (extra.logo || '') : '', manifiesto: esManifiesto(p), foto: extra ? extra.foto : ((fotos && fotos[0]) || fotoBase(p))
+    prenda: extra ? extra.prenda : '', prendaId: extra ? extra.prendaId : 'boxy', version: extra ? extra.version : '', versionI: extra ? extra.versionI : 0, det: extra ? (extra.det || '') : '', opcKey: extra ? (extra.opcKey || '') : '', ret: extra ? (extra.ret || '') : '', aco: extra ? (extra.aco || '') : '', layout: extra ? (extra.layout || '') : '', logo: extra ? (extra.logo || '') : '', manifiesto: esManifiesto(p), foto: extra ? extra.foto : ((fotos && fotos[0]) || fotoBase(p))
   };
 }
 function agregar(p, talla, color, cant, extra) {
@@ -3548,7 +3584,7 @@ function pedirWhatsApp(items) {
     var c = i.cant || 1, kp = rep2[k] || 0, prenda = i.prenda || 'Boxy oversize', nombre = i.nombre.replace(' · ' + prenda, '');
     // Las unidades a precio de «la segunda» salen en renglón aparte y con su precio real: el admin y Somnia leen lo que de verdad se cobra
     var renglon = function (cant, precio, nota) {
-      msg += (++num) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det + (i.ret ? ' · Retoque: ' + i.ret : '') : '') + '\n   ' + cant + ' × ' + plata(precio) + ' = ' + plata(precio * cant) + nota + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
+      msg += (++num) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det + (i.aco ? ' · Acomodo: ' + i.aco : '') + (i.ret ? ' · Retoque: ' + i.ret : '') : '') + '\n   ' + cant + ' × ' + plata(precio) + ' = ' + plata(precio * cant) + nota + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
     };
     if (c - kp > 0) renglon(c - kp, i.precio, desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '');
     if (kp) renglon(kp, precioPromo2(i), ' (en oferta: la segunda a ' + plata(PROMO2.precio) + ', sin cupón)');
@@ -3842,7 +3878,7 @@ function psCargar(clave, file) {
     var a = { file: file, nombre: file.name, orig: im };
     var primero = !Object.keys(PS.archivos).some(function (k) { return PS.archivos[k]; });
     if (primero && PS.quitar.modo === 'ninguno' && !/png$/i.test(file.type)) { var f = psFondoProbable(im); if (f !== 'ninguno') { PS.quitar.modo = f; PS.aviso = 'Detecté un fondo ' + f + ' liso y lo quité. Si no querías eso, elegí «No quitar nada».'; } }
-    psProcesar(a); PS.archivos[clave] = a; PS.estudio = null;
+    psProcesar(a); PS.archivos[clave] = a; PS.estudio = null; psSinLibre();
   });
 }
 function psVersiones() {
@@ -3858,7 +3894,9 @@ function psPiezas() {
   return out;
 }
 var ROTULO_PS = { pechoGrande: 'Diseño al frente', frente: 'Detalle del pecho', nuca: 'Logo en la nuca', espalda: 'Diseño atrás' };
+function psSinLibre() { delete PS.opc.libre; }   // cambió el archivo, el logo o dónde va: el acomodo de antes ya no corresponde
 function psMedidas() {
+  if (PS.opc.libre && psVersiones().length) return YuzuMockup.describirLibre(PS.prenda, PS.color, psVersiones(), 0, PS.opc).then(function (l) { return l.map(function (x) { return { pz: x.id === 'logo' ? 'nuca' : x.id, w: x.w, h: x.h, txt: YuzuMockup.textoLibre([x]) }; }); });
   var cm = (YuzuMockup.PRENDAS[PS.prenda] || {}).cmPx || 0.1, vs = psVersiones();
   return Promise.all(psPiezas().map(function (it) {
     return (typeof it.src === 'string' ? YuzuMockup.cargar(it.src) : Promise.resolve(it.src)).then(function (img) {
@@ -3867,7 +3905,7 @@ function psMedidas() {
     }).catch(function () { return null; });
   })).then(function (l) { return l.filter(Boolean); });
 }
-function psTxtMedidas() { return PS.medidas.map(function (m) { return ROTULO_PS[m.pz] + ' ≈ ' + m.w.toFixed(1).replace('.0', '') + ' × ' + m.h.toFixed(1).replace('.0', '') + ' cm'; }).join(' · '); }
+function psTxtMedidas() { return PS.medidas.map(function (m) { return m.txt || ROTULO_PS[m.pz] + ' ≈ ' + m.w.toFixed(1).replace('.0', '') + ' × ' + m.h.toFixed(1).replace('.0', '') + ' cm'; }).join(' · '); }
 // Semáforo de calidad: nunca bloquea, solo avisa
 function psCalidad() {
   var out = [], hex = (YuzuMockup.HEX[PS.color] || '#888888').replace('#', ''), rgb = [parseInt(hex.substr(0, 2), 16), parseInt(hex.substr(2, 2), 16), parseInt(hex.substr(4, 2), 16)], lumPrenda = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
@@ -3956,7 +3994,7 @@ function pintarPrevPers() {
   var deTalla = PS.tallaMock && window.YuzuPrenda3D && YuzuPrenda3D.ajusteTalla ? ' · talla ' + PS.tallaMock : '';
   c.innerHTML = '<div class="prev-grid">' + PS.vistas.map(function (v) { return '<figure><img src="' + v.url + '" alt="' + esc(YuzuMockup.NOMBRE_VISTA[v.vista] + deTalla) + '"><figcaption class="dato">' + esc(YuzuMockup.NOMBRE_VISTA[v.vista] + deTalla) + '</figcaption></figure>'; }).join('') + '</div>' +
     (PS.medTxt ? '<p class="dato nota-mini">' + esc(PS.medTxt) + (deTalla ? '. El tamaño impreso es el mismo en todas las tallas.' : '') + '</p>' : '') +
-    '<div class="prev-acciones"><button class="btn btn-hueco" id="persAjustar" type="button" style="min-height:42px">Ajustar tamaño y posición</button><button class="btn btn-hueco" id="persDescMockup" type="button" style="min-height:42px">Descargar mi mockup</button>' + (window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="btn btn-hueco" id="pers3d" type="button" style="min-height:42px">Ver en 3D y por talla</button>' : '') + '</div>' +
+    '<div class="prev-acciones"><button class="btn btn-hueco" id="persAjustar" type="button" style="min-height:42px">' + (hay3D() ? 'Mover en 3D' : 'Ajustar tamaño y posición') + '</button><button class="btn btn-hueco" id="persDescMockup" type="button" style="min-height:42px">Descargar mi mockup</button>' + (window.YuzuPrenda3D && YuzuPrenda3D.soportado() ? '<button class="btn btn-hueco" id="pers3d" type="button" style="min-height:42px">Ver en 3D y por talla</button>' : '') + '</div>' +
     '<p class="nota-paso">Descargá tu mockup para mandarlo de referencia en el chat. Es una vista previa: antes de imprimir te confirmo la ubicación final.</p>';
   montar3DPers();
 }
@@ -4008,7 +4046,7 @@ function abrirEstudioPers() {
   YuzuEstudio.abrir(op).catch(function () {});
   // en el estudio se edita sobre la prenda: al aplicar, el resultado vuelve como archivos listos para imprimir
   op.alAplicar = function (res) {
-    PS.color = res.color; PS.estudio = res.estado; PS.estudioLayout = PS.opc.layout; PS.estudioPrenda = PS.prenda;
+    psSinLibre(); PS.color = res.color; PS.estudio = res.estado; PS.estudioLayout = PS.opc.layout; PS.estudioPrenda = PS.prenda;
     var jobs = piezas.map(function (pz) {
       var r = res.piezas[pz], clave = estudioClave(pz);
       if (!r) { PS.archivos[clave] = null; delete PS.opc.pos[pz]; return Promise.resolve(); }
@@ -4185,6 +4223,11 @@ $('persCuerpo').addEventListener('click', function (e) {
     YuzuPrenda3D.abrir({ prenda: PS.prenda, color: PS.color, versiones: psVersiones(), iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc }, { titulo: 'Tu diseño en 3D', talla: psTallaVista(), vista: 'espalda' });
     return;
   }
+  if (e.target.closest('#persAjustar') && hay3D()) {
+    var vsM = psVersiones(); if (!vsM.length) return;
+    YuzuMueve3D.abrir({ prenda: PS.prenda, color: PS.color, versiones: vsM, iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc, sinLogo: !!vsM[0].sinLogo, titulo: 'Acomodá tu diseño', alGuardar: function (mapa) { PS.opc.libre = mapa; persMockup(0); evento('mover_3d', { origen: 'personalizada' }); } });
+    return;
+  }
   if (e.target.closest('#persAjustar')) {
     epAbrir({ prenda: PS.prenda, color: PS.color, versiones: psVersiones(), iVersion: 0, ajuste: { v: 2, cliente: true }, opc: PS.opc, piezas: psPiezas().map(function (x) { return x.pz; }).filter(function (v, i, a) { return a.indexOf(v) === i; }), titulo: 'Ajustá tu diseño', alCerrar: function () { persMockup(0); } });
     return;
@@ -4192,24 +4235,25 @@ $('persCuerpo').addEventListener('click', function (e) {
   if (e.target.closest('#persDescMockup')) { psEnviarArchivos('mockup'); evento('descargar_mockup_pers', { prenda: PS.prenda }); return; }
   if (e.target.closest('#persDescDiseno')) { psEnviarArchivos('diseno'); return; }
   if (e.target.closest('#persCompartir')) { psEnviarArchivos('compartir'); evento('compartir_mockup_pers', { prenda: PS.prenda }); return; }
-  if ((b = e.target.closest('[data-p-quitar-archivo]'))) { PS.archivos[b.getAttribute('data-p-quitar-archivo')] = null; PS.estudio = null; PS.aviso = ''; PS.medidas = []; PS.calidad = []; PS.medTxt = ''; pintarPers(); persMockup(0); return; }
+  if ((b = e.target.closest('[data-p-quitar-archivo]'))) { PS.archivos[b.getAttribute('data-p-quitar-archivo')] = null; PS.estudio = null; psSinLibre(); PS.aviso = ''; PS.medidas = []; PS.calidad = []; PS.medTxt = ''; pintarPers(); persMockup(0); return; }
   if ((b = e.target.closest('[data-p-modo]'))) {
     PS.modo = b.getAttribute('data-p-modo');
     if (PS.modo === 'propio') { PS.estilo = 'propio'; PS.cant = 1; } else if (PS.estilo === 'propio') PS.estilo = null;
   } else if ((b = e.target.closest('[data-p-layout]'))) {
     var lay = b.getAttribute('data-p-layout');
     if (lay === 'frente') { if (PS.opc.logo === 'pecho') { PS.opc.logo = 'ninguno'; PS.logoAuto = true; } } else if (PS.logoAuto && PS.opc.logo === 'ninguno') { PS.opc.logo = 'pecho'; PS.logoAuto = false; }
-    PS.opc.layout = lay; PS.opc.pos = {}; PS.medTxt = '';
+    PS.opc.layout = lay; PS.opc.pos = {}; PS.medTxt = ''; psSinLibre();
     evento('opcion_diseno_pers', { layout: lay });
   } else if ((b = e.target.closest('[data-p-logo]'))) {
-    PS.opc.logo = b.getAttribute('data-p-logo'); PS.logoAuto = false; PS.medTxt = '';
+    PS.opc.logo = b.getAttribute('data-p-logo'); PS.logoAuto = false; PS.medTxt = ''; psSinLibre();
     evento('opcion_logo_pers', { logo: PS.opc.logo });
   } else if ((b = e.target.closest('[data-p-estilo]'))) {
     PS.estilo = b.getAttribute('data-p-estilo');
     if (PS.estilo === 'uniformes' && PS.cant < MINIMO_UNIFORMES) PS.cant = MINIMO_UNIFORMES;
     if (PS.estilo !== 'uniformes') PS.cant = 1;
   } else if ((b = e.target.closest('[data-p-prenda]'))) {
-    PS.prenda = b.getAttribute('data-p-prenda');
+    var antesP = PS.prenda; PS.prenda = b.getAttribute('data-p-prenda');
+    if (PS.opc.libre && antesP) PS.opc.libre = YuzuMockup.adaptarLibre(PS.opc.libre, antesP, PS.prenda);
     var pr = prendaPorId(PS.prenda);
     if (!pr.colores.some(function (c) { return c.name === PS.color; })) PS.color = pr.colores[0].name;
     if (PS.talla && (pr.tallas.indexOf(PS.talla) === -1 || !tallaDisponible(pr, PS.talla, PS.color))) PS.talla = null;
@@ -4269,9 +4313,10 @@ $('persEnviar').addEventListener('click', function () {
     (PS.base ? 'Diseño base: ' + PS.base.nombre + ' (' + ref(PS.base) + ')\n' : '');
   if (propio) {
     var o = PS.opc, tienePecho = !!PS.archivos.pecho, calid = PS.calidad.filter(function (x) { return x.dpi > 0; });
-    msg += 'Distribución: ' + (o.layout === 'frente' ? 'Solo diseño grande al frente' : 'Diseño grande atrás' + (tienePecho ? ' + detalle propio en el pecho' : '')) + '\n' +
-      'Logo Yuzu: ' + (tienePecho && o.layout !== 'frente' ? 'no (detalle propio en el pecho)' : o.logo === 'nuca' ? 'en la nuca' : o.logo === 'ninguno' || o.layout === 'frente' && o.logo !== 'nuca' ? 'sin logo' : 'en el pecho') + '\n' +
-      (PS.medTxt ? 'Tamaños: ' + PS.medTxt + '\n' : '') +
+    var lib = o.libre, gr = lib && lib.espalda;
+    msg += 'Distribución: ' + (lib ? 'Diseño grande ' + (gr && gr.c === 'f' ? 'al frente' : 'atrás') + ', acomodado en 3D' : o.layout === 'frente' ? 'Solo diseño grande al frente' : 'Diseño grande atrás' + (tienePecho ? ' + detalle propio en el pecho' : '')) + '\n' +
+      'Logo Yuzu: ' + (lib ? (lib.logo && !lib.logo.o ? YuzuMockup.nombreLugar(PS.prenda, lib.logo) : 'sin logo') : tienePecho && o.layout !== 'frente' ? 'no (detalle propio en el pecho)' : o.logo === 'nuca' ? 'en la nuca' : o.logo === 'ninguno' || o.layout === 'frente' && o.logo !== 'nuca' ? 'sin logo' : 'en el pecho') + '\n' +
+      (PS.medTxt || lib ? 'Tamaños: ' + [PS.medTxt, lib ? 'Acomodo: ' + YuzuMockup.libreATexto(lib) : ''].filter(Boolean).join(' · ') + '\n' : '') +
       (calid.length ? 'Calidad del archivo: ' + calid.map(function (x) { return ({ ok: 'buena', medio: 'aceptable', bajo: 'baja' })[x.nivel] + ' (≈ ' + x.dpi + ' ppp)'; }).join(' · ') + '\n' : '') +
       (PS.quitar.modo !== 'ninguno' ? 'Fondo quitado: ' + PS.quitar.modo + '\n' : '') +
       'Archivos: ' + Object.keys(PS.archivos).filter(function (k) { return PS.archivos[k]; }).map(function (k) { return PS.archivos[k].nombre; }).join(', ') + '\n';
@@ -4870,7 +4915,7 @@ actualizarBolsa();
 cargar();
 cargarBoletin();
 </script>
-<script src="motion.js?v=11"></script>
+<script src="motion.js?v=12"></script>
 <script src="taller-mini.js?v=6" defer></script>
 <script src="mascota-salta.js?v=3" defer></script>
 <script src="vitrina.js?v=5"></script>

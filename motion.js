@@ -72,6 +72,7 @@ var YuzuMotion = (function () {
   @media (max-width: 899px) { .mv-esc { height: 330px; } .mv-esc-obj { width: 200px; height: 267px; margin: -133px 0 0 -100px; } }
   /* Visor 360 */
   .mv-360-btn { position: absolute; left: 12px; bottom: 12px; z-index: 5; background: rgba(10,10,9,.78); color: #f3efe3; border: 1px solid rgba(255,255,255,.18); border-radius: 30px; padding: 9px 14px; font: 600 10px/1 'Space Mono', monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); display: flex; gap: 8px; align-items: center; transition: transform .25s, background .25s; }
+  .mv-360-btn.mv-mover { bottom: 56px; }
   .mv-360-btn:hover { transform: translateY(-2px); background: #c3c24d; color: #111; }
   .mv-360-btn i { font-style: normal; display: inline-block; animation: ecGiro360 3s linear infinite; }
   @keyframes ecGiro360 { to { transform: rotate(360deg) } }
@@ -328,6 +329,7 @@ var YuzuMotion = (function () {
       YuzuPrenda3D.abrir({ prenda: PR.prenda || 'boxy', color: PR.color, versiones: PR.vs, iVersion: PR.version || 0, ajuste: PR.p.ajuste, opc: PR.opc }, { titulo: PR.p.nombre, talla: PR.talla || 'L', vista: 'espalda' });
     });
     g.appendChild(b);
+    if (tres && window.YuzuMueve3D) { var mv = document.createElement('button'); mv.type = 'button'; mv.className = 'mv-360-btn mv-mover'; mv.innerHTML = '✥ Mover'; mv.setAttribute('aria-label', 'Mover el diseño en 3D'); mv.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abrirMover3d(); }); g.appendChild(mv); }
   }
   function abrir360() {
     var F = fotos360(); if (!F) return;

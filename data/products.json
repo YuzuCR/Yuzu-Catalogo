@@ -46391,7 +46391,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/ori-011-negro-1797044538087-v2-portada.jpg"
+        "images/ori-011-negro-1797044538087-v3-portada.jpg"
       ]
     },
     "colores": [
@@ -46407,12 +46407,117 @@
         "colores": [],
         "print": {
           "espalda": "privado:images/disenos/print/ori-011-1797044538087-v2-espalda.png",
-          "pecho": "privado:images/disenos/print/ori-011-1797044538087-v2-pecho.png",
-          "manga": "privado:images/disenos/print/ori-011-1797044538087-v2-manga.png"
+          "pecho": "privado:images/disenos/print/ori-011-1797044538087-v3-pecho.png",
+          "manga": "privado:images/disenos/print/ori-011-1797044538087-v3-manga.png",
+          "calavera": "privado:images/disenos/print/ori-011-1797044538087-v3-calavera.png",
+          "marca": "privado:images/disenos/print/ori-011-1797044538087-v3-marca.png"
         },
         "espalda": "images/disenos/ori-011-1797044538087-v2-espalda.webp",
-        "pecho": "images/disenos/ori-011-1797044538087-v2-pecho.webp",
-        "manga": "images/disenos/ori-011-1797044538087-v2-manga.webp"
+        "pecho": "images/disenos/ori-011-1797044538087-v3-pecho.webp",
+        "manga": "images/disenos/ori-011-1797044538087-v3-manga.webp",
+        "extras": [
+          {
+            "id": "calavera",
+            "nombre": "Logo de calavera",
+            "src": "images/disenos/ori-011-1797044538087-v3-calavera.webp"
+          },
+          {
+            "id": "marca",
+            "nombre": "Y de Yuzu",
+            "src": "images/disenos/ori-011-1797044538087-v3-marca.webp"
+          }
+        ],
+        "nombres": {
+          "espalda": "Viñetas",
+          "frente": "Letras japonesas",
+          "lado": "Sello rojo"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 748,
+              "w": 436,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 585,
+              "w": 45,
+              "r": 0,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 32,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 187,
+              "y": 640,
+              "w": 70,
+              "r": 23,
+              "f": 0
+            },
+            "calavera": {
+              "c": "f",
+              "x": 893,
+              "y": 640,
+              "w": 86,
+              "r": -23,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 786,
+              "w": 431,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 735,
+              "w": 43,
+              "r": 0,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 34,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 200,
+              "y": 860,
+              "w": 82,
+              "r": 9,
+              "f": 0
+            },
+            "calavera": {
+              "c": "f",
+              "x": 880,
+              "y": 860,
+              "w": 101,
+              "r": -9,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
