@@ -761,6 +761,13 @@
   .ep-cm { font-family: var(--dato); font-size: 11px; letter-spacing: .08em; color: var(--tinta); white-space: nowrap; }
   .ep-nota { font-size: 12px; color: var(--tinta-2); }
   .nota-mini { margin-top: 8px; color: var(--tinta-2); }
+  .ret { border: 1px solid var(--linea); border-radius: 18px; padding: 16px 16px 14px; }
+  .ret-cab { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .ret-cab strong { display: block; font-size: 15px; line-height: 1.25; } .ret-cab div span { display: block; font-size: 13px; line-height: 1.4; color: var(--tinta-2); margin-top: 3px; }
+  .ret-ico { width: 34px; height: 34px; flex: none; border: 1px solid var(--linea); border-radius: 50%; display: grid; place-items: center; font-size: 14px; }
+  .ret .chip { min-height: 40px; }
+  .ret-tol { display: flex; align-items: center; gap: 14px; margin-top: 14px; } .ret-tol input { flex: 1; min-width: 0; accent-color: var(--tinta); }
+  .ret-ojo { color: var(--tinta); }
   .chip[disabled], .chip.no { opacity: .35; pointer-events: none; }
   .mi-mockup { margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--linea); font-size: 13px; color: var(--tinta-2); }
   .mi-mockup .btn { margin-top: 10px; min-height: 40px; }
@@ -1443,6 +1450,7 @@
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9hv"></script>
 <script src="estudio.js?v=9x"></script>
+<script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=15"></script>
 <script>
 /* =====================================================================
@@ -2664,7 +2672,7 @@ function mostrarProducto(r) {
     return;
   }
   var disp = p.colores && p.colores.length ? p.colores : COLORES.map(function (c) { return c.name; });
-  PR = { p: p, color: (p.vivo && disp.indexOf(p.portada) !== -1) ? p.portada : disp[0], talla: null, cant: 1, fotos: [], i: 0, prenda: 'boxy', vs: window.YuzuMockup ? YuzuMockup.versionesDe(p) : [], version: 0, opc: opcPorDefecto(), medTxt: '' };
+  PR = { ret: '', retOriginal: null, p: p, color: (p.vivo && disp.indexOf(p.portada) !== -1) ? p.portada : disp[0], talla: null, cant: 1, fotos: [], i: 0, prenda: 'boxy', vs: window.YuzuMockup ? YuzuMockup.versionesDe(p) : [], version: 0, opc: opcPorDefecto(), medTxt: '' };
   if (PR.vs.length) PR.version = YuzuMockup.recomendada(PR.vs, PR.color);
   document.title = p.nombre + ' — Yuzu';
   evento('view_item', { currency: 'CRC', value: precioVigente(p), items: [{ item_id: ref(p), item_name: p.nombre, item_category: p.categoria, item_category2: p.subcategoria }] });
@@ -2709,6 +2717,7 @@ function mostrarProducto(r) {
         '<div class="campo"><div class="campo-tit"><span class="dato">Talla · <span class="valor" id="prMedida">elegí una</span></span><span style="display:flex;gap:14px"><button class="guia-link" id="prTalla">¿Qué talla soy?</button><button class="guia-link" id="prGuia">Guía de tallas</button></span></div>' +
           '<div class="tallas" id="prTallas">' + tallasHTML(PR.color, null) + '</div>' +
           '<p class="dato talla-aviso oculto" id="prAvisoTalla">Elegí una talla primero</p></div>' +
+        retoqueHTML() +
         // Opciones del diseño ANTES de la cantidad y del botón: todo lo que define la pieza se elige antes de comprar
         ((PR.vs && PR.vs.length > 1) || hayOpcionesFicha() ? '<details class="plegable opc-diseno" id="prOpcDiseno"><summary>Opciones del diseño <span class="dato" style="margin-left:6px">dónde va · logo · tamaño</span></summary><div class="cuerpo-det">' + versionesFichaHTML() + disenoFichaHTML() + '</div></details>' : versionesFichaHTML()) +
         '<div class="campo"><div class="campo-tit"><span class="dato">Cantidad</span></div>' +
@@ -2837,7 +2846,7 @@ $('vProducto').addEventListener('click', function (e) {
   } else if (e.target.closest('#prCompartirMockup')) {
     compartirMiMockup();
   } else if ((b = e.target.closest('[data-version]'))) {
-    PR.version = +b.getAttribute('data-version');
+    quitarRetoque(); PR.version = +b.getAttribute('data-version'); pintarRetoque();
     pintarVersionFicha();
     actualizarGaleriaPR();
   } else if ((b = e.target.closest('[data-talla]'))) {
@@ -2936,6 +2945,64 @@ function cambiarOpcFicha(cambio) {
   PR.medTxt = '';
   pintarDisenoFicha(); actualizarGaleriaPR();
 }
+
+// ---------- Estudio en la ficha: el cliente retoca el diseño que ya está en la tienda ----------
+// No se guarda una imagen: se guarda una receta corta (retoque.js) que viaja en el pedido. El admin la repite sobre el
+// archivo de impresión, así el cliente nunca recibe el diseño suelto y la camiseta sale con la calidad de siempre.
+var RET_TOK = 0;
+function hayRetoque() { return !!(window.YuzuRetoque && typeof abrirVarita === 'function' && hayOpcionesFicha() && disenoRetocable()); }
+function disenoRetocable() { var v = (PR.retOriginal || PR.vs)[PR.version]; return v && typeof v.espalda === 'string' ? v.espalda : ''; }
+function retoqueHTML() { return hayRetoque() ? '<div class="campo ret" id="prRetoque">' + retoqueCajaHTML() + '</div>' : ''; }
+function retoqueCajaHTML() {
+  var m = /^R1-\d+-p0-([bn])([0-9a-f]{2})$/.exec(PR.ret), rap = m ? m[1] : '', varita = PR.ret && !rap;
+  return '<div class="ret-cab"><span class="ret-ico" aria-hidden="true">✦</span><div><strong>Pasalo por el Estudio</strong><span>Quitale un color al diseño y miralo puesto. Cuesta lo mismo.</span></div></div>' +
+    '<div class="chips-prenda">' + chipOpc('data-ret', 'no', !PR.ret, 'Como viene') + chipOpc('data-ret', 'blanco', rap === 'b', 'Quitar blancos') + chipOpc('data-ret', 'negro', rap === 'n', 'Quitar negros') + chipOpc('data-ret', 'varita', varita, '🪄 Varita mágica') + '</div>' +
+    (rap ? '<label class="ret-tol"><span class="dato">Qué tanto</span><input type="range" id="prRetTol" min="10" max="120" step="5" value="' + parseInt(m[2], 16) + '" aria-label="Qué tanto color quitar"></label>' : '') +
+    '<p class="dato nota-mini' + (PR.retAviso ? ' ret-ojo' : '') + '" id="prRetNota" role="status">' + esc(PR.retAviso || (PR.ret ? 'Así se imprime: ' + YuzuRetoque.nombre(PR.ret) + '.' : 'Con la varita tocás el color que querés borrar.')) + '</p>';
+}
+function pintarRetoque() { var c = $('prRetoque'); if (!c) return; c.innerHTML = hayRetoque() ? retoqueCajaHTML() : ''; c.classList.toggle('oculto', !hayRetoque()); }
+function quitarRetoque() { if (PR.retOriginal) PR.vs = PR.retOriginal; PR.retOriginal = null; PR.ret = ''; PR.retAviso = ''; }
+function ponerRetoque(codigo) {
+  var tok = ++RET_TOK, p = PR.p, src = disenoRetocable();
+  if (!codigo) { quitarRetoque(); pintarRetoque(); actualizarGaleriaPR(); return Promise.resolve(); }
+  if (!src) return Promise.resolve();
+  return YuzuMockup.cargar(src).then(function (im) {
+    if (tok !== RET_TOK || PR.p !== p) return;
+    var c = YuzuRetoque.aplicar(im, codigo); if (!c) return;
+    var q = YuzuRetoque.queda(im, c), base = PR.retOriginal || PR.vs, i = PR.version;
+    if (q < 0.02) { PR.retAviso = 'Eso borra el diseño entero. Probá con menos, o con la varita.'; pintarRetoque(); return; }
+    PR.retOriginal = base;
+    PR.vs = base.map(function (v, k) { if (k !== i) return v; var n = {}; Object.keys(v).forEach(function (x) { n[x] = v[x]; }); n.espalda = c; return n; });
+    PR.ret = codigo;
+    PR.retAviso = q > 0.995 ? 'Este diseño casi no tiene ese color: queda igual.' : q < 0.25 ? 'Ojo: así queda menos de la cuarta parte del diseño.' : '';
+    pintarRetoque(); actualizarGaleriaPR();
+    evento('retoque', { item_id: ref(p), tipo: YuzuRetoque.nombre(codigo) });
+  }).catch(function () { PR.retAviso = 'No pude abrir el diseño. Revisá tu conexión y probá otra vez.'; pintarRetoque(); });
+}
+function retoqueVarita() {
+  var src = disenoRetocable(), p = PR.p; if (!src) return;
+  YuzuMockup.cargar(src).then(function (im) {
+    if (PR.p !== p) return;
+    abrirVarita(im, YuzuRetoque.deTexto(PR.ret), function (q) {
+      var t = YuzuRetoque.aTexto(q, Math.min(im.naturalWidth, Math.round(im.naturalWidth * Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)))));
+      if (t === null) { PR.retAviso = 'Son demasiados toques para mandarlos en el pedido. Probá con menos, o subiendo la tolerancia.'; pintarRetoque(); return; }
+      ponerRetoque(t);
+    });
+  }).catch(function () { PR.retAviso = 'No pude abrir el diseño. Revisá tu conexión y probá otra vez.'; pintarRetoque(); });
+}
+(function () {
+  var reloj = null;
+  $('vProducto').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ret]'); if (!b || !PR.p) return;
+    var k = b.getAttribute('data-ret');
+    if (k === 'varita') retoqueVarita(); else ponerRetoque(k === 'no' ? '' : YuzuRetoque.rapido(k, 45));
+  });
+  $('vProducto').addEventListener('input', function (e) {
+    if (e.target.id !== 'prRetTol') return;
+    var v = +e.target.value, color = /-b[0-9a-f]{2}$/.test(PR.ret) ? 'blanco' : 'negro';
+    clearTimeout(reloj); reloj = setTimeout(function () { ponerRetoque(YuzuRetoque.rapido(color, v)).then(function () { var r = $('prRetTol'); if (r) r.focus(); }); }, 180);
+  });
+})();
 
 // ---------- Editor de posición ----------
 var EP = null;
@@ -3121,7 +3188,7 @@ function versionesCajaHTML() {
 function pintarVersionFicha() { var c = $('prVersionesCaja'); if (c) c.innerHTML = versionesCajaHTML(); }
 // Al cambiar de color, pasa a la versión recomendada para esa tela
 function autoVersion() {
-  if (PR.vs.length > 1 && !YuzuMockup.recomendadaPara(PR.vs, PR.version, PR.color)) PR.version = YuzuMockup.recomendada(PR.vs, PR.color);
+  if (PR.vs.length > 1 && !YuzuMockup.recomendadaPara(PR.vs, PR.version, PR.color)) { quitarRetoque(); PR.version = YuzuMockup.recomendada(PR.vs, PR.color); pintarRetoque(); }
   pintarVersionFicha();
 }
 function prendasFichaHTML() {
@@ -3157,9 +3224,9 @@ function cambiarPrendaFicha(id) {
   evento('ver_en_prenda', { prenda: id, item_id: ref(PR.p) });
 }
 var CACHE_MOCKUP = {};
-function claveGal() { return PR.p.id + '|' + PR.prenda + '|' + PR.color + '|' + PR.version; }
+function claveGal() { return PR.p.id + '|' + PR.prenda + '|' + PR.color + '|' + PR.version + (PR.ret ? '|' + PR.ret : ''); }
 function actualizarGaleriaPR() {
-  var p = PR.p, def = opcEsDefecto(PR.opc), usarGuardadas = !p.vivo && def && !prendaFicha() && (!PR.vs.length || (PR.version === YuzuMockup.recomendada(PR.vs, PR.color) && fotosDe(p, PR.color)));
+  var p = PR.p, def = opcEsDefecto(PR.opc), usarGuardadas = !p.vivo && def && !PR.ret && !prendaFicha() && (!PR.vs.length || (PR.version === YuzuMockup.recomendada(PR.vs, PR.color) && fotosDe(p, PR.color)));
   if (usarGuardadas || !PR.vs.length) { PR.fotos = fotosProducto(p, PR.color); pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); return; }
   var clave = claveGal() + '|' + JSON.stringify(PR.opc);
   if (CACHE_MOCKUP[clave]) { PR.fotos = CACHE_MOCKUP[clave]; pintarGaleria(); pintarDisenoFicha(); refrescarMedidasPR(); return; }
@@ -3181,8 +3248,8 @@ function actualizarGaleriaPR() {
 function extraPR() {
   var pr = prendaFicha(), version = PR.vs.length > 1 ? PR.vs[PR.version].nombre : '', opciones = hayOpcionesFicha();
   if (!pr && !version && !opciones) return null;
-  var det = opciones ? detalleOpc(PR.opc, PR.medTxt) : '';
-  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), normal: precioPR(true) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, opcKey: opciones ? JSON.stringify(PR.opc) : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
+  var det = opciones ? detalleOpc(PR.opc, PR.medTxt) + (PR.ret ? ' · Retocado: ' + YuzuRetoque.nombre(PR.ret) : '') : '';
+  return { prenda: pr ? pr.nombre : '', prendaId: PR.prenda, version: version, versionI: PR.version, precio: precioPR(false) + ((tallasPR().extra || {})[PR.talla] || 0), normal: precioPR(true) + ((tallasPR().extra || {})[PR.talla] || 0), foto: PR.fotos[0] && PR.fotos[0].indexOf('data:') !== 0 ? PR.fotos[0] : fotoBase(PR.p), det: det, ret: opciones ? PR.ret : '', opcKey: opciones ? JSON.stringify(PR.opc) + (PR.ret ? '|' + PR.ret : '') : '', layout: opciones ? PR.opc.layout : '', logo: opciones ? PR.opc.logo : '' };
 }
 function tallaOk(t, color) { var so = tallasPR().solo; return !so[t] || so[t].indexOf(color) !== -1; }
 function tallasHTML(color, activa) {
@@ -3277,7 +3344,7 @@ function lineaDe(p, talla, color, cant, extra) {
   return {
     linea: Date.now() + Math.floor(Math.random() * 1000), id: p.id, nombre: p.nombre + (extra && extra.prenda ? ' · ' + extra.prenda : ''), ref: ref(p),
     talla: talla, color: color, precio: extra ? extra.precio : precioVigente(p) + (TALLA_EXTRA[talla] || 0), normal: extra ? (extra.normal || extra.precio) : precioNormal(p) + (TALLA_EXTRA[talla] || 0), cant: cant || 1,
-    prenda: extra ? extra.prenda : '', prendaId: extra ? extra.prendaId : 'boxy', version: extra ? extra.version : '', versionI: extra ? extra.versionI : 0, det: extra ? (extra.det || '') : '', opcKey: extra ? (extra.opcKey || '') : '', layout: extra ? (extra.layout || '') : '', logo: extra ? (extra.logo || '') : '', manifiesto: esManifiesto(p), foto: extra ? extra.foto : ((fotos && fotos[0]) || fotoBase(p))
+    prenda: extra ? extra.prenda : '', prendaId: extra ? extra.prendaId : 'boxy', version: extra ? extra.version : '', versionI: extra ? extra.versionI : 0, det: extra ? (extra.det || '') : '', opcKey: extra ? (extra.opcKey || '') : '', ret: extra ? (extra.ret || '') : '', layout: extra ? (extra.layout || '') : '', logo: extra ? (extra.logo || '') : '', manifiesto: esManifiesto(p), foto: extra ? extra.foto : ((fotos && fotos[0]) || fotoBase(p))
   };
 }
 function agregar(p, talla, color, cant, extra) {
@@ -3419,7 +3486,7 @@ function pedirWhatsApp(items) {
     var c = i.cant || 1, kp = rep2[k] || 0, prenda = i.prenda || 'Boxy oversize', nombre = i.nombre.replace(' · ' + prenda, '');
     // Las unidades a precio de «la segunda» salen en renglón aparte y con su precio real: el admin y Somnia leen lo que de verdad se cobra
     var renglon = function (cant, precio, nota) {
-      msg += (++num) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det : '') + '\n   ' + cant + ' × ' + plata(precio) + ' = ' + plata(precio * cant) + nota + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
+      msg += (++num) + '. ' + nombre + ' (' + i.ref + ')\n   ' + prenda + ' · ' + i.color + ' · Talla ' + i.talla + (i.version ? ' · ' + i.version : '') + (i.det ? '\n   ' + i.det + (i.ret ? ' · Retoque: ' + i.ret : '') : '') + '\n   ' + cant + ' × ' + plata(precio) + ' = ' + plata(precio * cant) + nota + '\n   ' + BASE_URL() + 'p/' + i.ref + '.html\n\n';
     };
     if (c - kp > 0) renglon(c - kp, i.precio, desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '');
     if (kp) renglon(kp, precioPromo2(i), ' (en oferta: la segunda a ' + plata(PROMO2.precio) + ', sin cupón)');
@@ -3427,7 +3494,7 @@ function pedirWhatsApp(items) {
   if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + '): −' + plata(desc) + '\n';
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
   if (nMani) msg += 'Incluye ' + plata(nMani * MANIFIESTO.monto) + ' de aporte a ' + MANIFIESTO.destino + '.\n';
-  if (items.some(function (i) { return i.opcKey && i.opcKey !== JSON.stringify(opcPorDefecto()); })) msg += '\nNota: elegí una versión distinta a la del catálogo; te mando mi mockup en el chat.\n';
+  if (items.some(function (i) { return i.opcKey && i.opcKey.split('|')[0] !== JSON.stringify(opcPorDefecto()); })) msg += '\nNota: elegí una versión distinta a la del catálogo; te mando mi mockup en el chat.\n';
   msg += '\n' + PAGO.mensaje + '\n' + renglonCodigo(cod);
   if (deBolsa && COD) { COD.pedida = firmaBolsa(); almacen.guardar('yuzu-codigo', JSON.stringify(COD)); }   // desde acá, cambiar la bolsa es otro pedido
   evento('begin_checkout', { currency: 'CRC', value: total, coupon: desc ? cupon.codigo : undefined, transaction_id: pedido, items: items.map(function (i) { return { item_id: i.ref, item_name: i.nombre, item_variant: (i.prenda || 'Boxy') + ' / ' + i.color + ' / ' + i.talla, quantity: i.cant || 1, price: i.precio }; }) });

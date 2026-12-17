@@ -1235,6 +1235,7 @@
 <script src="mockup.js?v=9hv"></script>
 <script src="estudio.js?v=9w"></script>
 <script src="quitafondo.js?v=1"></script>
+<script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=15"></script>
 <script>
 // ============================================================
@@ -3396,8 +3397,9 @@ $('btnProdHechos').addEventListener('click', function () {
 });
 
 var CACHE_PRINT = {};
-function cargarPrint(ruta, recortar) {
-  var k = ruta + (recortar ? '#r' : '');
+// ret: receta de un retoque del cliente (retoque.js). Se repite sobre el archivo de impresión entero y después se recorta.
+function cargarPrint(ruta, recortar, ret) {
+  var k = ruta + (recortar ? '#r' : '') + (ret ? '#' + ret : '');
   if (CACHE_PRINT[k]) return CACHE_PRINT[k];
   var cfg = getConfig();
   var intentar = function (src) { return new Promise(function (ok, mal) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = mal; im.src = src; }); };
@@ -3405,16 +3407,18 @@ function cargarPrint(ruta, recortar) {
     ? rawBlob(urlPriv(ruta.slice(8))).then(function (b) { return intentar(URL.createObjectURL(b)); })
     : intentar(ruta + '?t=' + Date.now()).catch(function () { return intentar('https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/HEAD/' + ruta); });
   CACHE_PRINT[k] = carga.then(function (im) {
-    im._ow = im.naturalWidth; im._oh = im.naturalHeight;
+    var ow = im.naturalWidth, oh = im.naturalHeight;
+    if (ret) { var rt = YuzuRetoque.aplicar(im, ret); if (!rt) throw new Error('El retoque del cliente no se pudo leer'); im = rt; }
+    im._ow = ow; im._oh = oh;
     if (!recortar) return im;
-    var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var c = document.createElement('canvas'); c.width = ow; c.height = oh;
     var x = c.getContext('2d'); x.drawImage(im, 0, 0);
     var d = x.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height, x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) if (d[(y * W + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return im;
     var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
     o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
-    o._ow = im.naturalWidth; o._oh = im.naturalHeight;
+    o._ow = ow; o._oh = oh;
     return o;
   });
   return CACHE_PRINT[k];
@@ -3426,7 +3430,8 @@ function piezasLamina() {
     if (v.personalizada) { faltan.push((v.pedido || '') + ' ' + v.nombre + ': diseño del cliente, se imprime aparte (archivo en el chat)'); return; }
     var p = PRODUCTOS.filter(function (x) { return x.id === v.productoId; })[0];
     if (!p) { faltan.push((v.pedido || '') + ' ' + v.nombre + ': no está en el catálogo'); return; }
-    var det = String(v.det || ''), sinPecho = /sin logo|nuca|al frente/i.test(det);
+    var det = String(v.det || ''), sinPecho = /sin logo|nuca|al frente/i.test(det), ret = YuzuRetoque.buscar(det);
+    if (!ret && /Retoque:/.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': trae un retoque del cliente que no se puede leer. Pedile el mensaje original antes de imprimir');
     if (/nuca/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': logo Yuzu en la nuca (agregalo a mano en la lámina)');
     if (/al frente/i.test(det)) faltan.push((v.pedido || '') + ' ' + p.nombre + ': el diseño grande va AL FRENTE (no atrás)');
     var vs = YuzuMockup.versionesDe(p); if (!vs.length) { faltan.push(p.nombre + ': no tiene PNG de diseño'); return; }
@@ -3440,7 +3445,7 @@ function piezasLamina() {
       var ruta = (ver.print || {})[campo] || ver[campo];
       if (!ruta && campo !== 'espalda') vs.forEach(function (x) { if (!ruta) ruta = (x.print || {})[campo] || x[campo]; });
       if (!ruta && campo === 'pecho' && !ver.sinLogo && !sinPecho) ruta = YuzuMockup.logoPara(v.color);
-      if (ruta) piezas.push({ baja: !((ver.print || {})[campo]) && String(ruta).indexOf('print') === -1 && String(ruta).indexOf('logo-pecho') === -1, ruta: ruta, caja: cajas[campo], etiqueta: (v.pedido || '') + ' ' + p.nombre + ' ' + campo, prenda: prendaId, color: v.color, vista: { espalda: 'espalda', pecho: 'frente', manga: 'lado', costado: 'costado' }[campo], ajuste: p.ajuste || null });
+      if (ruta) piezas.push({ ret: campo === 'espalda' ? ret : '', baja: !((ver.print || {})[campo]) && String(ruta).indexOf('print') === -1 && String(ruta).indexOf('logo-pecho') === -1, ruta: ruta, caja: cajas[campo], etiqueta: (v.pedido || '') + ' ' + p.nombre + ' ' + campo, prenda: prendaId, color: v.color, vista: { espalda: 'espalda', pecho: 'frente', manga: 'lado', costado: 'costado' }[campo], ajuste: p.ajuste || null });
     });
   });
   return { piezas: piezas, faltan: faltan };
@@ -3498,14 +3503,14 @@ $('btnArmarLamina').addEventListener('click', function () {
   var dpi = +$('dtfDpi').value, cm = dpi / 2.54, W = Math.round(+$('dtfAncho').value * cm), H = Math.round(+$('dtfAlto').value * cm), g = Math.round(+$('dtfGap').value * cm), rec = $('dtfRecortar').checked;
   var errores = r.faltan.slice();
   Promise.all(r.piezas.map(function (pz) {
-    return cargarPrint(pz.ruta, rec).then(function (im) {
+    return cargarPrint(pz.ruta, rec, pz.ret).then(function (im) {
       var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s;
       var r = $('dtfReal').checked ? YuzuMockup.rectDiseno(pz.prenda, pz.color, pz.vista, { width: im._ow || iw, height: im._oh || ih }, pz.ajuste) : null;
       if (r) s = r.w * (YuzuMockup.PRENDAS[pz.prenda].cmPx || 0.1) * cm / (im._ow || iw);
       else s = Math.min(pz.caja[0] * cm / iw, pz.caja[1] * cm / ih);
       if (pz.baja) errores.push(pz.etiqueta.trim() + ': sin archivo de impresión, sale en baja resolución');
       return { im: im, w: iw * s, h: ih * s, etiqueta: pz.etiqueta };
-    }).catch(function () { errores.push('No pude cargar ' + pz.ruta); return null; });
+    }).catch(function () { errores.push((pz.ret ? 'No pude aplicar el retoque del cliente en ' + pz.etiqueta.trim() + ' · ' : '') + 'No pude cargar ' + pz.ruta); return null; });
   })).then(function (items) {
     items = items.filter(Boolean);
     var hojas = empacar(items, W, H, g, $('dtfGirar').checked);
