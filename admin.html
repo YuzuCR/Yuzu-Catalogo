@@ -449,6 +449,7 @@
     <button class="tab" data-tab="ajustes">Precios</button>
     <button class="tab" data-tab="mockups">Mockups</button>
     <button class="tab" data-tab="numeros">Números</button>
+    <button class="tab" data-tab="portafolio">Portafolio</button>
     <button class="tab" data-tab="mas">Más</button>
   </div>
 
@@ -463,6 +464,7 @@
         <button class="btn btn-sec" data-ir="pedidos/Producción">Ver qué producir</button>
         <button class="btn btn-sec" data-ir="inicio/Portada y drop">Cambiar el drop</button>
       </div>
+      <button type="button" class="hoy-port" id="hoyPort" data-ir="portafolio" hidden></button>
     </div>
     <details class="card flujo-ayuda">
       <summary>¿Cómo fluye un pedido?</summary>
@@ -940,21 +942,43 @@
     <div class="card"><h2>Últimas ventas</h2><div id="listaVentas"></div></div>
   </div>
 
-  <!-- ==================== MÁS ==================== -->
-  <div class="panel" id="panel-mas">
-    <div class="sec" data-sec="ManyChat"><div class="card">
-      <h2>ManyChat → Interesados</h2>
-      <p class="mini" style="margin-top:0">Cada vez que alguien escriba por Instagram, Messenger o WhatsApp (vía ManyChat), ManyChat lo deja anotado en tu repo privado y aparece en <em>Pedidos › Interesados</em> (botón «Traer de ManyChat») y en el resumen de Somnia. No hace falta servidor.</p>
-      <ol class="mini" style="line-height:1.7">
-        <li>En GitHub creá un token fino <strong>aparte</strong> (no el del admin): solo el repo privado, permiso <em>Issues: Read and write</em>. Así, si alguien lo ve en ManyChat, no puede tocar tu tienda.</li>
-        <li>En el repo privado creá la etiqueta <code>lead</code> (Issues › Labels › New label).</li>
-        <li>En ManyChat, en el flujo que quieras (palabra clave, comentario, primer mensaje), agregá una acción <strong>External Request</strong>:
-          <div class="mini" style="background:var(--panel-2,#1b1b1b);padding:10px;margin:6px 0;font-family:ui-monospace,monospace;font-size:11px;white-space:pre-wrap;word-break:break-all" id="mcEjemplo"></div></li>
-        <li>Probalo con «Test the request». Después tocá «Traer de ManyChat» en Interesados.</li>
-      </ol>
-    </div></div>
-    <div class="sec" data-sec="Portafolio"><div class="card">
-      <h2>Editar portafolio</h2>
+  <!-- ==================== PORTAFOLIO ==================== -->
+  <div class="panel" id="panel-portafolio">
+    <div class="port-cab"><p class="mini">Tu portafolio de diseñador. Lo que guardás acá sale en <a href="estudio.html" target="_blank" rel="noopener">estudio.html ↗</a> en un minuto.</p></div>
+    <div class="card" id="cardDisp">
+      <h2>Disponibilidad</h2>
+      <p class="mini" style="margin-top:0">Es lo primero que se lee arriba del portafolio, junto a tu nombre. Elegí una y guardá.</p>
+      <div class="disp-ops" id="dispOps" role="radiogroup" aria-label="Disponibilidad">
+        <button type="button" class="disp-op" data-disp="disponible" role="radio" aria-checked="false"><i aria-hidden="true"></i><b>Disponible</b><span>Para proyectos y tiempo completo</span></button>
+        <button type="button" class="disp-op" data-disp="proyecto" role="radio" aria-checked="false"><i aria-hidden="true"></i><b>Trabajando en un proyecto</b><span>Ocupado ahora, se puede hablar</span></button>
+        <button type="button" class="disp-op" data-disp="definido" role="radio" aria-checked="false"><i aria-hidden="true"></i><b>Contratado por tiempo definido</b><span>Con fecha de fin</span></button>
+        <button type="button" class="disp-op" data-disp="indefinido" role="radio" aria-checked="false"><i aria-hidden="true"></i><b>Contratado por tiempo indefinido</b><span>Sin fecha de fin</span></button>
+      </div>
+      <div class="disp-hasta" id="dispHastaFila" hidden>
+        <label for="dispHasta">¿Hasta cuándo?</label>
+        <input type="date" id="dispHasta">
+        <p class="mini">Desde el día siguiente, el portafolio vuelve solo a «Disponible».</p>
+      </div>
+      <label for="dispNota">Nota corta (opcional)</label>
+      <input type="text" id="dispNota" maxlength="60" placeholder="Ej.: Tomo proyectos nuevos desde enero">
+      <div class="disp-prev"><span class="mini">Así se ve arriba en tu portafolio</span><p class="disp-pill" id="dispPrev"></p><p class="disp-nota" id="dispPrevNota" hidden></p></div>
+      <button class="btn" id="btnGuardarDisp">Guardar disponibilidad</button>
+      <div class="status" id="statusDisp"></div>
+    </div>
+    <div class="card" id="cardReels">
+      <h2>Reels y edición</h2>
+      <p class="mini" style="margin-top:0">Elegí qué videos salen en «Reels y edición» y en qué orden. Los demás siguen en cada proyecto: no se borra nada.</p>
+      <div class="reels-dos">
+        <div class="reels-col"><div class="subtit">En el portafolio <span id="reelsN"></span></div><ol class="reels-fav" id="reelsFav"><li class="mini">Cargando…</li></ol></div>
+        <div class="reels-col"><div class="subtit">Todos tus videos</div><p class="mini" style="margin-top:0">Tocá la estrella para sumarlo o sacarlo; ▶ para verlo.</p><div class="reels-todos" id="reelsTodos"></div></div>
+      </div>
+      <div class="reels-prev" id="reelsPrev" hidden><div class="rp-cab"><b id="rpTit"></b><button type="button" class="prod-btn" id="rpCerrar" aria-label="Cerrar el video">✕</button></div><div class="rp-vid" id="rpVid"></div></div>
+      <div class="row reels-acc"><button class="btn" id="btnGuardarReels">Guardar reels</button><button class="btn btn-sec" id="btnReelsAuto">Volver a la selección automática</button></div>
+      <div class="status" id="statusReels"></div>
+    </div>
+    <div class="card">
+      <h2>Textos de arriba</h2>
+      <p class="mini" style="margin-top:0">El título, la ciudad, la descripción y las cifras del inicio del portafolio.</p>
       <label>Título principal</label>
       <input type="text" id="estTitulo" value="Arley Andre">
       <label>Subtítulo (ciudad / tag)</label>
@@ -973,7 +997,11 @@
       <p class="mini">Cada bloque es una sección. Podés subir/bajar, editar y borrar.</p>
       <div id="listaBloques"></div>
       <button class="btn btn-sec" id="btnAgregarBloque">+ Añadir bloque</button>
-    </div></div>
+    </div>
+  </div>
+
+  <!-- ==================== MÁS ==================== -->
+  <div class="panel" id="panel-mas">
     <div class="sec" data-sec="Boletines"><div class="card">
       <h2 id="bolFormTitulo">Nuevo boletín</h2>
       <label>Imagen</label><input type="file" id="bolArchivo" accept="image/*">
@@ -991,6 +1019,17 @@
       <button class="btn btn-sec" id="btnCancelarBol" style="display:none;">Cancelar</button>
       <div class="status" id="statusBol"></div>
     </div><div class="card"><h2>Boletines guardados</h2><div id="listaBoletines"></div></div></div>
+    <div class="sec" data-sec="ManyChat"><div class="card">
+      <h2>ManyChat → Interesados</h2>
+      <p class="mini" style="margin-top:0">Cada vez que alguien escriba por Instagram, Messenger o WhatsApp (vía ManyChat), ManyChat lo deja anotado en tu repo privado y aparece en <em>Pedidos › Interesados</em> (botón «Traer de ManyChat») y en el resumen de Somnia. No hace falta servidor.</p>
+      <ol class="mini" style="line-height:1.7">
+        <li>En GitHub creá un token fino <strong>aparte</strong> (no el del admin): solo el repo privado, permiso <em>Issues: Read and write</em>. Así, si alguien lo ve en ManyChat, no puede tocar tu tienda.</li>
+        <li>En el repo privado creá la etiqueta <code>lead</code> (Issues › Labels › New label).</li>
+        <li>En ManyChat, en el flujo que quieras (palabra clave, comentario, primer mensaje), agregá una acción <strong>External Request</strong>:
+          <div class="mini" style="background:var(--panel-2,#1b1b1b);padding:10px;margin:6px 0;font-family:ui-monospace,monospace;font-size:11px;white-space:pre-wrap;word-break:break-all" id="mcEjemplo"></div></li>
+        <li>Probalo con «Test the request». Después tocá «Traer de ManyChat» en Interesados.</li>
+      </ol>
+    </div></div>
     <div class="sec" data-sec="Conexión">  <div class="card" id="configOk" style="display:none;">
     <div class="token-ok">✓ Configuración guardada <button id="btnBorrarConfig">cambiar</button></div>
   </div>
@@ -1237,7 +1276,7 @@ function mostrarEstadoConfig() {
     document.body.classList.remove('sin-config');
     renderColorChecks(); cargarCategorias().then(cargarProductos).then(function () { cargarUnaVez('tienda', cargarTienda); });
     cargarVentas(); cargarCfgMockup();
-    irA(leerPos('yuzu_tab') || 'hoy');
+    irA((leerPos('yuzu_tab') === 'mas' && leerPos('yuzu_sec_panel-mas') === 'Portafolio') ? 'portafolio' : (leerPos('yuzu_tab') || 'hoy'));
   } else {
     document.body.classList.add('sin-config');
     $('setupCard').style.display = 'block'; $('configOk').style.display = 'none'; $('formCard').style.display = 'none';
@@ -2184,9 +2223,11 @@ var bloqueEditando = -1;
 
 function cargarEstudio() {
   return ghGet('data/estudio.json').then(function(r) {
-    ESTUDIO_DATA = r.content;
+    ESTUDIO_DATA = r.content && typeof r.content === 'object' ? r.content : { bloques: [] };
+    ESTUDIO_OK = true;
     rellenarFormEstudio();
     renderBloques();
+    pintarDisp(); renderEstadoHoy(); if (BEH) renderReels();
   }).catch(function() {
     ESTUDIO_DATA = {
       titulo: 'Arley Andre',
@@ -2202,6 +2243,7 @@ function cargarEstudio() {
     };
     rellenarFormEstudio();
     renderBloques();
+    pintarDisp();
   });
 }
 
@@ -2213,7 +2255,10 @@ function rellenarFormEstudio() {
   $('estCifras').value = cifras;
 }
 
+// Si el portafolio no se pudo leer, el formulario tiene textos de ejemplo: guardar pisaría los de verdad
+function estudioListo() { if (ESTUDIO_OK) return true; statusEstudio('err', 'No pude leer el portafolio: recargá la página antes de guardar, así no se pisan tus textos ni tus bloques.'); return false; }
 function guardarEstudio() {
+  if (!estudioListo()) return;
   statusEstudio('loading', 'Guardando...');
   var cifrasRaw = $('estCifras').value.split('\n').filter(Boolean);
   var cifras = cifrasRaw.map(function(line) {
@@ -2227,7 +2272,10 @@ function guardarEstudio() {
   ESTUDIO_DATA.cifras = cifras;
 
   ghGet('data/estudio.json').then(function(r) {
-    return ghPut('data/estudio.json', ESTUDIO_DATA, r ? r.sha : null, 'Actualiza portafolio');
+    var data = (r && r.content) || ESTUDIO_DATA;
+    data.titulo = ESTUDIO_DATA.titulo; data.subtitulo = ESTUDIO_DATA.subtitulo; data.descripcion = ESTUDIO_DATA.descripcion; data.cifras = ESTUDIO_DATA.cifras;
+    ESTUDIO_DATA = data;
+    return ghPut('data/estudio.json', data, r ? r.sha : null, 'Actualiza portafolio');
   }).then(function() {
     statusEstudio('ok', '✓ Portafolio guardado.');
   }).catch(function(e) {
@@ -2468,6 +2516,7 @@ function guardarBloqueDesdeForm(i) {
 }
 
 function guardarEstudioBloques() {
+  if (!estudioListo()) return;
   statusEstudio('loading', 'Guardando bloques...');
   ghGet('data/estudio.json').then(function(r) {
     var data = r.content;
@@ -2492,6 +2541,189 @@ $('btnAgregarBloque').addEventListener('click', function() {
   });
   bloqueEditando = ESTUDIO_DATA.bloques.length - 1;
   guardarEstudioBloques();
+});
+
+// ============================================================
+// PORTAFOLIO · disponibilidad y reels favoritos (13 dic 2026)
+// Cada botón guarda solo su parte de data/estudio.json (lo lee fresco antes de escribir): no pisa lo demás.
+// ============================================================
+var ESTUDIO_OK = false;
+var DISP_TIPOS = { disponible: 1, proyecto: 1, definido: 1, indefinido: 1 };
+var MESES_DISP = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+function hoyISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function fechaLarga(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' de ' + MESES_DISP[+m[2] - 1] + (String(new Date().getFullYear()) === m[1] ? '' : ' de ' + m[1]) : ''; }
+// Lo que dice la etiqueta. La misma regla que estudio.html: pasada la fecha de un contrato definido, vuelve a «Disponible».
+function textoDisp(d) {
+  d = d || {};
+  var e = d.estado && typeof d.estado === 'object' ? d.estado : null;
+  if (!e) return { tipo: 'disponible', texto: typeof d.disponibilidad === 'string' && d.disponibilidad.trim() ? d.disponibilidad.trim() : 'Disponible para proyectos y tiempo completo', nota: '', vencido: false, hasta: '' };
+  var tipo = DISP_TIPOS[e.tipo] ? e.tipo : 'disponible', hasta = /^\d{4}-\d{2}-\d{2}$/.test(e.hasta || '') ? e.hasta : '';
+  var vencido = tipo === 'definido' && !!hasta && hoyISO() > hasta;
+  if (vencido) tipo = 'disponible';
+  var texto = tipo === 'proyecto' ? 'Trabajando en un proyecto' : tipo === 'definido' ? (hasta ? 'Contratado hasta el ' + fechaLarga(hasta) : 'Contratado por tiempo definido') : tipo === 'indefinido' ? 'Contratado por tiempo indefinido' : 'Disponible para proyectos y tiempo completo';
+  return { tipo: tipo, texto: texto, nota: vencido ? '' : String(e.nota || '').trim().slice(0, 60), vencido: vencido, hasta: hasta };
+}
+var DISP = { tipo: 'disponible', hasta: '', nota: '' };
+function pintarDisp() {
+  if (!ESTUDIO_OK) { statusDe('statusDisp', 'err', 'No pude leer el portafolio. Revisá la conexión y volvé a abrir esta pestaña.'); return; }
+  var e = ESTUDIO_DATA.estado && typeof ESTUDIO_DATA.estado === 'object' ? ESTUDIO_DATA.estado : {};
+  DISP = { tipo: DISP_TIPOS[e.tipo] ? e.tipo : 'disponible', hasta: /^\d{4}-\d{2}-\d{2}$/.test(e.hasta || '') ? e.hasta : '', nota: String(e.nota || '').slice(0, 60) };
+  $('dispHasta').value = DISP.hasta; $('dispNota').value = DISP.nota; $('dispHasta').min = hoyISO();
+  pintarDispForm();
+}
+function pintarDispForm() {
+  Array.prototype.forEach.call(document.querySelectorAll('#dispOps .disp-op'), function (b) { var on = b.getAttribute('data-disp') === DISP.tipo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+  $('dispHastaFila').hidden = DISP.tipo !== 'definido';
+  var r = textoDisp({ estado: { tipo: DISP.tipo, hasta: DISP.hasta, nota: DISP.nota } }), ciudad = (ESTUDIO_DATA && ESTUDIO_DATA.subtitulo) || '';
+  $('dispPrev').className = 'disp-pill e-' + r.tipo;
+  $('dispPrev').innerHTML = '<b><i></i>' + esc(r.texto) + '</b>' + (ciudad ? '<span class="pt"></span><span>' + esc(ciudad) + '</span>' : '');
+  $('dispPrevNota').textContent = r.nota; $('dispPrevNota').hidden = !r.nota;
+  if (r.vencido) statusDe('statusDisp', 'err', 'Esa fecha ya pasó: así el portafolio dice «Disponible». Poné la nueva fecha de fin o elegí otra opción.');
+  else if (DISP.tipo === 'definido' && !DISP.hasta) statusDe('statusDisp', 'loading', 'Sin fecha dice «Contratado por tiempo definido». Con fecha dice hasta cuándo.');
+  else if (/^(Esa fecha|Sin fecha)/.test($('statusDisp').textContent)) $('statusDisp').className = 'status';
+}
+$('dispOps').addEventListener('click', function (e) { var b = e.target.closest('.disp-op'); if (!b) return; DISP.tipo = b.getAttribute('data-disp'); pintarDispForm(); if (DISP.tipo === 'definido' && !DISP.hasta) setTimeout(function () { $('dispHasta').focus(); }, 30); });
+$('dispOps').addEventListener('keydown', function (e) {
+  if (!/^(ArrowRight|ArrowDown|ArrowLeft|ArrowUp)$/.test(e.key)) return;
+  e.preventDefault(); var ops = Array.prototype.slice.call(document.querySelectorAll('#dispOps .disp-op')), i = ops.map(function (b) { return b.getAttribute('data-disp'); }).indexOf(DISP.tipo);
+  i = (i + (/Right|Down/.test(e.key) ? 1 : ops.length - 1)) % ops.length; DISP.tipo = ops[i].getAttribute('data-disp'); pintarDispForm(); ops[i].focus();
+});
+$('dispHasta').addEventListener('input', function () { DISP.hasta = /^\d{4}-\d{2}-\d{2}$/.test(this.value) ? this.value : ''; pintarDispForm(); });
+$('dispNota').addEventListener('input', function () { DISP.nota = this.value.slice(0, 60); pintarDispForm(); });
+$('btnGuardarDisp').addEventListener('click', function () {
+  var e = { tipo: DISP.tipo }, nota = $('dispNota').value.trim().slice(0, 60);
+  if (DISP.tipo === 'definido' && DISP.hasta) e.hasta = DISP.hasta;
+  if (nota) e.nota = nota;
+  var r = textoDisp({ estado: e });
+  statusDe('statusDisp', 'loading', 'Guardando…');
+  ghGet('data/estudio.json').then(function (res) {
+    var data = (res && res.content) || {};
+    data.estado = e; data.disponibilidad = r.texto;
+    return ghPut('data/estudio.json', data, res.sha, 'Portafolio: disponibilidad «' + r.texto + '»').then(function () { ESTUDIO_DATA.estado = e; ESTUDIO_DATA.disponibilidad = r.texto; });
+  }).then(function () { statusDe('statusDisp', 'ok', '✓ Guardado. En un minuto se ve en el portafolio.'); renderEstadoHoy(); })
+    .catch(function (err) { statusDe('statusDisp', 'err', 'No se pudo guardar: ' + err.message); });
+});
+// «Hoy»: un renglón con lo que dice el portafolio (y un aviso si el contrato termina pronto)
+function renderEstadoHoy() {
+  var b = $('hoyPort'); if (!b || !ESTUDIO_OK) return;
+  var r = textoDisp(ESTUDIO_DATA), e = ESTUDIO_DATA.estado || {}, aviso = '';
+  if (e.tipo === 'definido' && r.hasta) {
+    var dias = Math.round((new Date(r.hasta + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / 864e5);
+    if (r.vencido) aviso = 'La fecha de tu contrato pasó: el portafolio ya dice «Disponible».';
+    else if (dias <= 7) aviso = 'Tu contrato termina ' + (dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'en ' + dias + ' días') + '.';
+  }
+  b.className = 'hoy-port e-' + r.tipo + (aviso ? ' aviso' : '');
+  b.innerHTML = '<span class="hp-k">Portafolio</span><span class="hp-t"><i></i>' + esc(r.texto) + '</span>' + (aviso ? '<span class="hp-a">' + esc(aviso) + '</span>' : '') + '<span class="hp-c">Cambiar ›</span>';
+  b.hidden = false;
+}
+
+// ---------- Reels favoritos: cuáles salen en «Reels y edición» y en qué orden ----------
+var BEH = null, REELS = null, REELS_AUTO = true, RX_VID = /^[A-Za-z0-9_-]{6,20}$/, MAX_REELS = 24;
+function cargarBehanceAdmin() {
+  return ghGet('data/behance.json').then(function (r) { return r.content; })
+    .catch(function () { return fetch('data/behance.json?t=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('behance.json ' + r.status); return r.json(); }); })
+    .then(function (b) { BEH = b && typeof b === 'object' && b.p ? b : { p: {}, reels: [] }; renderReels(); })
+    .catch(function (e) { $('reelsFav').innerHTML = '<li class="rf-vacio">No pude leer tus videos: ' + esc(e.message) + '</li>'; throw e; });
+}
+// Los proyectos con video que salen en el portafolio (los de un bloque oculto no salen en la página)
+function proyectosConVideo() {
+  var lista = [], vistos = {};
+  ((ESTUDIO_DATA && ESTUDIO_DATA.bloques) || []).forEach(function (bl) {
+    if (!bl || (bl.tipo || 'texto') !== 'proyectos' || bl.oculto === true) return;
+    (bl.proyectos || []).forEach(function (p) {
+      var m = /behance\.net\/gallery\/(\d+)/.exec((p && p.enlace) || ''); if (!m || vistos[m[1]]) return;
+      var b = BEH.p[m[1]]; if (!b || !Array.isArray(b.v)) return;
+      var v = b.v.filter(function (x) { return x && RX_VID.test(x[0]); }); if (!v.length) return;
+      vistos[m[1]] = 1; lista.push({ id: m[1], nombre: String(p.titulo || b.s || m[1]), v: v });
+    });
+  });
+  return lista;
+}
+function formaVideo(v) { var r = (+v[1] || 1) / (+v[2] || 1); return r > 1.25 ? 'horizontal' : r < 0.8 ? 'vertical' : 'cuadrado'; }
+function renderReels() {
+  if (!BEH || !ESTUDIO_OK) return;
+  var proys = proyectosConVideo(), porId = {};
+  proys.forEach(function (p) { porId[p.id] = p; });
+  var vale = function (r) { var p = Array.isArray(r) && porId[r[0]]; return !!p && p.v.some(function (v) { return v[0] === r[1]; }); };
+  if (!REELS) {
+    REELS_AUTO = !Array.isArray(ESTUDIO_DATA.reels);
+    REELS = (REELS_AUTO ? (BEH.reels || []) : ESTUDIO_DATA.reels).filter(vale).map(function (r) { return [String(r[0]), String(r[1])]; });
+  }
+  var fav = {}; REELS.forEach(function (r) { fav[r[0] + '|' + r[1]] = 1; });
+  $('reelsN').textContent = '· ' + REELS.length + (REELS_AUTO ? ' (selección automática)' : '');
+  $('reelsFav').innerHTML = REELS.length ? REELS.map(function (r, k) {
+    var p = porId[r[0]], j = p.v.map(function (v) { return v[0]; }).indexOf(r[1]);
+    return '<li class="rf"><span class="rf-n">' + (k + 1) + '</span><span class="rf-t"><b>' + esc(p.nombre) + '</b><span>Video ' + (j + 1) + ' de ' + p.v.length + ' · ' + formaVideo(p.v[j]) + '</span></span><span class="rf-acc">' +
+      '<button type="button" class="prod-btn" data-rf="ver" data-k="' + k + '" title="Ver el video" aria-label="Ver el video">▶</button>' +
+      '<button type="button" class="prod-btn" data-rf="sube" data-k="' + k + '" title="Subir" aria-label="Subir"' + (k ? '' : ' disabled') + '>↑</button>' +
+      '<button type="button" class="prod-btn" data-rf="baja" data-k="' + k + '" title="Bajar" aria-label="Bajar"' + (k < REELS.length - 1 ? '' : ' disabled') + '>↓</button>' +
+      '<button type="button" class="prod-btn del" data-rf="quita" data-k="' + k + '" title="Sacar del portafolio" aria-label="Sacar del portafolio">✕</button></span></li>';
+  }).join('') : '<li class="rf-vacio">Sin videos elegidos: al guardar, la sección «Reels y edición» no sale en el portafolio. Tocá ☆ en un video para sumarlo.</li>';
+  var abiertos = {}; Array.prototype.forEach.call($('reelsTodos').querySelectorAll('details[open]'), function (d) { abiertos[d.getAttribute('data-p')] = 1; });
+  $('reelsTodos').innerHTML = proys.length ? proys.map(function (p) {
+    var en = p.v.filter(function (v) { return fav[p.id + '|' + v[0]]; }).length;
+    return '<details class="rt-p" data-p="' + esc(p.id) + '"' + (abiertos[p.id] ? ' open' : '') + '><summary><b>' + esc(p.nombre) + '</b><span>' + p.v.length + (p.v.length === 1 ? ' video' : ' videos') + (en ? ' · <em>' + en + ' en el portafolio</em>' : '') + '</span></summary><div class="rt-g">' +
+      p.v.map(function (v, j) {
+        var on = !!fav[p.id + '|' + v[0]];
+        return '<span class="rt-v' + (on ? ' on' : '') + '"><button type="button" data-rt="fav" data-p="' + esc(p.id) + '" data-v="' + esc(v[0]) + '" aria-pressed="' + on + '" title="' + (on ? 'Sacar del portafolio' : 'Sumar al portafolio') + '">' + (on ? '★' : '☆') + ' ' + (j + 1) + '<small>' + formaVideo(v) + '</small></button>' +
+          '<button type="button" data-rt="ver" data-p="' + esc(p.id) + '" data-v="' + esc(v[0]) + '" aria-label="Ver el video ' + (j + 1) + '">▶</button></span>';
+      }).join('') + '</div></details>';
+  }).join('') : '<p class="mini">Ningún proyecto del portafolio tiene videos.</p>';
+}
+function cambioReels(msg) { REELS_AUTO = false; renderReels(); statusDe('statusReels', 'loading', msg || 'Cambios sin guardar: tocá «Guardar reels».'); }
+function verReel(pid, vid) {
+  if (!RX_VID.test(vid)) return;
+  var p = proyectosConVideo().filter(function (x) { return x.id === pid; })[0], j = p ? p.v.map(function (v) { return v[0]; }).indexOf(vid) : -1;
+  $('rpTit').textContent = (p ? p.nombre : 'Video') + (j >= 0 ? ' · video ' + (j + 1) : '');
+  $('rpVid').innerHTML = '<iframe src="https://www-ccv.adobe.io/v1/player/ccv/' + vid + '/embed?api_key=behance1&bgcolor=%23191919" title="Video de Behance" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>';
+  $('reelsPrev').hidden = false;
+  $('reelsPrev').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('rpCerrar').addEventListener('click', function () { $('rpVid').innerHTML = ''; $('reelsPrev').hidden = true; });
+$('reelsFav').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-rf]'); if (!b || b.disabled) return;
+  var k = +b.getAttribute('data-k'), a = b.getAttribute('data-rf'), t;
+  if (a === 'ver') { verReel(REELS[k][0], REELS[k][1]); return; }
+  if (a === 'sube' && k > 0) { t = REELS[k]; REELS[k] = REELS[k - 1]; REELS[k - 1] = t; }
+  else if (a === 'baja' && k < REELS.length - 1) { t = REELS[k]; REELS[k] = REELS[k + 1]; REELS[k + 1] = t; }
+  else if (a === 'quita') REELS.splice(k, 1);
+  else return;
+  cambioReels();
+  var otro = $('reelsFav').querySelector('[data-rf="' + a + '"][data-k="' + (a === 'sube' ? k - 1 : a === 'baja' ? k + 1 : Math.min(k, REELS.length - 1)) + '"]'); if (otro && !otro.disabled) otro.focus();
+});
+$('reelsTodos').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-rt]'); if (!b) return;
+  var p = b.getAttribute('data-p'), v = b.getAttribute('data-v');
+  if (b.getAttribute('data-rt') === 'ver') { verReel(p, v); return; }
+  var i = -1; REELS.forEach(function (r, k) { if (r[0] === p && r[1] === v) i = k; });
+  if (i >= 0) REELS.splice(i, 1);
+  else if (REELS.length >= MAX_REELS) { statusDe('statusReels', 'err', 'Máximo ' + MAX_REELS + ' videos: sacá uno antes de sumar otro.'); return; }
+  else REELS.push([p, v]);
+  cambioReels(i >= 0 ? 'Sacado. Cambios sin guardar.' : 'Sumado al final de la lista. Cambios sin guardar.');
+  var mismo = $('reelsTodos').querySelector('[data-rt="fav"][data-p="' + p + '"][data-v="' + v + '"]'); if (mismo) mismo.focus();
+});
+$('btnGuardarReels').addEventListener('click', function () {
+  if (!REELS) return;
+  var lista = REELS.map(function (r) { return [r[0], r[1]]; });
+  statusDe('statusReels', 'loading', 'Guardando…');
+  ghGet('data/estudio.json').then(function (res) {
+    var data = (res && res.content) || {}; data.reels = lista;
+    return ghPut('data/estudio.json', data, res.sha, 'Portafolio: ' + lista.length + ' reels elegidos').then(function () { ESTUDIO_DATA.reels = lista; });
+  }).then(function () {
+    REELS_AUTO = false; renderReels();
+    statusDe('statusReels', 'ok', lista.length ? '✓ Guardado: ' + lista.length + ' videos en «Reels y edición», en este orden.' : '✓ Guardado: la sección «Reels y edición» queda oculta.');
+  }).catch(function (err) { statusDe('statusReels', 'err', 'No se pudo guardar: ' + err.message); });
+});
+$('btnReelsAuto').addEventListener('click', function () {
+  if (!BEH) return;
+  if (!Array.isArray(ESTUDIO_DATA.reels)) { REELS = null; renderReels(); statusDe('statusReels', 'ok', 'Ya está en la selección automática.'); return; }
+  if (!confirm('¿Volver a la selección automática (' + (BEH.reels || []).length + ' videos)? Tu lista elegida se reemplaza.')) return;
+  statusDe('statusReels', 'loading', 'Guardando…');
+  ghGet('data/estudio.json').then(function (res) {
+    var data = (res && res.content) || {}; delete data.reels;
+    return ghPut('data/estudio.json', data, res.sha, 'Portafolio: reels en selección automática').then(function () { delete ESTUDIO_DATA.reels; });
+  }).then(function () { REELS = null; renderReels(); statusDe('statusReels', 'ok', '✓ Listo: vuelve la selección automática.'); })
+    .catch(function (err) { statusDe('statusReels', 'err', 'No se pudo guardar: ' + err.message); });
 });
 
 // ============================================================
@@ -2639,7 +2871,9 @@ function cargarDeTab(t) {
   if (t === 'numeros') cargarVentas();
   if (t === 'inicio' || t === 'ajustes' || t === 'mockups' || t === 'productos') cargarUnaVez('tienda', cargarTienda);
   if (t === 'ajustes') cargarVentas();
-  if (t === 'mas') { cargarUnaVez('estudio', cargarEstudio); cargarBoletines(); }
+  if (t === 'mas') cargarBoletines();
+  if (t === 'portafolio' || t === 'hoy') cargarUnaVez('estudio', cargarEstudio);
+  if (t === 'portafolio') cargarUnaVez('behance', cargarBehanceAdmin);
 }
 function guardarPos(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function leerPos(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2659,15 +2893,20 @@ function mostrarSeccion(panel, nombre) {
   guardarPos('yuzu_sec_' + panel.id, nombre);
 }
 function irA(t, sub) {
+  if (t === 'mas' && sub === 'Portafolio') { t = 'portafolio'; sub = null; }   // el portafolio tiene pestaña propia desde el 13 dic 2026
   var panel = $('panel-' + t); if (!panel) return;
   document.querySelectorAll('.tab').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-tab') === t); });
   document.querySelectorAll('.panel').forEach(function (el) { el.classList.toggle('on', el === panel); });
   armarSecciones(panel);
   mostrarSeccion(panel, sub || leerPos('yuzu_sec_' + panel.id));
+  pintarPendientes();
   guardarPos('yuzu_tab', t);
   cargarDeTab(t);
   if (t === 'hoy') renderHoy();
   window.dispatchEvent(new Event('resize'));
+  // En el celular la fila de pestañas se desliza: que la elegida quede a la vista
+  var bt = document.querySelector('.tab.on'), fila = $('tabs');
+  if (bt && fila && fila.scrollWidth > fila.clientWidth + 4) { var rb = bt.getBoundingClientRect(), rf = fila.getBoundingClientRect(); if (rb.left < rf.left || rb.right > rf.right) fila.scrollLeft += (rb.left + rb.width / 2) - (rf.left + rf.width / 2); }
 }
 $('tabs').addEventListener('click', function (e) {
   var b = e.target.closest('[data-tab]'); if (!b) return;
@@ -2695,6 +2934,16 @@ function renderMargen() {
 }
 document.addEventListener('input', function (e) { if (e.target && /^(p[A-Z]|costo)/.test(e.target.id || '')) renderMargen(); });
 
+// ---------- Pendientes a la vista: número en la pestaña Pedidos y en cada sección ----------
+var PENDIENTES = null;
+function pintarPendientes() {
+  if (!PENDIENTES) return;
+  var total = 0, ponerN = function (el, n, que) { if (!el) return; if (n > 0) { el.setAttribute('data-n', n > 99 ? '99+' : String(n)); el.setAttribute('aria-label', el.textContent.trim() + ' · ' + n + ' ' + que); } else { el.removeAttribute('data-n'); el.removeAttribute('aria-label'); } };
+  var nombres = { Bandeja: 'por cerrar', Interesados: 'por responder', 'Producción': 'por producir' };
+  Object.keys(PENDIENTES).forEach(function (k) { total += PENDIENTES[k] || 0; ponerN(document.querySelector('#panel-pedidos > .sub-nav [data-sub="' + k + '"]'), PENDIENTES[k], nombres[k]); });
+  ponerN(document.querySelector('.tab[data-tab="pedidos"]'), total, 'pendientes');
+}
+
 // ---------- Hoy: resumen ----------
 function renderHoy() {
   if (!$('hoyKpis')) return;
@@ -2705,6 +2954,8 @@ function renderHoy() {
   var visibles = PRODUCTOS.filter(function (p) { return !p.oculto; }).length;
   var kpi = function (n, q, ir, clase) { return '<button type="button" class="kpi kpi-btn" data-ir="' + ir + '"><div class="n ' + (clase || '') + '">' + n + '</div><div class="q">' + q + '</div></button>'; };
   var hoyD = hoyLocal(), seguir = INTERESADOS.filter(function (x) { return intActivo(x) && (!x.seguir || x.seguir <= hoyD); }).length;
+  PENDIENTES = { Bandeja: abiertos, Interesados: seguir, 'Producción': pend };   // los mismos números de los cuadros, a la vista en la pestaña Pedidos
+  pintarPendientes();
   $('hoyKpis').innerHTML = kpi(abiertos, 'Pedidos por cerrar', 'pedidos/Bandeja', abiertos ? 'malo' : '') + kpi(seguir, 'Interesados por responder', 'pedidos/Interesados', seguir ? 'malo' : '') + kpi(pend, 'Piezas por producir', 'pedidos/Producción', pend ? 'malo' : '') +
     kpi(delMes.length, 'Vendidas este mes', 'numeros') + kpi(plata(ingreso), 'Ingreso del mes', 'numeros') + kpi(plata(ingreso - costo), 'Ganancia del mes', 'numeros', ingreso - costo >= 0 ? 'bueno' : 'malo') +
     kpi(visibles, 'Diseños publicados', 'productos/Productos');
@@ -6039,6 +6290,91 @@ details.carpeta > summary .n { font-family: var(--mono); font-size: 11px; backgr
   .prod-ver { display: inline-block; margin-top: 8px; font-size: 12px; color: inherit; }
   @media (max-width: 620px) { .prod-pieza { grid-template-columns: 1fr; } }
 </style>
+<style id="adm-dic13">
+/* =====================================================================
+   13 dic 2026 · Pestaña Portafolio (disponibilidad y reels), pendientes a la vista, quitafondo.
+   ===================================================================== */
+.tab[data-tab="portafolio"] { --ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2218%22%20height%3D%2213%22%20rx%3D%222.5%22/%3E%3Cpath%20d%3D%22M9%207V5.5A1.5%201.5%200%200%201%2010.5%204h3A1.5%201.5%200%200%201%2015%205.5V7M3%2012.5h18%22/%3E%3C/svg%3E"); }
+/* Número de pendientes en la pestaña y en cada sección */
+.tab[data-n]::after, .sub-nav button[data-n]::after { content: attr(data-n); display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px; border-radius: 999px; background: #e07a5f; color: #160b07; font: 700 10.5px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0; }
+.tab.on[data-n]::after { background: #12120a; color: var(--yuzu); }
+.sub-nav button[data-n]::after { margin-left: 7px; vertical-align: 1px; }
+@media (min-width: 1020px) { #tabs .tab[data-n]::after { margin-left: auto; } }
+/* Pestañas del celular: se insinúa que hay más a la derecha */
+@media (max-width: 1019px) { body:not(.yzs) #tabs { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }
+
+/* Hoy: renglón del portafolio */
+.hoy-port { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; width: 100%; margin-top: 14px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--linea); background: rgba(255,255,255,.025); color: var(--tinta); font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.hoy-port:hover { border-color: rgba(195,194,77,.55); background: rgba(195,194,77,.05); }
+.hoy-port .hp-k { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--mudo); }
+.hoy-port .hp-t { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.hoy-port .hp-a { color: #e6c06a; font-size: 12px; }
+.hoy-port .hp-c { margin-left: auto; color: var(--yuzu); font-size: 12px; font-weight: 600; }
+.hoy-port.aviso { border-color: rgba(230,192,106,.55); }
+.hoy-port i, .disp-op i, .disp-pill i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; background: var(--dot, #4ade80); }
+.e-disponible { --dot: #4ade80; } .e-proyecto { --dot: #fbbf24; } .e-definido { --dot: #60a5fa; } .e-indefinido { --dot: #a8a29e; }
+.e-disponible i { animation: dispPulso 2.2s infinite; }
+@keyframes dispPulso { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 70%, 100% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } }
+
+/* Portafolio · disponibilidad */
+.port-cab { margin: 0 0 12px; } .port-cab .mini { margin: 0; } .port-cab a { color: var(--yuzu); }
+.disp-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 14px; }
+.disp-op { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px 14px 13px; border-radius: 16px; border: 1px solid var(--linea); background: rgba(255,255,255,.025); color: var(--tinta); font: inherit; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.disp-op:hover { border-color: rgba(236,231,219,.28); transform: translateY(-1px); }
+.disp-op b { font-size: 14px; line-height: 1.25; font-weight: 600; }
+.disp-op span { font-size: 11.5px; line-height: 1.4; color: var(--mudo); }
+.disp-op.on { border-color: var(--yuzu); background: rgba(195,194,77,.09); box-shadow: 0 0 0 1px var(--yuzu) inset; }
+.disp-op[data-disp="disponible"] { --dot: #4ade80; } .disp-op[data-disp="proyecto"] { --dot: #fbbf24; } .disp-op[data-disp="definido"] { --dot: #60a5fa; } .disp-op[data-disp="indefinido"] { --dot: #a8a29e; }
+.disp-hasta { margin: 0 0 6px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(96,165,250,.45); background: rgba(96,165,250,.05); }
+.disp-hasta label { margin-top: 0; } .disp-hasta input { max-width: 240px; color: var(--tinta); color-scheme: dark; } .disp-hasta .mini { margin: 6px 0 0; }
+.disp-prev { margin: 16px 0 14px; padding: 16px; border-radius: 16px; background: #0c0b0a; border: 1px solid var(--linea); }
+.disp-prev > .mini { display: block; margin: 0 0 10px; }
+.disp-pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 34px; margin: 0; padding: 7px 14px 7px 12px; border: 1px solid rgba(241,236,226,.16); border-radius: 18px; font: 400 10.5px/1.3 'Space Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #a69f92; background: rgba(21,19,17,.68); }
+.disp-pill b { display: inline-flex; align-items: center; gap: 9px; font-weight: 400; color: #f1ece2; }
+.disp-pill .pt { width: 3px; height: 3px; border-radius: 50%; background: #a69f92; opacity: .6; }
+.disp-nota { margin: 10px 0 0 29px; font: italic 400 17px/1.3 'Instrument Serif', Georgia, serif; color: #a69f92; }
+@media (max-width: 760px) { .disp-ops { grid-template-columns: repeat(2, minmax(0, 1fr)); } .disp-op { padding: 12px; } .disp-op b { font-size: 13px; } }
+
+/* Portafolio · reels */
+.reels-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.reels-col > .subtit { margin-top: 6px; }
+.reels-col > .subtit span { color: var(--yuzu); letter-spacing: .04em; }
+.reels-fav { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.rf { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 12px; border: 1px solid var(--linea); background: rgba(255,255,255,.025); }
+.rf-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(195,194,77,.14); color: var(--yuzu); font: 600 11px/1 var(--mono); }
+.rf-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rf-t b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-t span { font-size: 11px; color: var(--mudo); }
+.rf-acc { display: flex; gap: 4px; flex: none; }
+.rf-acc .prod-btn:disabled { opacity: .3; cursor: default; }
+.rf-vacio { padding: 14px; border-radius: 12px; border: 1px dashed var(--linea); color: var(--mudo); font-size: 12px; line-height: 1.5; list-style: none; }
+.reels-col { min-width: 0; }
+.reels-todos { display: grid; gap: 6px; margin-top: 4px; }
+.rt-p { border: 1px solid var(--linea); border-radius: 12px; background: rgba(255,255,255,.02); }
+.rt-p > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 12px; cursor: pointer; list-style: none; }
+.rt-p > summary::-webkit-details-marker { display: none; }
+.rt-p > summary::before { content: '▸'; color: var(--mudo); margin-right: 2px; transition: transform .2s; }
+.rt-p[open] > summary::before { transform: rotate(90deg); }
+.rt-p > summary b { flex: 1; font-size: 13px; }
+.rt-p > summary span { font-size: 11px; color: var(--mudo); white-space: nowrap; }
+.rt-p > summary em { font-style: normal; color: var(--yuzu); }
+.rt-g { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+.rt-v { display: inline-flex; border: 1px solid var(--linea); border-radius: 999px; overflow: hidden; }
+.rt-v button { background: transparent; border: 0; color: var(--tinta); font: inherit; font-size: 12px; padding: 7px 10px; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
+.rt-v button + button { border-left: 1px solid var(--linea); color: var(--mudo); padding: 7px 9px; }
+.rt-v button:hover { background: rgba(255,255,255,.05); }
+.rt-v small { font-size: 10px; color: var(--mudo); }
+.rt-v.on { border-color: var(--yuzu); background: rgba(195,194,77,.1); }
+.rt-v.on button:first-child { color: var(--yuzu); font-weight: 600; }
+.reels-prev { margin-top: 14px; border-radius: 16px; border: 1px solid var(--linea); background: #0c0b0a; padding: 12px; }
+.rp-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+.rp-vid { position: relative; width: min(320px, 100%); aspect-ratio: 9 / 16; max-height: 64vh; margin: 0 auto; border-radius: 14px; overflow: hidden; background: #191919; }
+.rp-vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.reels-acc { margin-top: 14px; gap: 8px; flex-wrap: wrap; }
+.reels-acc .btn { flex: 1 1 200px; margin: 0; }
+@media (max-width: 760px) { .reels-dos { grid-template-columns: minmax(0, 1fr); } .rf-acc .prod-btn { width: 34px; height: 34px; } }
+
+</style>
 <script id="yzs-js">
 (function () {
   'use strict';
@@ -6163,7 +6499,10 @@ details.carpeta > summary .n { font-family: var(--mono); font-size: 11px; backgr
     ['Descargar las ventas para Excel', 'numeros', '', 'csv excel descargar exportar hoja ventas contador', { id: 'btnCsv' }],
 
     ['Conectar ManyChat', 'mas', 'ManyChat', 'manychat bot mensajes automaticos instagram', { h: 'ManyChat' }],
-    ['Editar mi portafolio (Estudio)', 'mas', 'Portafolio', 'portafolio estudio trabajos clientes cifras', { h: 'Editar portafolio' }],
+    ['Cambiar mi disponibilidad en el portafolio', 'portafolio', '', 'disponible disponibilidad contratado trabajando proyecto ocupado libre etiqueta estado empleo trabajo hasta cuando fecha', { id: 'cardDisp', top: 1, pri: 3 }],
+    ['Elegir los reels del portafolio', 'portafolio', '', 'reels videos video edicion favoritos orden elegir mostrar portafolio behance', { id: 'cardReels' }],
+    ['Editar los textos de mi portafolio', 'portafolio', '', 'portafolio estudio titulo descripcion cifras numeros textos', { h: 'Textos de arriba' }],
+    ['Bloques y proyectos del portafolio', 'portafolio', '', 'bloques proyectos trabajos clientes behance contacto portafolio', { h: 'Bloques del portafolio' }],
     ['Ventana emergente de la tienda (boletín)', 'mas', 'Boletines', 'boletin boletines ventana emergente anuncio aviso', { h: 'Nuevo boletín' }],
     ['Cambiar el token o la conexión con GitHub', 'mas', 'Conexión', 'token github conexion clave llave sesion usuario repositorio entrar', {}]
   ];

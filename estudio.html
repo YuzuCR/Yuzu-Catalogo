@@ -112,6 +112,17 @@
   .vivo b { font-weight: 400; color: var(--tx); }
   .vivo .pt { width: 3px; height: 3px; border-radius: 50%; background: var(--tx-2); opacity: .6; }
   @media (max-width: 599px) { .vivo { letter-spacing: .05em; font-size: 10px; } .vivo b { white-space: nowrap; } .vivo b + .pt { display: none; } }
+  /* Disponibilidad (la elige Andre en el admin): verde disponible, ámbar en un proyecto, azul contratado con fecha, gris contratado */
+  .vivo.e-proyecto i { background: #fbbf24; animation-name: pulsoA; }
+  .vivo.e-definido i { background: #60a5fa; animation: none; box-shadow: 0 0 0 3px rgba(96,165,250,.22); }
+  .vivo.e-indefinido i { background: #a8a29e; animation: none; }
+  .vivo-nota { margin: 12px 0 0 29px; font: italic 400 clamp(16px, 1.3vw, 18px)/1.3 var(--fs); color: var(--tx-2); animation: entra .9s var(--e) .16s backwards; }
+  @keyframes pulsoA { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(251,191,36,0); } }
+  .marca .av { position: relative; }
+  .marca .av::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--est, transparent); box-shadow: 0 0 0 2.5px var(--bg); opacity: 0; transition: opacity .5s; }
+  .marca[class*="e-"] .av::after { opacity: 1; }
+  .marca.e-disponible { --est: #4ade80; } .marca.e-proyecto { --est: #fbbf24; } .marca.e-definido { --est: #60a5fa; } .marca.e-indefinido { --est: #a8a29e; }
+  @media (max-width: 599px) { .vivo b { flex-basis: 100%; } }
   .t1 { margin-top: 22px; font-family: var(--fd); font-stretch: 80%; font-weight: 600; font-size: clamp(46px, 8.3vw, 108px); line-height: .9; letter-spacing: -.035em; text-transform: uppercase; }
   .t1 .a { display: block; animation: entra 1s var(--e) .18s backwards; }
   .t1 .b { display: block; margin-top: .18em; animation: entra 1s var(--e) .3s backwards; }
@@ -663,6 +674,16 @@
     B.dest = (b.dest || []).filter(function (x) { return x && B.p[x[0]]; });
     B.reels = (b.reels || []).filter(function (x) { return x && B.p[x[0]] && RX_VIDEO.test(x[1]); });
   }
+  // Si el admin guardó una lista de reels, manda esa (vacía = la sección no sale); si no, la selección automática de behance.json
+  function elegirReels(d) {
+    if (!Array.isArray(d.reels)) return;
+    var vistos = {};
+    B.reels = d.reels.filter(function (x) {
+      if (!Array.isArray(x) || !B.p[x[0]] || !RX_VIDEO.test(x[1]) || vistos[x[0] + '|' + x[1]]) return false;
+      vistos[x[0] + '|' + x[1]] = 1;
+      return B.p[x[0]].v.some(function (v) { return v[0] === x[1]; });
+    }).slice(0, 24);
+  }
   function limpiaAnio(a) { return String(a == null ? '' : a).replace(/[^0-9–-]/g, '').slice(0, 9); }
   // «Antes de la IA» = trabajo de 2017 a 2022. Con año, se decide por el año; sin año, solo si los datos prueban que ya estaba publicado en 2022.
   function antesDeIA(anio, bandera) {
@@ -729,12 +750,25 @@
     return a.join(' · ');
   }
 
+  // Disponibilidad: la elige Andre en el admin (data/estudio.json → "estado": { tipo, hasta, nota }).
+  // Sin "estado" se usa el texto de siempre ("disponibilidad"). Un contrato con fecha vuelve solo a «Disponible» al día siguiente.
+  var MESES_D = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+  function estadoDisp(d) {
+    var e = d.estado && typeof d.estado === 'object' ? d.estado : null;
+    if (!e) return { tipo: 'disponible', texto: typeof d.disponibilidad === 'string' && d.disponibilidad.trim() ? d.disponibilidad.trim() : 'Disponible para proyectos y tiempo completo', nota: '' };
+    var tipo = /^(disponible|proyecto|definido|indefinido)$/.test(e.tipo || '') ? e.tipo : 'disponible', hasta = /^\d{4}-\d{2}-\d{2}$/.test(e.hasta || '') ? e.hasta : '';
+    var hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2), vencido = tipo === 'definido' && !!hasta && iso > hasta;
+    if (vencido) tipo = 'disponible';
+    var f = hasta ? (+hasta.slice(8)) + ' de ' + MESES_D[+hasta.slice(5, 7) - 1] + (hasta.slice(0, 4) === String(hoy.getFullYear()) ? '' : ' de ' + hasta.slice(0, 4)) : '';
+    var texto = tipo === 'proyecto' ? 'Trabajando en un proyecto' : tipo === 'definido' ? (f ? 'Contratado hasta el ' + f : 'Contratado por tiempo definido') : tipo === 'indefinido' ? 'Contratado por tiempo indefinido' : 'Disponible para proyectos y tiempo completo';
+    return { tipo: tipo, texto: texto, nota: vencido ? '' : String(e.nota || '').trim().slice(0, 60) };
+  }
   function htmlCima(d, wa, cv) {
     var tt = partirTitulo(d.titulo);
-    // Etiqueta de disponibilidad: sale de los datos ("disponibilidad"); si falta, la de siempre.
-    var disp = typeof d.disponibilidad === 'string' && d.disponibilidad.trim() ? d.disponibilidad.trim() : 'Disponible para proyectos y tiempo completo';
+    var est = estadoDisp(d);
     var h = '<section class="cima"><div class="w cima-g"><div>';
-    h += '<p class="vivo"><b><i></i>' + esc(disp) + '</b>' + (d.subtitulo ? '<span class="pt"></span><span>' + esc(d.subtitulo) + '</span>' : '') + '<span class="pt"></span><span id="hora"></span></p>';
+    h += '<p class="vivo e-' + est.tipo + '"><b><i></i>' + esc(est.texto) + '</b>' + (d.subtitulo ? '<span class="pt"></span><span>' + esc(d.subtitulo) + '</span>' : '') + '<span class="pt"></span><span id="hora"></span></p>';
+    if (est.nota) h += '<p class="vivo-nota">' + esc(est.nota) + '</p>';
     h += '<h1 class="t1"><span class="a">' + esc(tt[0]) + '</span>';
     if (tt[1]) h += '<span class="b"><span class="sel" id="sel">' + esc(tt[1]) + '<i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i><b class="dim" id="dim" aria-hidden="true"></b><span class="cur" aria-hidden="true">' + I.cursor + '<em>Arley</em></span></span></span>';
     h += '</h1>';
@@ -936,6 +970,8 @@
     h += '<footer><div class="w"><div class="pie-marca" aria-hidden="true">Arley Andre</div><div class="pie-fila"><span>Arley Andre · Estudio de diseño · ' + esc(d.subtitulo || 'San José, Costa Rica') + '</span><span><a href="https://www.behance.net/eilgash" target="_blank" rel="noopener">Behance</a> &nbsp;·&nbsp; <a href="index.html">Tienda Yuzu</a></span></div></div></footer>';
     main.innerHTML = h;
     ['servicios', 'trabajo', 'reels', 'ia', 'contacto'].forEach(function (id) { var hay = !!document.getElementById(id); $$('[data-sec="' + id + '"]').forEach(function (a) { a.style.display = hay ? '' : 'none'; }); });
+    var est = estadoDisp(d), marca = $('.marca');
+    if (marca) { marca.classList.add('e-' + est.tipo); marca.setAttribute('aria-label', 'Arley Andre, inicio. ' + est.texto); marca.title = est.texto; }
   }
 
   // ============================================================
@@ -1336,6 +1372,7 @@
   Promise.all([json('data/estudio.json?t=' + Date.now()), json('data/behance.json?v=4').catch(function () { return null; })])
     .then(function (r) {
       prepararBehance(r[1]);
+      elegirReels(r[0] || {});
       prepararProyectos(r[0] || {});
       pintar(r[0] || {});
       columnas(); cinta(); cifras(); seleccion(); reloj(); filtros(); riel(); vibe(); activa(); sigue(); fichaEventos();
