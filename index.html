@@ -768,6 +768,10 @@
   .ret .chip { min-height: 40px; }
   .ret-tol { display: flex; align-items: center; gap: 14px; margin-top: 14px; } .ret-tol input { flex: 1; min-width: 0; accent-color: var(--tinta); }
   .ret-ojo { color: var(--tinta); }
+  .caza { border: 1px solid var(--linea); border-radius: 18px; margin-top: 18px; }
+  .caza summary { display: flex; gap: 12px; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none; } .caza summary::-webkit-details-marker { display: none; }
+  .caza summary strong { display: block; font-size: 14px; line-height: 1.3; } .caza summary strong + span { display: block; font-size: 13px; color: var(--tinta-2); margin-top: 2px; }
+  .caza-det { padding: 0 16px 16px; font-size: 13px; line-height: 1.5; color: var(--tinta-2); } .caza-det ul { margin: 10px 0 14px; padding-left: 18px; list-style: disc; } .caza-det li { margin-bottom: 5px; }
   .chip[disabled], .chip.no { opacity: .35; pointer-events: none; }
   .mi-mockup { margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--linea); font-size: 13px; color: var(--tinta-2); }
   .mi-mockup .btn { margin-top: 10px; min-height: 40px; }
@@ -1611,9 +1615,17 @@ function precioVigente(p) { var pn = precioNormal(p), r = p._ofDia || ((p.enDesc
 // Ofertas del día: unas pocas piezas rebajadas que cambian solas a medianoche (hora de Costa Rica).
 // Rebaja real sobre el precio de siempre; sin cuenta regresiva. Se configura en el admin (tienda.json → ofertaDia).
 var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
-// «Cazá el error»: el cliente avisa de una portada mala por WhatsApp. APAGADO hasta que Andre apruebe las condiciones (tienda.json → caza).
-var CAZA = { activo: false, pct: 5, max: 3 };
-function cazaHTML() { return CAZA.activo ? '<button class="link-wa" id="prCaza" type="button">¿La foto tiene un error? Avisanos y ganás ' + Number(CAZA.pct) + ' % →</button>' : ''; }
+// «Cazá el error»: el cliente avisa de una foto mala por WhatsApp. Andre lo confirma y le manda un código CAZA-XXXX (Admin → Precios → Descuentos).
+// Máximo 10 % por pieza, calculado el 17 dic con el piso por prenda: con 15 % el hoodie, la sin mangas y la 2XL quedaban por debajo. El hoodie llega a 9 %.
+var CAZA = { activo: false, pct: 5, max: 10, hoodie: 9, semana: 3 };
+function cazaHTML() {
+  if (!CAZA.activo) return '';
+  var p = Number(CAZA.pct), m = Number(CAZA.max);
+  return '<details class="caza"><summary><span class="ret-ico" aria-hidden="true">◎</span><span><strong>¿Ves un error en esta foto?</strong><span>Avisanos y ganás ' + p + ' % de descuento.</span></span></summary>' +
+    '<div class="caza-det"><p>Vale si el diseño no se ve, está cortado o no corresponde a la pieza. Revisamos tu aviso y, si sos la primera persona en reportarlo, te mandamos un código.</p>' +
+    '<ul><li>Se suman: dos errores son ' + m + ' % en una misma pieza, el máximo' + (CAZA.hoodie < m ? ' (' + Number(CAZA.hoodie) + ' % en hoodie)' : '') + '.</li><li>Hasta ' + Number(CAZA.semana) + ' errores por persona cada semana. Si te sobra uno, sirve para otra pieza.</li><li>El código vale para una pieza, dura 30 días y no se junta con ofertas ni con otros códigos.</li></ul>' +
+    '<button class="btn btn-hueco btn-ancho" id="prCaza" type="button">Avisar por WhatsApp</button></div></details>';
+}
 // Textos editables desde Admin → Inicio → «Textos de la tienda» (un renglón = un paso o un párrafo; **así** = resaltado)
 var TEXTOS = {};
 function mdCorto(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
@@ -1790,7 +1802,7 @@ function cargar() {
     if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
     if (T.textos) { TEXTOS = T.textos; pintarTextos(); }
     INICIO = T.inicio || {};
-    if (T.caza) { CAZA.activo = T.caza.activo === true; if (+T.caza.pct > 0) CAZA.pct = +T.caza.pct; if (+T.caza.max > 0) CAZA.max = +T.caza.max; }
+    if (T.caza) { CAZA.activo = T.caza.activo === true; ['pct', 'max', 'hoodie', 'semana'].forEach(function (k) { if (+T.caza[k] > 0) CAZA[k] = +T.caza[k]; }); }
     if (T.piso) Object.keys(T.piso).forEach(function (k) { if (+T.piso[k] >= 0) PISO[k] = +T.piso[k]; });
     var P = T.precios || {};
     PRENDAS.forEach(function (pr) { if (P[pr.id] > 0) pr.precio = Number(P[pr.id]); });
@@ -2730,7 +2742,7 @@ function mostrarProducto(r) {
         '<div class="corte oculto" data-corte="caja"></div>' +
         '<div class="acciones">' +
           '<button class="btn btn-ancho" id="prAgregar">Agregar a la bolsa</button>' +
-          '<button class="link-wa" id="prPedir">o pedila directo por WhatsApp →</button>' + cazaHTML() +
+          '<button class="link-wa" id="prPedir">o pedila directo por WhatsApp →</button>' +
         '</div>' +
         '<ul class="confianza">' +
           '<li>' + svg('chat') + esc(PAGO.corto) + '</li>' +
@@ -2738,6 +2750,7 @@ function mostrarProducto(r) {
           '<li>' + svg('calendario') + esc(PAGO.cambios) + ' <a href="#/ayuda/pagos">Pagos y cambios</a></li>' +
           (RESENAS.length ? '<li>★ ' + RESENAS.length + (RESENAS.length === 1 ? ' reseña real' : ' reseñas reales') + ' de clientes</li>' : '') +
         '</ul>' +
+        cazaHTML() +
         (hayOpcionesFicha() ? '<div class="mi-mockup oculto" id="prMiMockup"><strong>Tu versión es distinta a la del catálogo.</strong> Descargá tu mockup (o compartilo desde el celular) y mandámelo en el chat junto con el pedido, así veo exactamente lo que elegiste.<br><button class="btn btn-hueco" id="prCompartirMockup" type="button">' + ((navigator.canShare && navigator.share) ? 'Compartir mi mockup' : 'Descargar mi mockup') + '</button><p class="dato nota-mini" id="prMiMockupEstado"></p></div>' : '') +
         '<button class="btn btn-hueco btn-ancho pers-btn-ficha" data-abrir-pers data-pers-base>Personalizá este diseño · desde ' + plata(prendaPorId('boxy').precio + precioDisenoMinimo()) + '</button>' +
         '<div style="display:flex;gap:18px;flex-wrap:wrap"><button class="compartir" id="prCompartir"><span id="prCompartirTxt">' + (navigator.share ? 'Compartir esta pieza' : 'Copiar enlace de esta pieza') + '</span></button><button class="compartir" id="prDescargar">Descargar esta imagen</button></div>' +
@@ -3435,7 +3448,7 @@ function actualizarBolsa() {
   $('bolsaTotal').textContent = plata(sub - desc);
   $('filaSubtotal').classList.toggle('oculto', !desc); $('filaDescuento').classList.toggle('oculto', !desc);
   $('bolsaSubtotal').textContent = plata(sub); $('bolsaDescuento').textContent = '−' + plata(desc);
-  if (cupon) $('bolsaDescNom').textContent = 'Descuento ' + cupon.codigo + ' (' + etiquetaPct(bolsa) + ')';
+  if (cupon) $('bolsaDescNom').textContent = 'Descuento ' + cupon.codigo + ' (' + etiquetaPct(bolsa) + ')' + (esCaza(cupon) ? ' en una pieza' : '');
   pintarCuponBolsa();
   var nMani = manifiestosDe(bolsa);
   $('bolsaAporte').classList.toggle('oculto', !nMani);
@@ -3499,7 +3512,7 @@ function pedirWhatsApp(items) {
     if (c - kp > 0) renglon(c - kp, i.precio, desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '');
     if (kp) renglon(kp, precioPromo2(i), ' (en oferta: la segunda a ' + plata(PROMO2.precio) + ', sin cupón)');
   });
-  if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + '): −' + plata(desc) + '\n';
+  if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + ')' + (esCaza(cupon) ? ' en una pieza' : '') + ': −' + plata(desc) + '\n';
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
   if (nMani) msg += 'Incluye ' + plata(nMani * MANIFIESTO.monto) + ' de aporte a ' + MANIFIESTO.destino + '.\n';
   if (items.some(function (i) { return i.opcKey && i.opcKey.split('|')[0] !== JSON.stringify(opcPorDefecto()); })) msg += '\nNota: elegí una versión distinta a la del catálogo; te mando mi mockup en el chat.\n';
@@ -4312,7 +4325,7 @@ var CUPONES_EXTRA = [];
 var cupon = null;
 try { cupon = JSON.parse(almacen.leer('yuzu-cupon') || 'null'); } catch (e) { cupon = null; }
 function listaCupones() {
-  var l = CUPONES_EXTRA.filter(function (k) { return k.activo; }).map(function (k) { return { codigo: String(k.codigo).toUpperCase(), pct: +k.pct }; });
+  var l = CUPONES_EXTRA.filter(function (k) { return k.activo && !(k.vence && Date.now() > Date.parse(k.vence)); }).map(function (k) { return { codigo: String(k.codigo).toUpperCase(), pct: +k.pct }; });
   if (CAPTURA.activo) l.push({ codigo: CAPTURA.codCorreo, pct: +CAPTURA.pctCorreo }, { codigo: CAPTURA.codTel, pct: +CAPTURA.pctTel });
   return l;
 }
@@ -4333,11 +4346,23 @@ function esCuponLista(c) { return !!c && CAPTURA.activo && (c.codigo === String(
 function pctHoodie() { var h = Number(CAPTURA.pctHoodie); return h > 0 ? h : 0; }
 function pctDePrenda(prendaId) {
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
+  if (esCaza(cupon)) return Math.min(cupon.pct, CAZA.max, prendaId === 'hoodie' ? CAZA.hoodie : 100);
   if (!prendaId || prendaId === 'boxy') return cupon.pct;
   if (prendaId === 'hoodie' && esCuponLista(cupon) && pctHoodie()) return pctHoodie();
   return Math.min(cupon.pct, tope);
 }
+function esCaza(c) { return !!c && /^CAZA-/.test(c.codigo); }
+// Un código CAZA vale para UNA unidad: la que más descuento le da al cliente
+function unidadCaza(items) {
+  var rep2 = repartoPromo2(items), mejor = null;
+  items.forEach(function (i, k) {
+    if (i.manifiesto || enRebaja(i) || (i.cant || 1) - (rep2[k] || 0) < 1) return;
+    var pct = pctDePrenda(i.prendaId), d = i.precio * pct / 100; if (!mejor || d > mejor.d) mejor = { d: d, pct: pct };
+  });
+  return mejor;
+}
 function etiquetaPct(items) {
+  if (esCaza(cupon)) { var uc = unidadCaza(items); return (uc ? uc.pct : cupon.pct) + '%'; }
   var partes = [], visto = {}, rep2 = repartoPromo2(items);
   items.forEach(function (i, k) {
     if (i.manifiesto || enRebaja(i) || (rep2[k] || 0) >= (i.cant || 1)) return;
@@ -4409,6 +4434,7 @@ function promo2AgregadoHTML(item) {
 function enRebaja(i) { return !!(i && i.normal && i.precio < i.normal); }
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
+  if (esCaza(cupon)) { var uc = unidadCaza(items); return uc ? Math.round(uc.d / 100) * 100 : 0; }
   // El % completo solo en la boxy; en las demás prendas, como máximo CAPTURA.pctOtras (Admin → Precios → Descuentos)
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
   var rep2 = repartoPromo2(items);   // las unidades a precio de «la segunda» ya van rebajadas: el cupón no las toca

@@ -348,5 +348,12 @@
     "activo": true,
     "piezas": 1,
     "pct": 15
+  },
+  "caza": {
+    "activo": true,
+    "pct": 5,
+    "max": 10,
+    "hoodie": 9,
+    "semana": 3
   }
 }

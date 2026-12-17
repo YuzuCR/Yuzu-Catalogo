@@ -817,6 +817,9 @@
         <input type="text" inputmode="numeric" id="cupNuevoPct" placeholder="%" style="max-width:80px">
         <button class="btn btn-sec" id="btnCupAgregar">Agregar</button>
       </div>
+      <label>Cazá el error: ¿cuántos errores le confirmaste a esa persona?</label>
+      <div class="row"><button class="btn btn-sec" type="button" data-caza="5">1 error · 5 %</button><button class="btn btn-sec" type="button" data-caza="10">2 errores · 10 %</button></div>
+      <p class="mini">Crea un código CAZA de una sola pieza que vence en 30 días. Después tocá «Guardar descuentos» y mandáselo. Cuando lo use, borralo de la lista.</p>
       <button class="btn" id="btnGuardarDesc">Guardar descuentos</button>
       <div class="status" id="statusDesc"></div>
     </div></div>
@@ -3071,6 +3074,14 @@ function leerPedido(txt) {
     if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
+  // «Cazá el error»: el código rebaja UNA unidad. Se aparta esa unidad y el resto queda marcado como sin cupón.
+  if (/^CAZA-/.test(out.cupon || '')) {
+    var libres = out.items.filter(function (it) { return !it.oferta; }), enHoodie = function (it) { return prendaIdDe(it.prenda) === 'hoodie'; };
+    var cand = libres.filter(function (it) { return enHoodie(it) === (out.pct === 9); }); if (!cand.length) cand = libres;
+    var mejor = cand.slice().sort(function (x, y) { return (y.precio || 0) - (x.precio || 0); })[0];
+    libres.forEach(function (it) { if (it !== mejor) it.oferta = true; });
+    if (mejor && mejor.cant > 1) { var resto = Object.assign({}, mejor, { cant: mejor.cant - 1, oferta: true }); mejor.cant = 1; out.items.splice(out.items.indexOf(mejor) + 1, 0, resto); }
+  }
   out.items.forEach(function (it) {
     var p = PRODUCTOS.filter(function (x) { return refDe(x) === it.ref; })[0];
     it.p = p || null;
@@ -3091,8 +3102,9 @@ function leerPedido(txt) {
     if (out.items.some(function (it) { return it.promo2 && it.precio < cfg2.precio; })) out.avisos.push('Ojo: «la segunda» vale ' + plata(cfg2.precio) + ' y el mensaje trae un precio menor. Confirmalo antes de aceptar.');
     if (!cfg2.activo || Date.now() >= cfg2.hasta) out.avisos.push('La promo «la segunda a ' + plata(cfg2.precio) + '» ya terminó. Confirmá si igual la respetás.');
   }
+  if (/^CAZA-/.test(out.cupon || '')) out.avisos.push('Código de «Cazá el error»: vale una sola vez y en una pieza. Al aceptar el pedido, borralo en Precios → Descuentos.');
   if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
-  if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 10) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
+  if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 60) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
   if (out.codigo && out.pedido && codigoSinpe(out.pedido) !== out.codigo) out.avisos.push('El código para el SINPE que trae el mensaje (' + out.codigo + ') no es el del pedido ' + out.pedido + '. Puede ser un mensaje editado: pedile el código al cliente antes de buscar el pago.');
   if (out.tipo === 'personalizada' && out.pers) {
     out.pers.det = [out.pers.distribucion, out.pers.logo ? 'Logo Yuzu: ' + out.pers.logo : '', out.pers.tamanos, out.pers.tallas ? 'Tallas: ' + out.pers.tallas : ''].filter(Boolean).join(' · ');
@@ -4629,7 +4641,7 @@ function renderDescuentos() {
 function renderCupones() {
   var l = TIENDA.cupones || [];
   $('cupLista').innerHTML = l.length ? l.map(function (k, i) {
-    return '<div class="bol-fila"><div><strong>' + esc(k.codigo) + '</strong> <span class="mini" style="margin:0">' + k.pct + '%</span>' + (k.activo ? '<span class="chip dest">activo</span>' : '<span class="chip">apagado</span>') + '</div>' +
+    return '<div class="bol-fila"><div><strong>' + esc(k.codigo) + '</strong> <span class="mini" style="margin:0">' + k.pct + '%' + (k.vence ? ' · vence ' + esc(k.vence) : '') + '</span>' + (k.activo ? '<span class="chip dest">activo</span>' : '<span class="chip">apagado</span>') + '</div>' +
       '<div class="acciones"><button data-cup-act="' + i + '">' + (k.activo ? '●' : '○') + '</button><button data-cup-del="' + i + '">✕</button></div></div>';
   }).join('') : '<p class="mini">Sin códigos extra.</p>';
 }
@@ -4639,6 +4651,15 @@ $('cupLista').addEventListener('click', function (e) {
   if (b.hasAttribute('data-cup-act')) l[+b.getAttribute('data-cup-act')].activo = !l[+b.getAttribute('data-cup-act')].activo;
   if (b.hasAttribute('data-cup-del')) l.splice(+b.getAttribute('data-cup-del'), 1);
   renderCupones();
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-caza]'); if (!b) return;
+  var L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(6), cod = 'CAZA-';
+  crypto.getRandomValues(r); r.forEach(function (n) { cod += L.charAt(n % L.length); });
+  TIENDA.cupones = TIENDA.cupones || [];
+  TIENDA.cupones.push({ codigo: cod, pct: +b.getAttribute('data-caza'), activo: true, vence: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) });
+  renderCupones();
+  statusDe('statusDesc', 'loading', cod + ' creado. Tocá «Guardar descuentos» para que funcione.');
 });
 $('btnCupAgregar').addEventListener('click', function () {
   var cod = $('cupNuevoCod').value.trim().toUpperCase().replace(/\s+/g, ''), pct = parseInt($('cupNuevoPct').value, 10);
