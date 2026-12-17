@@ -45574,7 +45574,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/mom-005-negro-1797029401080-portada.jpg"
+        "images/mom-005-negro-1797029401080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45593,9 +45593,78 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/mom-005-1797029401080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/mom-005-1797029401080-v2-espalda.png",
+          "pecho": "privado:images/disenos/print/mom-005-1797029401080-v2-pecho.png",
+          "marca": "privado:images/disenos/print/mom-005-1797029401080-v2-marca.png"
         },
-        "espalda": "images/disenos/mom-005-1797029401080-v1-espalda.webp"
+        "espalda": "images/disenos/mom-005-1797029401080-v2-espalda.webp",
+        "pecho": "images/disenos/mom-005-1797029401080-v2-pecho.webp",
+        "extras": [
+          {
+            "id": "marca",
+            "nombre": "Y de Yuzu",
+            "src": "images/disenos/mom-005-1797029401080-v2-marca.webp"
+          }
+        ],
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 719,
+              "w": 436,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 543,
+              "w": 70,
+              "r": 0,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 32,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 757,
+              "w": 431,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 698,
+              "w": 70,
+              "r": 0,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 32,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45623,7 +45692,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/par-001-negro-1797029402080-portada.jpg"
+        "images/par-001-negro-1797029402080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45642,9 +45711,70 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/par-001-1797029402080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/par-001-1797029402080-v2-espalda.png",
+          "pecho": "privado:images/disenos/print/par-001-1797029402080-v2-pecho.png"
         },
-        "espalda": "images/disenos/par-001-1797029402080-v1-espalda.webp"
+        "espalda": "images/disenos/par-001-1797029402080-v2-espalda.webp",
+        "pecho": "images/disenos/par-001-1797029402080-v2-pecho.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 708,
+              "w": 352,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 571,
+              "w": 41,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 746,
+              "w": 348,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 726,
+              "w": 41,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45672,7 +45802,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/par-002-negro-1797029403080-portada.jpg"
+        "images/par-002-negro-1797029403080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45691,9 +45821,70 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/par-002-1797029403080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/par-002-1797029403080-v2-espalda.png",
+          "pecho": "privado:images/disenos/print/par-002-1797029403080-v2-pecho.png"
         },
-        "espalda": "images/disenos/par-002-1797029403080-v1-espalda.webp"
+        "espalda": "images/disenos/par-002-1797029403080-v2-espalda.webp",
+        "pecho": "images/disenos/par-002-1797029403080-v2-pecho.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 718,
+              "w": 355,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 571,
+              "w": 36,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 756,
+              "w": 351,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 726,
+              "w": 36,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45721,7 +45912,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/web-001-negro-1797029404080-portada.jpg"
+        "images/web-001-negro-1797029404080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45740,9 +45931,70 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/web-001-1797029404080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/web-001-1797029404080-v2-espalda.png",
+          "manga": "privado:images/disenos/print/web-001-1797029404080-v2-manga.png"
         },
-        "espalda": "images/disenos/web-001-1797029404080-v1-espalda.webp"
+        "espalda": "images/disenos/web-001-1797029404080-v2-espalda.webp",
+        "manga": "images/disenos/web-001-1797029404080-v2-manga.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Detalle",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 711,
+              "w": 436,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 187,
+              "y": 640,
+              "w": 42,
+              "r": 23,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 749,
+              "w": 431,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 200,
+              "y": 860,
+              "w": 49,
+              "r": 9,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45770,7 +46022,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/web-002-negro-1797029405080-portada.jpg"
+        "images/web-002-negro-1797029405080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45789,9 +46041,78 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/web-002-1797029405080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/web-002-1797029405080-v2-espalda.png",
+          "manga": "privado:images/disenos/print/web-002-1797029405080-v2-manga.png",
+          "marca": "privado:images/disenos/print/web-002-1797029405080-v2-marca.png"
         },
-        "espalda": "images/disenos/web-002-1797029405080-v1-espalda.webp"
+        "espalda": "images/disenos/web-002-1797029405080-v2-espalda.webp",
+        "manga": "images/disenos/web-002-1797029405080-v2-manga.webp",
+        "extras": [
+          {
+            "id": "marca",
+            "nombre": "Y de Yuzu",
+            "src": "images/disenos/web-002-1797029405080-v2-marca.webp"
+          }
+        ],
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 717,
+              "w": 361,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 187,
+              "y": 640,
+              "w": 59,
+              "r": 23,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 32,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 755,
+              "w": 357,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 200,
+              "y": 860,
+              "w": 69,
+              "r": 9,
+              "f": 0
+            },
+            "marca": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 32,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45819,7 +46140,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/web-003-negro-1797029406080-portada.jpg"
+        "images/web-003-negro-1797029406080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45838,7 +46159,67 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {},
-        "espalda": "images/disenos/web-003-1797029406080-v1-espalda.webp"
+        "espalda": "images/disenos/web-003-1797029406080-v2-espalda.webp",
+        "manga": "images/disenos/web-003-1797029406080-v2-manga.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 724,
+              "w": 435,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 187,
+              "y": 640,
+              "w": 66,
+              "r": 23,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 762,
+              "w": 430,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 200,
+              "y": 860,
+              "w": 77,
+              "r": 9,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45866,7 +46247,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/web-004-negro-1797029407080-portada.jpg"
+        "images/web-004-negro-1797029407080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45885,9 +46266,70 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/web-004-1797029407080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/web-004-1797029407080-v2-espalda.png",
+          "manga": "privado:images/disenos/print/web-004-1797029407080-v2-manga.png"
         },
-        "espalda": "images/disenos/web-004-1797029407080-v1-espalda.webp"
+        "espalda": "images/disenos/web-004-1797029407080-v2-espalda.webp",
+        "manga": "images/disenos/web-004-1797029407080-v2-manga.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 716,
+              "w": 435,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 187,
+              "y": 640,
+              "w": 66,
+              "r": 23,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 754,
+              "w": 430,
+              "r": 0,
+              "f": 0
+            },
+            "lado": {
+              "c": "f",
+              "x": 200,
+              "y": 860,
+              "w": 77,
+              "r": 9,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
@@ -45915,7 +46357,7 @@
     "imagenes": [],
     "mockups": {
       "Negro": [
-        "images/ori-001-negro-1797029408080-portada.jpg"
+        "images/ori-001-negro-1797029408080-v2-portada.jpg"
       ]
     },
     "colores": [
@@ -45934,9 +46376,70 @@
         "nombre": "Versión 1",
         "colores": [],
         "print": {
-          "espalda": "privado:images/disenos/print/ori-001-1797029408080-v1-espalda.png"
+          "espalda": "privado:images/disenos/print/ori-001-1797029408080-v2-espalda.png",
+          "pecho": "privado:images/disenos/print/ori-001-1797029408080-v2-pecho.png"
         },
-        "espalda": "images/disenos/ori-001-1797029408080-v1-espalda.webp"
+        "espalda": "images/disenos/ori-001-1797029408080-v2-espalda.webp",
+        "pecho": "images/disenos/ori-001-1797029408080-v2-pecho.webp",
+        "nombres": {
+          "espalda": "Diseño grande",
+          "frente": "Letras",
+          "lado": "Logo de la manga"
+        },
+        "libre": {
+          "boxy": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 715,
+              "w": 391,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 571,
+              "w": 27,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 328,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          },
+          "hoodie": {
+            "espalda": {
+              "c": "e",
+              "x": 540,
+              "y": 753,
+              "w": 387,
+              "r": 0,
+              "f": 0
+            },
+            "frente": {
+              "c": "f",
+              "x": 540,
+              "y": 726,
+              "w": 27,
+              "r": 0,
+              "f": 0
+            },
+            "logo": {
+              "c": "e",
+              "x": 541,
+              "y": 467,
+              "w": 31,
+              "r": 0,
+              "f": 0
+            }
+          }
+        }
       }
     ],
     "prendas": [
