@@ -1596,7 +1596,10 @@ function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').repla
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function esManifiesto(p) { return !!p && p.categoria === MANIFIESTO.categoria; }
 function precioNormal(p) { return p.precio || PRECIO_BASE; }
-function precioVigente(p) { if (p._ofDia) return p._ofDia; return (p.enDescuento && p.precioDescuento) ? p.precioDescuento : precioNormal(p); }
+// Piso (decisión del 13 dic): ninguna rebaja deja una prenda por debajo de su costo más ₡900. Nunca sube un precio normal.
+var PISO = { boxy: 14500, sinmangas: 13400, mangalarga: 14200, hoodie: 17500 };
+function conPiso(prendaId, rebajado, normal) { return Math.min(normal, Math.max(rebajado, Number(PISO[prendaId || 'boxy']) || 0)); }
+function precioVigente(p) { var pn = precioNormal(p), r = p._ofDia || ((p.enDescuento && p.precioDescuento) ? p.precioDescuento : 0); return r ? conPiso('boxy', r, pn) : pn; }
 // Ofertas del día: unas pocas piezas rebajadas que cambian solas a medianoche (hora de Costa Rica).
 // Rebaja real sobre el precio de siempre; sin cuenta regresiva. Se configura en el admin (tienda.json → ofertaDia).
 var OFERTA_DIA = { activo: true, piezas: 3, pct: 15 };
@@ -1776,6 +1779,7 @@ function cargar() {
     if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
     if (T.textos) { TEXTOS = T.textos; pintarTextos(); }
     INICIO = T.inicio || {};
+    if (T.piso) Object.keys(T.piso).forEach(function (k) { if (+T.piso[k] >= 0) PISO[k] = +T.piso[k]; });
     var P = T.precios || {};
     PRENDAS.forEach(function (pr) { if (P[pr.id] > 0) pr.precio = Number(P[pr.id]); });
     if (P.estilos) ESTILOS.forEach(function (e) { var v = P.estilos[e.id]; if (v !== undefined && v !== '' && v >= 0) e.precio = Number(v); });
@@ -3087,7 +3091,7 @@ function precioDe(p, prendaId, normal) {
   if (!pr) return normal ? precioNormal(p) : precioVigente(p);
   var dif = pr.precio - prendaPorId('boxy').precio, pn = precioNormal(p) + dif;
   if (normal) return pn;
-  return Math.max(precioVigente(p) + dif, Math.round(pn * (1 - topeOtras() / 100) / 100) * 100);
+  return conPiso(prendaId, Math.max(precioVigente(p) + dif, Math.round(pn * (1 - topeOtras() / 100) / 100) * 100), pn);
 }
 function precioPR(normal) { return precioDe(PR.p, PR.prenda, normal); }
 function precioFichaHTML() {
