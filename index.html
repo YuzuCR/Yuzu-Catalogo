@@ -1343,12 +1343,12 @@
         <p class="dato bol-legal">Solo descuentos, sin nombre. Podés salirte cuando querás. <a href="#/ayuda/privacidad">Privacidad</a></p>
       </div>
       <div class="cap-paso" id="capPaso2">
-        <span class="dato">Descuento exclusivo</span>
-        <div class="cap-grande" id="capPct2">15% OFF</div>
-        <h3 style="margin-top:4px" id="capTit2">Subí tu 10% a 15%</h3>
-        <p class="bol-texto" id="capTxt2">Tu 10% sube a 15% si nos dejás tu WhatsApp. No se suman: te quedás con el mayor. Solo te escribimos cuando hay drop nuevo.</p>
-        <form id="capForm2"><input type="tel" id="capTel" placeholder="Número de WhatsApp" autocomplete="tel" required><button class="btn" type="submit" id="capBtn2">Desbloquear</button></form>
-        <button class="cap-saltar" type="button" id="capSaltar">No, gracias, me quedo con el anterior</button>
+        <span class="dato" id="capDato2">Ya está en tu bolsa</span>
+        <div class="cap-grande" id="capPct2">10% OFF</div>
+        <h3 style="margin-top:4px" id="capTit2">¿Te avisamos por WhatsApp?</h3>
+        <p class="bol-texto" id="capTxt2">Si querés, dejá tu número y te escribimos solo cuando sale una colección nueva. Es opcional y no cambia tu descuento.</p>
+        <form id="capForm2"><input type="tel" id="capTel" placeholder="Número de WhatsApp" autocomplete="tel" required><button class="btn" type="submit" id="capBtn2">Avisame</button></form>
+        <button class="cap-saltar" type="button" id="capSaltar">No, gracias</button>
       </div>
       <div class="cap-paso" id="capPaso3" style="text-align:center">
         <span class="dato">Listo</span>
@@ -4411,7 +4411,8 @@ setInterval(pintarCorte, 60000);
 /* =====================================================================
    DESCUENTOS: captura por correo/teléfono + código en la bolsa
    ===================================================================== */
-var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 15, codTel: 'VIP15', formspree: '', pctHoodie: 12 };
+// Tope de 10 % (decisión de Andre, 17 dic): dejar el WhatsApp ya no sube el descuento. VIP15 sigue vivo para quien lo tiene guardado, pero la tienda ya no lo entrega.
+var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 10, codTel: 'VIP15', formspree: '', pctHoodie: 12 };
 var CUPONES_EXTRA = [];
 var cupon = null;
 try { cupon = JSON.parse(almacen.leer('yuzu-cupon') || 'null'); } catch (e) { cupon = null; }
@@ -4580,12 +4581,20 @@ function iniciarCaptura() {
   $('capTeaserTxt').textContent = CAPTURA.boton || (CAPTURA.pctCorreo + '% OFF');
   $('capPct1').textContent = CAPTURA.pctCorreo + '% OFF';
   $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() ? ' En hoodies, ' + pctHoodie() + '%.' : '') + ' No se suma a las piezas en oferta.';
-  $('capPct2').textContent = CAPTURA.pctTel + '% OFF';
-  $('capBtn2').textContent = 'Desbloquear ' + CAPTURA.pctTel + '%';
-  $('capTit2').textContent = 'Subí tu ' + CAPTURA.pctCorreo + '% a ' + CAPTURA.pctTel + '%';
-  $('capTxt2').textContent = 'Tu ' + CAPTURA.pctCorreo + '% sube a ' + CAPTURA.pctTel + '% si nos dejás tu WhatsApp. No se suman: te quedás con el mayor. Nada de spam.';
+  // Paso 2: si el % por teléfono es mayor que el del correo, se ofrece como subida. Si no, el WhatsApp se pide solo
+  // para avisar de colecciones nuevas (lo mismo que dice Privacidad) y el descuento del correo queda como está.
+  var sube = telSube();
+  $('capDato2').textContent = sube ? 'Descuento exclusivo' : 'Ya está en tu bolsa';
+  $('capPct2').textContent = (sube ? CAPTURA.pctTel : CAPTURA.pctCorreo) + '% OFF';
+  $('capBtn2').textContent = sube ? 'Desbloquear ' + CAPTURA.pctTel + '%' : 'Avisame';
+  $('capTit2').textContent = sube ? 'Subí tu ' + CAPTURA.pctCorreo + '% a ' + CAPTURA.pctTel + '%' : '¿Te avisamos por WhatsApp?';
+  $('capTxt2').textContent = sube
+    ? 'Tu ' + CAPTURA.pctCorreo + '% sube a ' + CAPTURA.pctTel + '% si nos dejás tu WhatsApp. No se suman: te quedás con el mayor. Nada de spam.'
+    : 'Si querés, dejá tu número y te escribimos solo cuando sale una colección nueva. Es opcional y no cambia tu descuento.';
+  $('capSaltar').textContent = sube ? 'No, gracias, me quedo con el anterior' : 'No, gracias';
   pintarTeaser();
 }
+function telSube() { return Number(CAPTURA.pctTel) > Number(CAPTURA.pctCorreo); }
 $('capTeaser').addEventListener('click', function (e) {
   if (e.target.closest('#capTeaserX')) { sessionStorageGuardar('yuzu-cap-x', '1'); pintarTeaser(); return; }
   abrirCaptura();
@@ -4607,10 +4616,10 @@ $('capForm2').addEventListener('submit', function (e) {
   e.preventDefault();
   var tel = $('capTel').value.trim(); if (tel.replace(/\D/g, '').length < 8) { $('capTel').focus(); return; }
   enviarFormspree({ tipo: 'telefono', correo: almacen.leer('yuzu-correo') || '', telefono: tel, fecha: new Date().toISOString() });
-  aplicarCupon(CAPTURA.codTel, true);
+  if (telSube()) aplicarCupon(CAPTURA.codTel, true);
   almacen.guardar('yuzu-cap-paso', 'fin');
   evento('sign_up', { method: 'telefono' });
-  $('capCodigoFin').textContent = CAPTURA.codTel; capPaso(3);
+  $('capCodigoFin').textContent = telSube() ? CAPTURA.codTel : (cupon ? cupon.codigo : CAPTURA.codCorreo); capPaso(3);
 });
 $('capSaltar').addEventListener('click', function () {
   almacen.guardar('yuzu-cap-paso', 'fin');
