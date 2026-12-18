@@ -1722,6 +1722,10 @@ function fotoBase(p) { var pf = p.portada && fotosDe(p, p.portada); if (pf && pf
 function fotoArte(p) { var a = (p.imagenes || [])[0]; if (a) return a; var pf = p.portada && fotosDe(p, p.portada); if (pf && pf[0]) return pf[0]; var m = listaMockups(p); return m[0] || ''; }
 function fotoAlt(p) { var base = fotoBase(p), m = listaMockups(p).filter(function (f) { return f !== base; }); if (m[0]) return m[0]; var a = fotoArte(p); return a && a !== base ? a : ''; }
 
+// Cuántas piezas tiene hoy el archivo: la ÚNICA cuenta que se muestra en la tienda (inicio, menú, cajón del celular,
+// catálogo y buscador). Sale de VISIBLES: lo oculto, lo vencido y la pieza que descansa hoy por la rotación no cuentan,
+// porque no se encuentran en el catálogo. Antes el inicio contaba PRODUCTOS y decía una pieza de más (58 contra 57).
+function totalArchivo() { return VISIBLES.length; }
 function porId(id) { id = Number(id); for (var i = 0; i < PRODUCTOS.length; i++) if (PRODUCTOS[i].id === id) return PRODUCTOS[i]; return null; }
 function porRef(r) { r = String(r).toUpperCase(); for (var i = 0; i < PRODUCTOS.length; i++) if (ref(PRODUCTOS[i]).toUpperCase() === r) return PRODUCTOS[i]; return null; }
 
@@ -1927,7 +1931,7 @@ function listaProductosMenu() {
   var nPec = VISIBLES.filter(function (p) { return p.impresion === 'pecho'; }).length;
   var nOf = VISIBLES.filter(enOferta).length;
   var nDest = VISIBLES.filter(function (p) { return p.destacado; }).length;
-  var l = [['Todas las camisetas', '#/c/todo', VISIBLES.length]];
+  var l = [['Todas las camisetas', '#/c/todo', totalArchivo()]];
   if (nEsp) l.push(['Estampado en espalda', '#/c/espalda', nEsp]);
   if (nPec) l.push(['Estampado en pecho', '#/c/pecho', nPec]);
   if (nDest) l.push(['Destacados', '#/c/destacados', nDest]);
@@ -1966,7 +1970,7 @@ function pintarMenus() {
   var nOf = VISIBLES.filter(enOferta).length;
   // Rediseño dic 2026: un solo mega menú «Catálogo» (series + tipo + color) y el resto como enlaces directos,
   // en el orden en que se decide una compra: qué hay → hacerla mía → cuánto cuesta → cómo llega.
-  var pieCat = '<a class="btn" href="#/c/todo">Ver todo el archivo (' + VISIBLES.length + ')</a>' +
+  var pieCat = '<a class="btn" href="#/c/todo">Ver todo el archivo (' + totalArchivo() + ')</a>' +
     '<a class="btn btn-ghost" href="#/ayuda/tallas">Guía de tallas</a><button class="btn btn-ghost" type="button" data-abrir-busca>Buscar ' + (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ K' : 'Ctrl K') + '</button>';
   var link = function (txt, href, extra) { return '<div class="nav-item' + (extra && extra.cls ? ' ' + extra.cls : '') + '"><a class="nav-top' + (extra && extra.top ? ' ' + extra.top : '') + '" href="' + href + '"' + (extra && extra.ruta ? ' data-ruta="' + extra.ruta + '"' : '') + '>' + txt + '</a></div>'; };
   var html =
@@ -1986,7 +1990,7 @@ function pintarMenus() {
     '<a class="vt-principal vt-principal-estudio" href="#/personalizado/estudio">Estudio de diseño<span>Armala vos: texto en arco, efectos y plantillas</span></a>' +
     (promo2Activa() ? '<a class="vt-rojo promo2-menu" href="#/c/todo">La segunda boxy a ' + plata(PROMO2.precio) + '<span>Llevando dos · puede ser otro diseño · ' + esc(PROMO2.fin) + '</span></a>' : '') +
     (nOf ? '<a class="vt-rojo" href="#/c/ofertas">' + (nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') + '<span>' + nOf + (nOf === 1 ? ' pieza · ' : ' piezas · ') + pctOfertas() + '</span></a>' : '') +
-    '<a href="#/c/todo">Catálogo<span>' + VISIBLES.length + ' piezas</span></a>' +
+    '<a href="#/c/todo">Catálogo<span>' + totalArchivo() + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a>' +
     '<a href="#/par">¿Cuál es tu par?<span>Girá la tragamonedas</span></a></div>';
@@ -1998,7 +2002,7 @@ function pintarMenus() {
         (c.subs.length > subsMenu(c).length ? '<li><a href="#/c/' + c.slug + '"><strong>Todas las series (' + c.subs.length + ')</strong></a></li>' : '') +
         '</ul></details>';
     }).join('') +
-    '<ul class="cajon-lista"><li><a href="#/c/todo">Todo el archivo (' + VISIBLES.length + ')</a></li></ul></details>';
+    '<ul class="cajon-lista"><li><a href="#/c/todo">Todo el archivo (' + totalArchivo() + ')</a></li></ul></details>';
   m += '<details class="acordeon"><summary>Por estampado</summary><ul class="cajon-lista">' +
     listaProductosMenu().map(function (x) { return '<li><a href="' + x[1] + '">' + esc(x[0]) + ' (' + x[2] + ')</a></li>'; }).join('') + '</ul></details>';
   if (false) {   // Drops fuera del menú (ver escritorio)
@@ -2305,7 +2309,7 @@ function pintarInicio() {
     arte = VISIBLES.filter(function (p) { return fotoArte(p); }).slice(0, 3);
     $('granMosaico').innerHTML = arte.map(function (p) { return '<img src="' + esc(fotoArte(p)) + '" alt="" loading="lazy">'; }).join('');
   }
-  $('granConteo').textContent = 'El archivo completo · ' + VISIBLES.length + ' piezas';
+  $('granConteo').textContent = 'El archivo completo · ' + totalArchivo() + ' piezas';
 
   // ----- Reseñas -----
   if (RESENAS.length) {
@@ -3656,7 +3660,7 @@ function accionesPaleta() {
   var nOf = VISIBLES.filter(enOferta).length, oscuro = document.documentElement.getAttribute('data-tema') === 'onix';
   var nB = Number(($('bolsaN') && $('bolsaN').textContent) || 0);
   var l = [
-    { t: 'Ver todo el catálogo', s: VISIBLES.length + ' piezas del archivo', href: '#/c/todo', ic: IC.todo, k: 'catalogo todo archivo camisetas ver' },
+    { t: 'Ver todo el catálogo', s: totalArchivo() + ' piezas del archivo', href: '#/c/todo', ic: IC.todo, k: 'catalogo todo archivo camisetas ver' },
     { t: 'Estudio de diseño', s: 'Armala vos: texto, efectos y plantillas', attrs: ' data-abrir-estudio', ic: IC.subir, k: 'estudio editor disenar diseñar texto arco efectos plantillas composicion sticker poster crear' },
     { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
     { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
@@ -4668,13 +4672,18 @@ function revisarBarra() {
   var caja = btn.getBoundingClientRect(), pasado = caja.bottom < 0 || caja.top > window.innerHeight;
   if (pasado && PR && PR.p) {
     $('bcNom').textContent = PR.p.nombre; $('bcPrecio').textContent = ($('prPrecio') ? $('prPrecio').textContent : '') + (PR.talla ? ' · Talla ' + PR.talla : '');
-    $('bcAgregar').textContent = PR.talla ? 'Agregar' : 'Elegir talla';
+    // Con talla elegida dice lo mismo que el botón principal de la ficha y hace lo mismo: agregar a la bolsa
+    $('bcAgregar').textContent = PR.talla ? 'Agregar a la bolsa' : 'Elegir talla';
   }
   mostrarBarra(pasado);
 }
 function vigilarBarra() { revisarBarra(); }
-window.addEventListener('scroll', function () { if (!BARRA_RAF) BARRA_RAF = requestAnimationFrame(revisarBarra); }, { passive: true });
-window.addEventListener('resize', function () { if (!BARRA_RAF) BARRA_RAF = requestAnimationFrame(revisarBarra); });
+function pedirBarra() { if (!BARRA_RAF) BARRA_RAF = requestAnimationFrame(revisarBarra); }
+window.addEventListener('scroll', pedirBarra, { passive: true });
+window.addEventListener('resize', pedirBarra);
+// La barra también se pone al día con cada toque en la ficha (talla, color, prenda, calculadora de talla), no solo al mover
+// la página: antes seguía diciendo «Elegir talla» con la talla ya marcada, hasta el siguiente scroll.
+$('vProducto').addEventListener('click', pedirBarra);
 $('bcAgregar').addEventListener('click', function () {
   if (!PR.talla) {
     var t = $('prTallas'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4918,6 +4927,6 @@ cargarBoletin();
 <script src="motion.js?v=12"></script>
 <script src="taller-mini.js?v=6" defer></script>
 <script src="mascota-salta.js?v=3" defer></script>
-<script src="vitrina.js?v=5"></script>
+<script src="vitrina.js?v=6"></script>
 </body>
 </html>

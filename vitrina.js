@@ -72,8 +72,9 @@ var YuzuVitrina = (function () {
   function historia() {
     var sec = $('secHistoria'); if (!sec || sec.__vt || typeof VISIBLES === 'undefined' || !VISIBLES.length) return;
     sec.__vt = 1;
-    // Cuenta todo el archivo, también lo oculto (se actualiza solo cuando suben o bajan diseños)
-    var n = typeof PRODUCTOS !== 'undefined' && PRODUCTOS.length ? PRODUCTOS.length : VISIBLES.length;
+    // La misma cuenta que el menú, el catálogo y el buscador (totalArchivo en index.html): lo que hoy se ve en el archivo.
+    // Antes contaba PRODUCTOS, que incluye la pieza que descansa por la rotación, y decía una de más que el catálogo.
+    var n = typeof totalArchivo === 'function' ? totalArchivo() : VISIBLES.length;
     var caps = [
       ['Elegí un diseño', n + ' diseños listos en el archivo, o subí el tuyo. Cada pieza se imprime cuando la pedís.', '<span class="vt-dato-vivo"><b>' + n + '</b> diseños en el archivo</span>'],
       ['Mirá tu talla', 'Al cambiar de talla la prenda crece y el diseño mantiene su tamaño real, igual que en la vida real.', '<span class="vt-dato-vivo" data-vt-talla>Talla <b>L</b> · 61 × 74 cm</span>'],
