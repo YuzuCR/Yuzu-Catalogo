@@ -1462,7 +1462,7 @@
 
 <script src="alias.js?v=9"></script>
 <script src="mockup.js?v=9hw"></script>
-<script src="estudio.js?v=9x"></script>
+<script src="estudio.js?v=9y"></script>
 <script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=16"></script>
 <script src="mueve3d.js?v=1"></script>
@@ -4560,7 +4560,7 @@ function pintarTeaser() { $('capTeaser').classList.remove('ver'); }
 function intentarCaptura(motivo) {
   if (!CAPTURA.activo || almacen.leer('yuzu-cap-paso') || almacen.leer('yuzu-cap-visto')) return;
   var ocupado = ['bolsa', 'pers', 'zoom', 'cajon', 'buscador'].some(function (id) { return $(id) && $(id).classList.contains('abierta'); }) ||
-    $('agregado').classList.contains('ver') || document.body.classList.contains('hero-visible') || $('capVelo').classList.contains('abierto');
+    $('agregado').classList.contains('ver') || document.body.classList.contains('hero-visible') || $('capVelo').classList.contains('abierto') || $('bolVelo').classList.contains('abierto');
   if (ocupado) { if (!intentarCaptura.reintento) intentarCaptura.reintento = setTimeout(function () { intentarCaptura.reintento = null; intentarCaptura(motivo); }, 4000); return; }
   almacen.guardar('yuzu-cap-visto', '1'); abrirCaptura();
   evento('captura_mostrada', { motivo: motivo });
@@ -4819,7 +4819,8 @@ function cargarBoletin() {
     .catch(function () {});
 }
 function mostrarBoletin() {
-  if (!BOL || CAPTURA.activo) return;
+  if (!BOL) return;
+  if (CAPTURA.activo && (almacen.leer('yuzu-cap-visto') || almacen.leer('yuzu-cap-paso') || $('capVelo').classList.contains('abierto'))) return;   // no dos ventanas seguidas
   if ($('bolsa').classList.contains('abierta') || $('cajon').classList.contains('abierta') || $('zoom').classList.contains('abierta')) return;
   $('bolEtiqueta').textContent = BOL.etiqueta || 'Lista del taller';
   $('bolTitulo').textContent = BOL.titulo || '';
@@ -4852,6 +4853,7 @@ $('bolEnviar').addEventListener('click', function () {
   enviarSuscripcion({ nombre: nombre, correo: correo, telefono: tel, boletin: BOL ? BOL.titulo || '' : '', fecha: new Date().toISOString() });
   $('bolContenido').style.display = 'none';
   $('bolGracias').classList.add('ver');
+  if (BOL && BOL.codigo && CAPTURA.activo && String(BOL.codigo).toUpperCase() === String(CAPTURA.codCorreo).toUpperCase()) { almacen.guardar('yuzu-correo', correo); aplicarCupon(CAPTURA.codCorreo, true); if (!almacen.leer('yuzu-cap-paso')) almacen.guardar('yuzu-cap-paso', 'tel'); }
   $('bolCodigo').textContent = (BOL && BOL.codigo) || 'Gracias';
   $('bolGraciasTexto').textContent = (BOL && BOL.gracias) || 'Mencioná este código cuando escribás por WhatsApp.';
   setTimeout(function () { $('bolVelo').classList.remove('abierto'); }, 4200);
