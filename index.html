@@ -644,6 +644,8 @@
   .barra-compra.ver { transform: none; }
   .barra-compra .bc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .barra-compra strong { font-family: var(--display); font-weight: 700; font-size: 15px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-compra #bcPrecio s { color: var(--tinta-2); }
+  .barra-compra #bcPrecio b { color: var(--oferta); font-weight: 700; }
   .barra-compra .btn { padding: 13px 22px; flex-shrink: 0; }
   body.en-producto .wa-flotante { display: none; }
   body.en-producto .cap-teaser { bottom: 16px; }
@@ -4706,7 +4708,8 @@ function revisarBarra() {
   // B · El botón «Agregar» no está en pantalla: quedó arriba O todavía no se llegó a él (en celular está a casi dos pantallas)
   var caja = btn.getBoundingClientRect(), pasado = caja.bottom < 0 || caja.top > window.innerHeight;
   if (pasado && PR && PR.p) {
-    $('bcNom').textContent = PR.p.nombre; $('bcPrecio').textContent = ($('prPrecio') ? $('prPrecio').textContent : '') + (PR.talla ? ' · Talla ' + PR.talla : '');
+    $('bcNom').textContent = PR.p.nombre; var bv = precioPR(false), bn = precioPR(true);
+    $('bcPrecio').innerHTML = (bv < bn ? '<s>' + plata(bn) + '</s> <b>' + plata(bv) + '</b>' : plata(bv)) + (PR.talla ? ' · Talla ' + esc(PR.talla) : '');
     // Con talla elegida dice lo mismo que el botón principal de la ficha y hace lo mismo: agregar a la bolsa
     $('bcAgregar').textContent = PR.talla ? 'Agregar a la bolsa' : 'Elegir talla';
   }
@@ -4865,6 +4868,7 @@ function cargarBoletin() {
 function mostrarBoletin() {
   if (!BOL) return;
   if (CAPTURA.activo && (almacen.leer('yuzu-cap-visto') || almacen.leer('yuzu-cap-paso') || $('capVelo').classList.contains('abierto'))) return;   // no dos ventanas seguidas
+  if (bolsa.length || (PR && PR.talla && document.body.classList.contains('en-producto'))) return;   // ya está comprando: no taparle la ficha
   if ($('bolsa').classList.contains('abierta') || $('cajon').classList.contains('abierta') || $('zoom').classList.contains('abierta')) return;
   $('bolEtiqueta').textContent = BOL.etiqueta || 'Lista del taller';
   $('bolTitulo').textContent = BOL.titulo || '';
