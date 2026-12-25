@@ -505,3 +505,10 @@ html.vt-en-inicio .vt-riel { display: flex; }
 }
 /* La historia 3D ya muestra su aviso («Cargando la camiseta en 3D…»): sin el segundo aviso del visor encima */
 .vt-hist-prenda .y3d-carga { display: none; }
+
+/* Tabla de precios: lo elegido va en verde */
+#secPrecios .vt-seg::before { background: #4cc473; box-shadow: 0 6px 16px -8px rgba(76, 196, 115, .9); }
+#secPrecios .vt-seg button[aria-pressed="true"] { color: #07170d; }
+#secPrecios .vt-plan { cursor: pointer; }
+#secPrecios .vt-plan.vt-elegida { border: 1.5px solid #4cc473; box-shadow: 0 24px 50px -30px rgba(76, 196, 115, .8); }
+#secPrecios .vt-elegida .btn { background: #4cc473; border-color: #4cc473; color: #07170d; }

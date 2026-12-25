@@ -43,6 +43,8 @@
     '.ms-chat .ms-frase{margin:0 26px 4px 0;font:800 20px/1.05 var(--display,sans-serif);text-transform:uppercase}' +
     '.ms-chat .ms-sobre{margin:0 0 8px;font:400 11px/1.35 var(--dato,monospace);letter-spacing:.04em;color:var(--tinta-2,#8f897c)}' +
     '.ms-chat .ms-x{position:absolute;top:6px;right:6px;width:30px;height:30px;font-size:18px;line-height:1;color:var(--tinta-2,#8f897c);background:none;border:0;cursor:pointer}' +
+    '.ms-chat .ms-caja{display:block;width:100%;box-sizing:border-box;resize:none;padding:8px 10px;background:transparent;color:inherit;border:1px solid var(--linea,rgba(236,231,219,.3));font:400 16px/1.3 var(--texto,sans-serif)}' +
+    '.ms-chat .ms-caja:focus{outline:none;border-color:var(--yuzu,#c3c24d)}' +
     '.ms-chat a{display:block;padding:10px 12px;margin-top:6px;border:1px solid var(--linea,rgba(236,231,219,.16));color:inherit;text-decoration:none;font:700 12px/1.2 var(--dato,monospace);letter-spacing:.06em;text-transform:uppercase}' +
     '.ms-chat a:hover,.ms-chat a:focus-visible{border-color:var(--tinta,#ece7db)}' +
     '.ms-chat a.ms-ig{border-color:var(--yuzu,#c3c24d)}' +
@@ -355,22 +357,30 @@
     if (p) c.appendChild(el('p', 'ms-sobre', (p.nombre ? p.nombre + ' · ' : '') + p.ref));
     var ig = el('a', 'ms-ig', 'Instagram'); ig.href = IG; ig.target = '_blank'; ig.rel = 'noopener';
     ig.appendChild(el('span', '', 'Te contesta Somnia, la asistente de Yuzu'));
-    var aviso = el('p', 'ms-copiado');
+    var aviso = el('p', 'ms-copiado'), w = null;
+    var caja = el('textarea', 'ms-caja'); caja.rows = 2; caja.maxLength = 500;
+    caja.placeholder = 'Escribí tu consulta…'; caja.setAttribute('aria-label', 'Tu mensaje');
+    var texto = function () { var t = caja.value.trim(); return t ? mensaje(p) + ' ' + t : mensaje(p); };
+    c.appendChild(caja);
     ig.addEventListener('click', function () {
       contar('instagram');
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mensaje(p)).then(function () { aviso.textContent = 'Te copié el mensaje: pegalo en el chat.'; }, function () {});
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto()).then(function () { aviso.textContent = 'Te copié el mensaje: pegalo en el chat.'; }, function () {});
       } catch (e) {}
     });
     c.appendChild(ig);
     var wa = window.WHATSAPP ? String(window.WHATSAPP).replace(/\D/g, '') : '';
     if (wa) {
-      var w = el('a', '', 'WhatsApp'); w.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(mensaje(p)); w.target = '_blank'; w.rel = 'noopener';
+      w = el('a', '', 'Enviar por WhatsApp'); w.target = '_blank'; w.rel = 'noopener';
+      var enlazar = function () { w.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(texto()); };
+      enlazar(); caja.addEventListener('input', enlazar);
+      caja.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (caja.value.trim()) w.click(); } });
       w.appendChild(el('span', '', 'Pedidos y personalizadas'));
       w.addEventListener('click', function () { contar('whatsapp'); });
       c.appendChild(w);
     }
     c.appendChild(aviso);
+    if (w) c.insertBefore(w, ig);
     document.body.appendChild(c);
     var W = c.offsetWidth, H = c.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
     var left = Math.max(12, Math.min(vw - W - 12, r.left + r.width / 2 - W / 2));
@@ -385,7 +395,7 @@
   document.addEventListener('click', function (e) { if (chat && !chat.contains(e.target) && !svg.contains(e.target)) cerrarChat(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarChat(); });
   window.addEventListener('hashchange', cerrarChat);
-  window.addEventListener('scroll', function () { if (chat && Math.abs((window.pageYOffset || 0) - yScroll) > 90) cerrarChat(); }, { passive: true });
+  window.addEventListener('scroll', function () { if (chat && !chat.contains(document.activeElement) && Math.abs((window.pageYOffset || 0) - yScroll) > 90) cerrarChat(); }, { passive: true });
   if (typeof window.evento === 'function') {
     var evento0 = window.evento;
     window.evento = function (n, d) {

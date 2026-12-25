@@ -862,7 +862,7 @@
     document.documentElement.setAttribute('data-tema', t === 'hueso' ? 'hueso' : 'onix');
   })();
 </script>
-<link rel="stylesheet" href="vitrina.css?v=6">
+<link rel="stylesheet" href="vitrina.css?v=7">
 <style id="vt-estudio-css">
 .vt-opcion.vt-opcion-estudio{position:relative;border-color:#c3c24d;background:linear-gradient(135deg,rgba(195,194,77,.2),rgba(195,194,77,.04) 60%)}
 .vt-opcion.vt-opcion-estudio .vt-op-nuevo{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;line-height:1;background:#c3c24d;color:#0b0b0a;padding:4px 8px;border-radius:99px}
@@ -2268,10 +2268,9 @@ function pintarInicio() {
 
 
   // ----- Destacados -----
-  var dest = SELECCION_DIA ? seleccionDelDia(12) : VISIBLES.slice(0, 12);
+  var dest = seleccionDelDia(12);
   // Si la persona llegó desde un anuncio (?ver=REF), esa camiseta va de primera
   var delAnuncio = piezaDelAnuncio(); if (delAnuncio) dest = [delAnuncio].concat(dest.filter(function (x) { return x !== delAnuncio; })).slice(0, 12);
-  if (SELECCION_DIA) { var cab = $('secDestacados').querySelector('.sec-cab'); if (cab) { cab.querySelector('.dato').textContent = 'Cambia todos los días'; cab.querySelector('h2').textContent = 'Selección de hoy'; } }
   $('carrilDest').innerHTML = dest.map(function (p, i) { return tarjeta(p, i); }).join('');
   contarCarril('carrilDest', 'contDest');
 
@@ -2366,26 +2365,31 @@ function ofertaPanelHTML(ofs) {
 }
 
 // ----- Tabla de precios del inicio: lo que cuesta cada prenda con un diseño del archivo o con el tuyo -----
-var PRECIOS_MODO = 'archivo';
+var PRECIOS_MODO = 'archivo', PRECIOS_PRENDA = 'boxy';
 function pintarPrecios() {
   var sec = $('secPrecios'); if (!sec || typeof PRENDAS === 'undefined') return;
   var boxy = prendaPorId('boxy'), propio = estiloPorId('propio');
-  var minArchivo = Math.min.apply(null, VISIBLES.map(precioNormal).filter(Boolean));
+  var deOriginales = function (p) { return p.categoria === 'Originales'; };
+  var hayOriginales = VISIBLES.some(deOriginales);
+  if (PRECIOS_MODO === 'originales' && !hayOriginales) PRECIOS_MODO = 'archivo';
+  var originales = PRECIOS_MODO === 'originales';
+  var grupo = VISIBLES.filter(function (p) { return deOriginales(p) === originales; });
+  var minArchivo = Math.min.apply(null, grupo.map(precioNormal).filter(Boolean));
   if (!isFinite(minArchivo)) minArchivo = boxy ? boxy.precio : 0;
-  var archivo = PRECIOS_MODO === 'archivo';
+  var archivo = PRECIOS_MODO !== 'propio';
   var orden = ['boxy', 'sinmangas', 'mangalarga', 'hoodie'];
   var planes = orden.map(prendaPorId).filter(Boolean).map(function (pr) {
     var precio = archivo ? minArchivo - (boxy ? boxy.precio : 0) + pr.precio : pr.precio + (propio ? propio.precio : 0);
-    var top = pr.id === 'boxy';
+    var top = pr.id === 'boxy', elegida = pr.id === PRECIOS_PRENDA, destino = originales ? '#/c/originales' : '#/c/todo';
     var rasgos = [pr.texto];
     if (pr.material && !/confirmar/i.test(pr.material)) rasgos.push(pr.material.replace(/\s*\(.*\)$/, ''));
     if (pr.gramaje && !/confirmar/i.test(pr.gramaje)) rasgos.push(pr.gramaje + ' de tela');
     rasgos.push('Tallas ' + pr.tallas[0] + ' a ' + pr.tallas[pr.tallas.length - 1]);
     rasgos.push(pr.estampado);
     var cta = archivo
-      ? (top ? '<a class="btn" href="#/c/todo">Elegir un diseño</a>' : '<a class="btn btn-hueco" href="#/c/todo">Elegir un diseño</a>')
-      : '<button class="btn' + (top ? '' : ' btn-hueco') + '" type="button" data-abrir-pers="propio">Subir mi diseño</button>';
-    return '<article class="vt-plan' + (top ? ' vt-top' : '') + '">' + (top ? '<span class="vt-plan-sello">La más pedida</span>' : '') +
+      ? '<a class="btn' + (elegida ? '' : ' btn-hueco') + '" href="' + destino + '">Elegir un diseño</a>'
+      : '<button class="btn' + (elegida ? '' : ' btn-hueco') + '" type="button" data-abrir-pers="propio">Subir mi diseño</button>';
+    return '<article class="vt-plan' + (elegida ? ' vt-elegida' : '') + '" data-plan="' + pr.id + '">' + (top ? '<span class="vt-plan-sello">La más pedida</span>' : '') +
       '<div><h3>' + esc(pr.nombre) + '</h3></div>' +
       '<div class="vt-plan-precio"><small>' + (archivo ? 'Desde' : 'Con tu diseño') + '</small>' + plata(precio) + '</div>' +
       '<ul>' + rasgos.filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + cta + '</article>';
@@ -2393,13 +2397,22 @@ function pintarPrecios() {
   var nota = archivo
     ? 'Envío incluido a todo Costa Rica. Algunos diseños del archivo tienen precio propio; el de cada pieza está en su página.'
     : 'Precio con tu imagen lista para imprimir. Si querés que yo la diseñe, desde ' + plata(precioDisenoMinimo()) + ' más. Uniformes: mínimo ' + MINIMO_UNIFORMES + ' piezas, <a href="#/personalizado/uniformes">cotizá acá</a>.';
+  var modos = [['archivo', 'Anime']].concat(hayOriginales ? [['originales', 'Originales']] : [], [['propio', 'Tu diseño']]);
   sec.innerHTML = '<div class="vt-precios-cab"><div><span class="dato">Envío incluido</span><h2>Precios claros</h2><p>Elegí cómo la querés y mirá cuánto cuesta en cada prenda, sin sorpresas al final.</p></div>' +
-    '<div class="vt-seg" role="group" aria-label="Tipo de diseño" style="--n:2;--i:' + (archivo ? 0 : 1) + '">' +
-    '<button type="button" data-precios="archivo" aria-pressed="' + archivo + '">Diseño del archivo</button>' +
-    '<button type="button" data-precios="propio" aria-pressed="' + !archivo + '">Tu diseño</button></div></div>' +
+    '<div class="vt-seg" role="group" aria-label="Tipo de diseño" style="--n:' + modos.length + ';--i:' + modos.map(function (m) { return m[0]; }).indexOf(PRECIOS_MODO) + '">' +
+    modos.map(function (m) { return '<button type="button" data-precios="' + m[0] + '" aria-pressed="' + (m[0] === PRECIOS_MODO) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="vt-planes">' + planes + '</div><p class="vt-precios-nota">' + nota + '</p>';
 }
 document.addEventListener('click', function (e) {
+  var plan = e.target.closest('[data-plan]');
+  if (plan) {
+    PRECIOS_PRENDA = plan.getAttribute('data-plan');
+    Array.prototype.forEach.call(plan.parentNode.children, function (x) {
+      var si = x === plan, cta = x.querySelector('.btn');
+      x.classList.toggle('vt-elegida', si); if (cta) cta.classList.toggle('btn-hueco', !si);
+    });
+    return;
+  }
   var b = e.target.closest('[data-precios]'); if (!b) return;
   PRECIOS_MODO = b.getAttribute('data-precios'); pintarPrecios();
   var nb = $('secPrecios').querySelector('[data-precios="' + PRECIOS_MODO + '"]'); if (nb) nb.focus();
@@ -4937,7 +4950,7 @@ cargarBoletin();
 </script>
 <script src="motion.js?v=12"></script>
 <script src="taller-mini.js?v=6" defer></script>
-<script src="mascota-salta.js?v=3" defer></script>
+<script src="mascota-salta.js?v=4" defer></script>
 <script src="vitrina.js?v=6"></script>
 </body>
 </html>
