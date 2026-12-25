@@ -35,7 +35,9 @@
     '.tg-tot strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(34px,4.6vw,56px);line-height:.95;text-transform:uppercase}' +
     '.tg-tot span{display:block;margin-top:6px;color:var(--tinta-2)}' +
     '.tg-acc{display:flex;flex-wrap:wrap;gap:10px}' +
-    '.tg-acc .btn{flex:1 1 180px}' +
+    '.tg-acc .btn{flex:1 1 180px}.tg-acc .tg-add{flex-basis:100%}' +
+    '.tg-talla{width:100%;min-height:44px;margin-top:10px;padding:0 10px;border-radius:12px;border:1.5px solid var(--linea);background:var(--papel);color:var(--tinta);font-size:16px}' +
+    '.tg-talla.falta{border-color:var(--oferta)}.tg-aviso{flex-basis:100%;min-height:1.2em;margin:0;font-size:13px;color:var(--oferta)}' +
     '.tg-son{align-self:flex-start;min-height:40px;padding:0 4px;border:0;background:none;color:var(--tinta-2);font-family:var(--dato);font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:underline;text-underline-offset:4px}' +
     '.tg-pista{margin-top:10px;font-size:13px;color:var(--tinta-2);text-align:center}' +
     '.tg-pop{animation:tgPop .28s cubic-bezier(.33,1,.68,1)}@keyframes tgPop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}' +
@@ -83,8 +85,24 @@
     var res = el('div', 'tg-res'); res.setAttribute('aria-live', 'polite');
     var par = el('div', 'tg-par'), pz = [el('div', 'tg-pz'), el('div', 'tg-pz')];
     pz.forEach(function (d) { d.appendChild(el('span', 'dato')); d.appendChild(el('strong')); d.appendChild(el('span', 'tg-pr')); par.appendChild(d); });
+    var tallas = !cfg.agregar ? [] : pz.map(function (d, k) {
+      var s = el('select', 'tg-talla'); s.setAttribute('aria-label', 'Talla de la ' + (k ? 'segunda' : 'primera'));
+      [''].concat(cfg.tallas).forEach(function (t) { var o = el('option', '', t ? 'Talla ' + t : 'Elegí talla'); o.value = t; s.appendChild(o); });
+      s.addEventListener('change', function () { s.classList.remove('falta'); aviso.textContent = ''; pintarPar(); });
+      d.appendChild(s); return s;
+    });
     var tot = el('div', 'tg-tot'); tot.appendChild(el('strong')); tot.appendChild(el('span'));
-    var acc = el('div', 'tg-acc'), ver = [el('a', 'btn', 'Ver la primera'), el('a', 'btn btn-hueco', 'Ver la segunda')];
+    var acc = el('div', 'tg-acc'), ver = [el('a', cfg.agregar ? 'btn btn-hueco' : 'btn', 'Ver la primera'), el('a', 'btn btn-hueco', 'Ver la segunda')];
+    var add = el('button', 'btn tg-add', 'Agregar las dos a la bolsa'), aviso = el('p', 'tg-aviso'); add.type = 'button'; aviso.setAttribute('role', 'alert');
+    if (cfg.agregar) {
+      acc.appendChild(add); acc.appendChild(aviso);
+      add.addEventListener('click', function () {
+        if (girando) return;
+        var faltan = tallas.filter(function (s) { s.classList.toggle('falta', !s.value); return !s.value; });
+        if (faltan.length) { aviso.textContent = 'Elegí la talla de cada una.'; faltan[0].focus(); return; }
+        cfg.agregar(lista[idx(R[0].pos)], lista[idx(R[1].pos)], tallas[0].value, tallas[1].value);
+      });
+    }
     ver.forEach(function (a) { acc.appendChild(a); });
     var son = el('button', 'tg-son'); son.type = 'button';
     res.appendChild(par); res.appendChild(tot); res.appendChild(acc); res.appendChild(son);
@@ -104,9 +122,9 @@
     function pintarSonido() { son.textContent = sonido ? 'Sonido: prendido' : 'Sonido: apagado'; son.setAttribute('aria-pressed', sonido ? 'true' : 'false'); }
     function pintarPar() {
       var a = lista[idx(R[0].pos)], b = lista[idx(R[1].pos)];
-      var c = cfg.costoPar(a, b), promo = cfg.promo();
+      var c = cfg.costoPar(a, b, tallas[0] && tallas[0].value, tallas[1] && tallas[1].value), promo = cfg.promo();
       [a, b].forEach(function (p, k) {
-        var d = pz[k], ps = cfg.precio(p), rebajada = c.segunda === k && c.rebaja > 0;
+        var d = pz[k], ps = cfg.precio(p, tallas[k] && tallas[k].value), rebajada = c.segunda === k && c.rebaja > 0;
         d.className = 'tg-pz' + (rebajada ? ' rebaja' : '');
         d.children[0].textContent = k ? 'Otra para vos' : 'Una para regalar';
         d.children[1].textContent = p.nombre;
@@ -119,7 +137,8 @@
       });
       tot.children[0].textContent = 'Las dos: ' + cfg.plata(c.total);
       tot.children[1].textContent = promo && c.ahorro > 0 ? 'Ahorrás ' + cfg.plata(c.ahorro) + ' · la segunda boxy a ' + cfg.plata(promo.precio) + ' · ' + promo.fin
-        : promo ? 'La segunda boxy a ' + cfg.plata(promo.precio) + ' · ' + promo.fin : 'Boxy · hecho a pedido · envío incluido';
+        : promo ? 'La segunda boxy a ' + cfg.plata(promo.precio) + ' · ' + promo.fin
+        : c.ahorro > 0 ? 'Ahorrás ' + cfg.plata(c.ahorro) + ' · ' + c.pct + ' % llevando las dos · envío incluido' : c.pct ? 'Ya van en oferta: el ' + c.pct + ' % no se suma · envío incluido' : 'Boxy · hecho a pedido · envío incluido';
     }
 
     // Arranca con un par al azar, ya quieto
@@ -131,6 +150,7 @@
     function actualizarFijar() {
       R.forEach(function (r) { r.fij.setAttribute('aria-pressed', r.fijo ? 'true' : 'false'); r.fij.textContent = r.fijo ? 'Fijada' : 'Fijar'; r.fij.disabled = girando; });
       gir.disabled = girando || (R[0].fijo && R[1].fijo);
+      add.disabled = girando;
       gir.textContent = R[0].fijo && R[1].fijo ? 'Soltá una para girar' : girando ? 'Girando…' : 'Girar';
     }
     R.forEach(function (r) { r.fij.addEventListener('click', function () { if (girando) return; r.fijo = !r.fijo; actualizarFijar(); }); });

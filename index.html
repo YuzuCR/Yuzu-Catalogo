@@ -1466,7 +1466,7 @@
 <script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=16"></script>
 <script src="mueve3d.js?v=1"></script>
-<script src="tragamonedas.js?v=1"></script>
+<script src="tragamonedas.js?v=2"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -2216,21 +2216,32 @@ function fechaHasta(p) {
   return d.toLocaleDateString('es-CR', { weekday: 'long', timeZone: z }) + ' ' + d.toLocaleDateString('es-CR', { day: 'numeric', timeZone: z }) + ' de ' + d.toLocaleDateString('es-CR', { month: 'long', timeZone: z });
 }
 // «¿Cuál es tu par?»: dos rodillos con el catálogo visible. Los precios salen de totalDe/repartoPromo2, lo mismo que cobra la bolsa.
-function costoPar(a, b) {
-  var linea = function (p) { return { prenda: '', prendaId: 'boxy', talla: '', precio: precioVigente(p), cant: 1, manifiesto: esManifiesto(p) }; };
-  var items = [linea(a), linea(b)], r = repartoPromo2(items), ahorro = ahorroPromo2(items);
-  return { total: totalDe(items), ahorro: ahorro, rebaja: ahorro, segunda: r[0] ? 0 : 1 };
+function costoPar(a, b, ta, tb) {
+  var linea = function (p, t) { var x = TALLA_EXTRA[t] || 0; return { prenda: '', prendaId: 'boxy', talla: t || '', precio: precioVigente(p) + x, normal: precioNormal(p) + x, cant: 1, manifiesto: esManifiesto(p) }; };
+  var items = [linea(a, ta), linea(b, tb)], r = repartoPromo2(items), ahorro = ahorroPromo2(items);
+  if (promo2Activa()) return { total: totalDe(items), ahorro: ahorro, rebaja: ahorro, segunda: r[0] ? 0 : 1 };
+  var par = buscarCupon(CUPON_PAR), pct = par ? par.pct : 0, tengo = cupon && buscarCupon(cupon.codigo);
+  if (tengo && !esCaza(cupon) && cupon.pct > pct) pct = cupon.pct;
+  var d = Math.round(items.reduce(function (s, i) { return s + (enRebaja(i) || i.manifiesto ? 0 : i.precio * pct / 100); }, 0) / 100) * 100;
+  return { total: totalDe(items) - d, ahorro: d, rebaja: 0, segunda: 1, pct: pct };
+}
+// Las dos directo a la bolsa, con el 10 % del par (si ya hay un descuento mayor, se queda ese)
+function agregarPar(a, b, ta, tb) {
+  [[a, ta], [b, tb]].forEach(function (x) { agregar(x[0], x[1], x[0].portada || (x[0].colores || [])[0] || 'Negro', 1); });
+  if (!promo2Activa() && !(cupon && buscarCupon(cupon.codigo) && (esCaza(cupon) || cupon.pct > 10))) aplicarCupon(CUPON_PAR, true);
+  abrirBolsa();
 }
 function pintarTraga() {
   var sec = $('secTraga'); if (!sec || !window.YuzuTraga) return;
   var ok = YuzuTraga.montar($('traga'), {
     lista: VISIBLES.filter(function (p) { return !esManifiesto(p); }),
-    foto: fotoBase, precio: precioVigente, plata: plata, costoPar: costoPar,
+    foto: fotoBase, precio: function (p, t) { return precioVigente(p) + (TALLA_EXTRA[t] || 0); }, plata: plata, costoPar: costoPar,
     href: function (p) { return '#/p/' + ref(p); },
+    tallas: prendaPorId('boxy').tallas, agregar: agregarPar,
     promo: function () { return promo2Activa() ? { precio: PROMO2.precio, fin: PROMO2.fin } : null; },
     evento: function (a, b) { evento('tragamonedas', { ref: ref(a) + '+' + ref(b) }); }
   });
-  $('tragaDato').textContent = promo2Activa() ? textoPromo2() : 'Una para regalar, otra para vos';
+  $('tragaDato').textContent = promo2Activa() ? textoPromo2() : 'Llevando las dos, 10 % menos';
   sec.classList.toggle('oculto', !ok);
 }
 function pintarInicio() {
@@ -4537,8 +4548,10 @@ function promo2AgregadoHTML(item) {
 }
 // Ofertas y cupones no se suman (decisión de Andre, 9 dic): el cupón no toca una pieza que ya está rebajada.
 function enRebaja(i) { return !!(i && i.normal && i.precio < i.normal); }
+var CUPON_PAR = 'PAR10';   // «¿Cuál es tu par?»: solo vale llevando dos boxy
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
+  if (cupon.codigo === CUPON_PAR && unidadesBoxy(items) < 2) return 0;
   if (esCaza(cupon)) { var uc = unidadCaza(items); return uc ? Math.round(uc.d / 100) * 100 : 0; }
   // El % completo solo en la boxy; en las demás prendas, como máximo CAPTURA.pctOtras (Admin → Precios → Descuentos)
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);

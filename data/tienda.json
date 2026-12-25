@@ -344,6 +344,13 @@
     "formspree": "https://formspree.io/f/xkjreyby",
     "pctHoodie": 10
   },
+  "cupones": [
+    {
+      "codigo": "PAR10",
+      "pct": 10,
+      "activo": true
+    }
+  ],
   "ofertaDia": {
     "activo": true,
     "piezas": 1,
