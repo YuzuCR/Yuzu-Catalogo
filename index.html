@@ -1338,7 +1338,7 @@
         <span class="dato">Lista del taller</span>
         <div class="cap-grande" id="capPct1">10% OFF</div>
         <h3 style="margin-top:4px">En tu primer pedido</h3>
-        <p class="bol-texto" id="capTxt1">Dejá tu correo y el descuento se aplica solo en tu bolsa. En hoodies, 12%.</p>
+        <p class="bol-texto" id="capTxt1">Dejá tu correo y el descuento se aplica solo en tu bolsa.</p>
         <form id="capForm1"><input type="email" id="capCorreo" placeholder="Correo electrónico" autocomplete="email" required><button class="btn" type="submit" id="capBtn1">Quiero mi descuento</button></form>
         <p class="dato bol-legal">Solo descuentos, sin nombre. Podés salirte cuando querás. <a href="#/ayuda/privacidad">Privacidad</a></p>
       </div>
@@ -1475,7 +1475,7 @@ var WHATSAPP = '50661984904';
 var PRECIO_BASE = 18900;
 var POR_PAGINA = 24;
 var TALLAS = ['S', 'M', 'L', 'XL', '2XL'];
-var TALLA_EXTRA = {};                      // recargo por talla (vacío: ya incluido en el precio)
+var TALLA_EXTRA = { '2XL': 1100 };         // recargo de la boxy 2XL (la prenda cuesta ₡1.100 más); se suma después de rebajas y del piso
 var TALLA_SOLO = { '2XL': ['Negro'] };     // tallas que solo vienen en ciertos colores
 var MEDIDAS = { S: [51, 66], M: [56, 71], L: [61, 74], XL: [66, 76] };
 var MANIFIESTO = { categoria: 'Manifiesto', monto: 5555, destino: 'ECPAT International' };
@@ -3756,7 +3756,7 @@ function estiloPorId(id) { for (var i = 0; i < ESTILOS.length; i++) if (ESTILOS[
 function precioDisenoMinimo() { return Math.min.apply(null, ESTILOS.filter(function (e) { return e.id !== 'uniformes' && e.id !== 'propio'; }).map(function (e) { return e.precio; })); }
 
 var PRENDAS = [
-  { id: 'boxy', nombre: 'Boxy oversize', texto: 'Camiseta oversize, cuello redondo', precio: 18900,
+  { id: 'boxy', nombre: 'Boxy oversize', texto: 'Camiseta oversize, cuello redondo', precio: 18900, extra: TALLA_EXTRA,
     material: '100% algodón jersey', gramaje: '190 g', estampado: 'Espalda grande + pecho pequeño',
     colores: COLORES, tallas: ['S', 'M', 'L', 'XL', '2XL'], solo: { '2XL': ['Negro'] },
     medidas: { S: [51, 66], M: [56, 71], L: [61, 74], XL: [66, 76] } },
@@ -4412,7 +4412,7 @@ setInterval(pintarCorte, 60000);
    DESCUENTOS: captura por correo/teléfono + código en la bolsa
    ===================================================================== */
 // Tope de 10 % (decisión de Andre, 17 dic): dejar el WhatsApp ya no sube el descuento. VIP15 sigue vivo para quien lo tiene guardado, pero la tienda ya no lo entrega.
-var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 10, codTel: 'VIP15', formspree: '', pctHoodie: 12 };
+var CAPTURA = { activo: true, boton: '10% OFF', pctCorreo: 10, codCorreo: 'BIENVENIDA10', pctTel: 10, codTel: 'VIP15', formspree: '', pctHoodie: 10 };
 var CUPONES_EXTRA = [];
 var cupon = null;
 try { cupon = JSON.parse(almacen.leer('yuzu-cupon') || 'null'); } catch (e) { cupon = null; }
@@ -4580,7 +4580,7 @@ function enviarFormspree(datos) {
 function iniciarCaptura() {
   $('capTeaserTxt').textContent = CAPTURA.boton || (CAPTURA.pctCorreo + '% OFF');
   $('capPct1').textContent = CAPTURA.pctCorreo + '% OFF';
-  $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() ? ' En hoodies, ' + pctHoodie() + '%.' : '') + ' No se suma a las piezas en oferta.';
+  $('capTxt1').textContent = 'Dejá tu correo y el descuento se aplica solo en tu bolsa.' + (pctHoodie() && pctHoodie() !== +CAPTURA.pctCorreo ? ' En hoodies, ' + pctHoodie() + '%.' : '') + ' No se suma a las piezas en oferta.';
   // Paso 2: si el % por teléfono es mayor que el del correo, se ofrece como subida. Si no, el WhatsApp se pide solo
   // para avisar de colecciones nuevas (lo mismo que dice Privacidad) y el descuento del correo queda como está.
   var sube = telSube();

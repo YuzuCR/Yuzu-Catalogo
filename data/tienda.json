@@ -63,7 +63,7 @@
       "brutalista": 5800,
       "otro": 5800,
       "uniformes": 6500,
-      "propio": 5800
+      "propio": 3800
     }
   },
   "mockup": {
@@ -342,7 +342,7 @@
     "pctTel": 10,
     "codTel": "VIP15",
     "formspree": "https://formspree.io/f/xkjreyby",
-    "pctHoodie": 12
+    "pctHoodie": 10
   },
   "ofertaDia": {
     "activo": true,

@@ -805,7 +805,7 @@
         <div style="flex:1"><label>Código por teléfono</label><input type="text" id="capCodTel"></div>
       </div>
       <div class="row">
-        <div style="flex:1"><label>% en hoodies <span class="mini">(con el código de correo o de WhatsApp)</span></label><input type="text" inputmode="numeric" id="capPctHoodie" placeholder="12"></div>
+        <div style="flex:1"><label>% en hoodies <span class="mini">(con el código de correo o de WhatsApp)</span></label><input type="text" inputmode="numeric" id="capPctHoodie" placeholder="10"></div>
         <div style="flex:1"><label>% máximo en sin mangas y manga larga <span class="mini">(el % completo va solo en la boxy)</span></label><input type="text" inputmode="numeric" id="capPctOtras" placeholder="10"></div>
       </div>
       <label>Formspree (adonde llegan correos y teléfonos)</label>
@@ -4692,7 +4692,7 @@ function renderDescuentos() {
   var c = Object.assign({}, CAP_BASE, TIENDA.captura || {});
   if (!TIENDA.captura && TIENDA._formspreeBol) c.formspree = TIENDA._formspreeBol;
   $('capActivo').checked = !!c.activo; $('capBoton').value = c.boton; $('capPctCorreo').value = c.pctCorreo; $('capCodCorreo').value = c.codCorreo;
-  $('capPctTel').value = c.pctTel; $('capCodTel').value = c.codTel; $('capFormspree').value = c.formspree || ''; $('capPctOtras').value = c.pctOtras === undefined ? 10 : c.pctOtras; $('capPctHoodie').value = c.pctHoodie === undefined ? 12 : c.pctHoodie;
+  $('capPctTel').value = c.pctTel; $('capCodTel').value = c.codTel; $('capFormspree').value = c.formspree || ''; $('capPctOtras').value = c.pctOtras === undefined ? 10 : c.pctOtras; $('capPctHoodie').value = c.pctHoodie === undefined ? 10 : c.pctHoodie;
   renderCupones();
 }
 function renderCupones() {
@@ -4736,7 +4736,7 @@ $('btnGuardarDesc').addEventListener('click', function () {
     pctTel: n('capPctTel', 15), codTel: ($('capCodTel').value.trim() || CAP_BASE.codTel).toUpperCase(),
     formspree: $('capFormspree').value.trim(),
     pctOtras: $('capPctOtras').value.trim() === '' ? 10 : Math.max(0, Math.min(100, Number($('capPctOtras').value) || 0)),
-    pctHoodie: $('capPctHoodie').value.trim() === '' ? 12 : Math.max(0, Math.min(100, Number($('capPctHoodie').value) || 0))
+    pctHoodie: $('capPctHoodie').value.trim() === '' ? 10 : Math.max(0, Math.min(100, Number($('capPctHoodie').value) || 0))
   };
   statusDe('statusDesc', 'loading', 'Guardando...');
   guardarJSON('data/tienda.json', TIENDA, 'Descuentos').then(function () {
