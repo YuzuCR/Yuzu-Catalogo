@@ -407,6 +407,7 @@
   .confianza { list-style: none; display: grid; gap: 10px; padding: 16px 0; border-top: 1px solid var(--linea-fina); border-bottom: 1px solid var(--linea-fina); margin-bottom: 18px; }
   .confianza li { display: flex; align-items: center; gap: 12px; font-size: 13px; }
   .confianza svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; color: var(--yuzu); }
+.confianza a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   .compartir { display: inline-flex; align-items: center; gap: 7px; font-family: var(--dato); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); border-bottom: 1px solid var(--linea); padding-bottom: 3px; margin-bottom: 22px; transition: color .3s, border-color .3s; }
   .compartir:hover { color: var(--tinta); border-color: var(--tinta); }
   .ficha-manifiesto { border: 1px solid var(--linea); padding: 15px; margin-bottom: 22px; }
@@ -2499,7 +2500,7 @@ function resolverColeccion(a, b) {
       r.sub = sub;
       r.titulo = nombreColeccion(sub.nombre);
       r.tituloHTML = nombreColeccion(sub.nombre, true);
-      r.desc = (NOMBRES[sub.nombre] && NOMBRES[sub.nombre].frase) || ('La serie ' + sub.nombre);
+      r.desc = (NOMBRES[sub.nombre] && NOMBRES[sub.nombre].frase) || (cat.nombre === 'Originales' ? (sub.nombre === 'Sueltos' ? 'Piezas sueltas, fuera de colección' : 'Colección original de Yuzu') : 'La serie ' + sub.nombre);
       r.cita = NOMBRES[sub.nombre] && NOMBRES[sub.nombre].cita;
       r.lista = r.lista.filter(function (p) { return p.subcategoria === sub.nombre; });
       r.migas.push([tituloDe(sub.nombre), hrefSub(sub)]);
@@ -2822,7 +2823,7 @@ function mostrarProducto(r) {
         '<ul class="confianza">' +
           '<li>' + svg('chat') + esc(PAGO.corto) + '</li>' +
           '<li>' + svg('envio') + 'Envío incluido · se produce el miércoles y llega en una semana</li>' +
-          '<li>' + svg('calendario') + esc(PAGO.cambios) + ' <a href="#/ayuda/pagos">Pagos y cambios</a></li>' +
+          '<li>' + svg('calendario') + '<span>' + esc(PAGO.cambios) + ' <a href="#/ayuda/pagos">Pagos y cambios</a></span></li>' +
           (RESENAS.length ? '<li>★ ' + RESENAS.length + (RESENAS.length === 1 ? ' reseña real' : ' reseñas reales') + ' de clientes</li>' : '') +
         '</ul>' +
         (hayOpcionesFicha() ? '<div class="mi-mockup oculto" id="prMiMockup"><strong>Tu versión es distinta a la del catálogo.</strong> Descargá tu mockup (o compartilo desde el celular) y mandámelo en el chat junto con el pedido, así veo exactamente lo que elegiste.<br><button class="btn btn-hueco" id="prCompartirMockup" type="button">' + ((navigator.canShare && navigator.share) ? 'Compartir mi mockup' : 'Descargar mi mockup') + '</button><p class="dato nota-mini" id="prMiMockupEstado"></p></div>' : '') +
