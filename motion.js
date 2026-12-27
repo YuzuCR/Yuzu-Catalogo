@@ -326,7 +326,7 @@ var YuzuMotion = (function () {
       e.preventDefault(); e.stopPropagation();
       if (!tres) { abrir360(); return; }
       if (typeof evento === 'function') evento('ver_3d', { item_id: String(PR.p.id), origen: 'ficha' });
-      YuzuPrenda3D.abrir({ prenda: PR.prenda || 'boxy', color: PR.color, versiones: PR.vs, iVersion: PR.version || 0, ajuste: PR.p.ajuste, opc: PR.opc }, { titulo: PR.p.nombre, talla: PR.talla || 'L', vista: 'espalda' });
+      YuzuPrenda3D.abrir({ prenda: PR.prenda || 'boxy', color: PR.color, versiones: PR.vs, iVersion: PR.version || 0, ajuste: PR.p.ajuste, opc: PR.opc }, { titulo: PR.p.nombre, talla: PR.talla || 'L', vista: 'espalda', consulta: function () { if (window.yuzuConsultarFicha) yuzuConsultarFicha('raro', 'En el 3D'); } });
     });
     g.appendChild(b);
     if (tres && window.YuzuMueve3D) { var mv = document.createElement('button'); mv.type = 'button'; mv.className = 'mv-360-btn mv-mover'; mv.innerHTML = '✥ Mover'; mv.setAttribute('aria-label', 'Mover el diseño en 3D'); mv.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); abrirMover3d(); }); g.appendChild(mv); }

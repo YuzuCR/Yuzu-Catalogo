@@ -237,7 +237,7 @@ var YuzuPrenda3D = (function () {
     '.y3d-sombra{position:absolute;left:50%;bottom:4%;width:56%;height:7%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.38),transparent 70%);filter:blur(4px);pointer-events:none}' +
     '.y3d-carga{position:absolute;inset:0;display:grid;place-items:center;font:12px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.6;pointer-events:none}' +
     '.y3d-modal{position:fixed;inset:0;z-index:9500;background:radial-gradient(ellipse at 50% 42%,#2b2822,#0b0a09 72%);color:#f2f0eb;display:flex;flex-direction:column;opacity:0;transition:opacity .3s}.y3d-modal.on{opacity:1}' +
-    '.y3d-modal .y3d{flex:1;touch-action:none}.y3d-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px}.y3d-cab b{font:600 15px/1.2 system-ui,sans-serif}.y3d-x{width:40px;height:40px;border:1px solid rgba(255,255,255,.25);background:none;color:inherit;font-size:18px;cursor:pointer}' +
+    '.y3d-modal .y3d{flex:1;touch-action:none}.y3d-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px}.y3d-cab b{font:600 15px/1.2 system-ui,sans-serif}.y3d-x{width:40px;height:40px;border:1px solid rgba(255,255,255,.25);background:none;color:inherit;font-size:18px;cursor:pointer}.y3d-raro{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 8px;border-radius:30px;border:1px solid rgba(255,255,255,.22);background:rgba(10,10,9,.6);color:inherit;font:600 10px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s}.y3d-raro i{width:18px;height:18px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#c3c24d;color:#0b0b0a;font:700 11px/1 ui-monospace,monospace;font-style:normal;letter-spacing:0}.y3d-raro:hover{background:#c3c24d;color:#0b0b0a}.y3d-raro:hover i{background:#0b0b0a;color:#c3c24d}@media(max-width:520px){.y3d-raro .mas{display:none}}' +
     '.y3d-pie{padding:12px 18px 20px;display:flex;flex-direction:column;gap:10px;align-items:center}.y3d-tallas{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.y3d-tallas button{min-width:46px;padding:9px 0;border:1px solid rgba(255,255,255,.28);background:none;color:inherit;font:12px ui-monospace,monospace;cursor:pointer;transition:background .2s,color .2s}.y3d-tallas button.on{background:#c3c24d;border-color:#c3c24d;color:#111}' +
     '.y3d-dato{font:11px/1.5 ui-monospace,monospace;letter-spacing:.06em;opacity:.75;text-align:center}.y3d-vistas{display:flex;gap:6px}.y3d-vistas button{padding:7px 12px;border:1px solid rgba(255,255,255,.2);background:none;color:inherit;font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;cursor:pointer}';
   function estilos() { if (document.getElementById('y3d-css')) return; var s = document.createElement('style'); s.id = 'y3d-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -455,7 +455,7 @@ var YuzuPrenda3D = (function () {
   function abrir(cfg, op) {
     op = op || {}; estilos();
     var ov = document.createElement('div'); ov.className = 'y3d-modal';
-    ov.innerHTML = '<div class="y3d-cab"><b>' + (op.titulo ? String(op.titulo).replace(/</g, '&lt;') : 'Tu prenda en 3D') + '</b><button class="y3d-x" aria-label="Cerrar">✕</button></div><div class="y3d-lugar" style="flex:1;display:flex"></div>' +
+    ov.innerHTML = '<div class="y3d-cab"><b>' + (op.titulo ? String(op.titulo).replace(/</g, '&lt;') : 'Tu prenda en 3D') + '</b>' + (op.consulta ? '<button type="button" class="y3d-raro"><i aria-hidden="true">?</i>¿Se ve raro?<span class="mas">&nbsp;Consultá</span></button>' : '') + '<button class="y3d-x" aria-label="Cerrar">✕</button></div><div class="y3d-lugar" style="flex:1;display:flex"></div>' +
       '<div class="y3d-pie"><div class="y3d-vistas"><button data-v="frente">Frente</button><button data-v="espalda">Espalda</button></div><div class="y3d-tallas"></div><div class="y3d-dato"></div><div class="y3d-dato" style="opacity:.5">Arrastrá para girar · rueda para acercar</div></div>';
     document.body.appendChild(ov); requestAnimationFrame(function () { ov.classList.add('on'); });
     var visor = null, vivo = true;
@@ -463,6 +463,7 @@ var YuzuPrenda3D = (function () {
     function tecla(e) { if (e.key === 'Escape') cerrar(); }
     document.addEventListener('keydown', tecla);
     ov.querySelector('.y3d-x').onclick = cerrar;
+    var raro = ov.querySelector('.y3d-raro'); if (raro) raro.onclick = function () { op.consulta(); };   // «¿Se ve raro? Consultá» (solo la tienda lo pide)
     function dato() {
       if (!visor) return;
       var m = visor.medida(), d = visor.diseno().filter(function (x) { return x.pz === 'espalda' || x.pz === 'pechoGrande'; })[0] || visor.diseno()[0];
