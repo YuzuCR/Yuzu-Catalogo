@@ -483,7 +483,7 @@
   <div class="nav-in">
     <a class="pill marca" href="#inicio" aria-label="Arley Andre, inicio">
       <span class="av" aria-hidden="true">AA</span>
-      <span class="mn">Arley Andre<small>Estudio</small></span>
+      <span class="mn">Arley Andre<small>Portfolio</small></span>
     </a>
     <nav class="pill nav-links" aria-label="Secciones">
       <a href="#servicios" data-sec="servicios">Servicios</a>
@@ -765,7 +765,7 @@
     var texto = tipo === 'proyecto' ? 'Trabajando en un proyecto' : tipo === 'definido' ? (f ? 'Contratado hasta el ' + f : 'Contratado por tiempo definido') : tipo === 'indefinido' ? 'Contratado por tiempo indefinido' : 'Disponible para proyectos y tiempo completo';
     return { tipo: tipo, texto: texto, nota: vencido ? '' : String(e.nota || '').trim().slice(0, 60) };
   }
-  function htmlCima(d, wa, cv) {
+  function htmlCima(d, wa, cv, cv2) {
     var tt = partirTitulo(d.titulo);
     var est = estadoDisp(d);
     var h = '<section class="cima"><div class="w cima-g"><div>';
@@ -777,7 +777,8 @@
     if (d.descripcion) h += '<p class="lead">' + esc(d.descripcion) + '</p>';
     h += '<div class="acc"><a class="btn p baja" href="#trabajo">Ver el trabajo <span class="o">' + I.abajo + '</span></a>';
     if (wa) h += '<a class="btn" href="' + esc(wa) + '"' + externo(wa) + '>Escribime <span class="o">' + I.ne + '</span></a>';
-    if (cv) h += '<a class="btn" href="' + esc(cv) + '" target="_blank" rel="noopener">CV en PDF <span class="o">' + I.abajo + '</span></a>';
+    if (cv) h += '<a class="btn" href="' + esc(cv) + '" target="_blank" rel="noopener">' + (cv2 ? 'CV visual' : 'CV en PDF') + ' <span class="o">' + I.abajo + '</span></a>';
+    if (cv2) h += '<a class="btn" href="' + esc(cv2) + '" target="_blank" rel="noopener">CV completo <span class="o">' + I.abajo + '</span></a>';
     h += '</div></div>';
     h += '<div class="cols" id="cols" aria-hidden="true"></div></div>';
     if (d.cifras && d.cifras.length) {
@@ -958,9 +959,9 @@
     proys.forEach(function (p) { if (p.b) { totalI += p.b.i.length; totalV += p.b.v.length; } });
     var bloques = (d.bloques || []).filter(function (b) { return b && b.oculto !== true; });
     var contacto = bloques.filter(function (b) { return b.tipo === 'contacto'; })[0];
-    var wa = '', cv = '', mail = '';
-    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); if (!cv && /\.pdf(\?|$)/i.test(e.url || '')) cv = dir(e.url); if (!mail && /^mailto:/i.test(e.url || '')) mail = dir(e.url); });
-    var h = htmlCima(d, wa, cv) + htmlServicios(d, wa, mail) + htmlMarcas();
+    var wa = '', cv = '', cv2 = '', mail = '';
+    if (contacto) (contacto.enlaces || []).forEach(function (e) { if (!wa && /wa\.me|whatsapp/i.test(e.url || '')) wa = dir(e.url); if (/\.pdf(\?|$)/i.test(e.url || '')) { if (!cv) cv = dir(e.url); else if (!cv2) cv2 = dir(e.url); } if (!mail && /^mailto:/i.test(e.url || '')) mail = dir(e.url); });
+    var h = htmlCima(d, wa, cv, cv2) + htmlServicios(d, wa, mail) + htmlMarcas();
     var hechoTrabajo = false;
     bloques.forEach(function (bl) {
       var t = bl.tipo || 'texto';

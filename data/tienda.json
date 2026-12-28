@@ -362,5 +362,6 @@
     "max": 10,
     "hoodie": 9,
     "semana": 3
-  }
+  },
+  "ruleta": {"activo": true, "giros": 2, "premios": [15, 5, 8, 10, 5, 12, 8, 5, 10, 8]}
 }

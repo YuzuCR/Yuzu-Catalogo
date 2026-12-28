@@ -689,6 +689,14 @@
         <div class="status" id="statusOfertas"></div>
       </div>
       <div class="card">
+        <h2>Ruleta de descuentos</h2>
+        <p class="mini" style="margin-top:0">Cada número es una casilla y todas tienen la misma probabilidad: repetí un número para que salga más. El tope es 15 %. El código vale ese mismo día y para una sola pieza.</p>
+        <label class="check-row"><input type="checkbox" id="ruActivo"><span>Activar la ruleta</span></label>
+        <div class="row"><div><label>Giros por día</label><input type="number" id="ruGiros" min="1" max="5" step="1"></div><div><label>Casillas (%)</label><input type="text" id="ruPremios" inputmode="text"></div></div>
+        <button class="btn" id="ruGuardar">Guardar ruleta</button>
+        <div class="status" id="statusRuleta"></div>
+      </div>
+      <div class="card">
         <h2>Textos de la tienda</h2>
         <p class="mini" style="margin-top:0">Lo que dice la tienda sobre cómo pedir, pagos, envíos y cuidado. Un renglón = un paso o un párrafo. Para resaltar, poné el texto entre **dos asteriscos**.</p>
         <label>Cómo pedir (un paso por renglón)</label><textarea id="txComoPedir" rows="5"></textarea>
@@ -3077,9 +3085,11 @@ function leerPedido(txt) {
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
   // «Cazá el error»: el código rebaja UNA unidad. Se aparta esa unidad y el resto queda marcado como sin cupón.
-  if (/^CAZA-/.test(out.cupon || '')) {
+  // El de la ruleta (GIRO15-1228-K7) igual: si el % cobrado es el del código, fue en una boxy; si es menor, en otra prenda.
+  var giro = /^GIRO(\d+)-(\d\d)(\d\d)-/.exec(out.cupon || '');
+  if (giro || /^CAZA-/.test(out.cupon || '')) {
     var libres = out.items.filter(function (it) { return !it.oferta; }), enHoodie = function (it) { return prendaIdDe(it.prenda) === 'hoodie'; };
-    var cand = libres.filter(function (it) { return enHoodie(it) === (out.pct === 9); }); if (!cand.length) cand = libres;
+    var cand = libres.filter(function (it) { return giro && +giro[1] > 10 && out.pct === +giro[1] ? (prendaIdDe(it.prenda) || 'boxy') === 'boxy' : enHoodie(it) === (out.pct === 9); }); if (!cand.length) cand = libres;
     var mejor = cand.slice().sort(function (x, y) { return (y.precio || 0) - (x.precio || 0); })[0];
     libres.forEach(function (it) { if (it !== mejor) it.oferta = true; });
     if (mejor && mejor.cant > 1) { var resto = Object.assign({}, mejor, { cant: mejor.cant - 1, oferta: true }); mejor.cant = 1; out.items.splice(out.items.indexOf(mejor) + 1, 0, resto); }
@@ -3104,8 +3114,14 @@ function leerPedido(txt) {
     if (out.items.some(function (it) { return it.promo2 && it.precio < cfg2.precio; })) out.avisos.push('Ojo: «la segunda» vale ' + plata(cfg2.precio) + ' y el mensaje trae un precio menor. Confirmalo antes de aceptar.');
     if (!cfg2.activo || Date.now() >= cfg2.hasta) out.avisos.push('La promo «la segunda a ' + plata(cfg2.precio) + '» ya terminó. Confirmá si igual la respetás.');
   }
+  var giroA = /^GIRO(\d+)-(\d\d)(\d\d)-/.exec(out.cupon || '');
+  if (giroA) {
+    var ruA = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.ruleta) || {};
+    out.avisos.push('Código de la ruleta: ' + giroA[1] + ' %, para una pieza y solo el ' + giroA[3] + '/' + giroA[2] + '. Revisá que el pedido sea de ese día.');
+    if ((ruA.premios || []).indexOf(+giroA[1]) === -1) out.avisos.push('Ojo: la ruleta no tiene ninguna casilla de ' + giroA[1] + ' %. Revisalo antes de aceptar.');
+  }
   if (/^CAZA-/.test(out.cupon || '')) out.avisos.push('Código de «Cazá el error»: vale una sola vez y en una pieza. Al aceptar el pedido, borralo en Precios → Descuentos.');
-  if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
+  if (out.cupon) { var cap = (typeof TIENDA !== 'undefined' && TIENDA && TIENDA.captura) || {}, conocidos = [cap.codCorreo || 'BIENVENIDA10', cap.codTel || 'VIP15'].concat(((typeof TIENDA !== 'undefined' && TIENDA && TIENDA.cupones) || []).map(function (k) { return k.codigo; })).map(function (c) { return String(c || '').toUpperCase(); }); if (!giroA && conocidos.indexOf(out.cupon) === -1) out.avisos.push('Ojo: el cupón ' + out.cupon + ' no es de la tienda. Revisalo antes de aceptar.'); }
   if (out.tipo !== 'personalizada' && out.items.length && out.total) { var suma = out.items.reduce(function (a, it) { return a + (it.precio || 0) * (it.cant || 1); }, 0), esperado = Math.round(out.items.reduce(function (t, it) { return t + (it.precio || 0) * (it.cant || 1) * (it.oferta ? 1 : 1 - (out.pct || 0) / 100); }, 0)); if (suma && out.total < esperado - 60) out.avisos.push('Ojo: el total del mensaje (' + plata(out.total) + ') es menor que la suma de las piezas (' + plata(esperado) + ').'); }
   if (out.codigo && out.pedido && codigoSinpe(out.pedido) !== out.codigo) out.avisos.push('El código para el SINPE que trae el mensaje (' + out.codigo + ') no es el del pedido ' + out.pedido + '. Puede ser un mensaje editado: pedile el código al cliente antes de buscar el pago.');
   if (out.tipo === 'personalizada' && out.pers) {
@@ -3736,7 +3752,7 @@ function vistaImg(url) { return '<div class="vista" style="' + (url ? 'backgroun
 function inicioSlot(tipo, clave, titulo, url) {
   return '<div class="img-fija">' + vistaImg(url) + '<div><strong>' + esc(titulo) + '</strong><div class="row" style="flex-wrap:wrap">' + botonesImagen(tipo, clave, url) + '</div></div></div>';
 }
-var SECCIONES_INICIO = [['secHistoria', 'Cómo funciona en 3D (después de la portada)'], ['secDestacados', 'Selección de hoy / Destacados'], ['secOfertas', 'Ofertas de hoy'], ['secBanners', 'Series en mosaico'], ['secSeries', 'Chips de series populares'], ['secPrecios', 'Tabla de precios'], ['secDrop', 'Recién salidos'], ['bandaPers', 'Armá tu personalizada'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller'], ['granBanner', 'Banner final «Camisetas gráficas»'], ['secComo', 'Pasos en texto (apagado por defecto: lo cuenta la historia 3D)'], ['marqBloque', 'Cinta de texto (apagada por defecto)']];
+var SECCIONES_INICIO = [['secHistoria', 'Cómo funciona en 3D (después de la portada)'], ['secDestacados', 'Selección de hoy / Destacados'], ['secOfertas', 'Ofertas de hoy (después de la portada)'], ['secRuleta', 'Ruleta de descuentos'], ['secBanners', 'Series en mosaico'], ['secSeries', 'Chips de series populares'], ['secPrecios', 'Tabla de precios'], ['secDrop', 'Recién salidos'], ['bandaPers', 'Armá tu personalizada'], ['secResenas', 'Reseñas'], ['secMuro', 'Etiquétanos'], ['detras', 'El taller'], ['granBanner', 'Banner final «Camisetas gráficas»'], ['secComo', 'Pasos en texto (apagado por defecto: lo cuenta la historia 3D)'], ['marqBloque', 'Cinta de texto (apagada por defecto)']];
 // Igual que OCULTAS_DEF en index.html: apagadas si nunca las tocaste
 var OCULTAS_DEF = { marqBloque: true, secComo: true };
 function seccionOculta(I, k) { return I.ocultar[k] === true || (I.ocultar[k] === undefined && !!OCULTAS_DEF[k]); }
@@ -3770,6 +3786,8 @@ function renderTextosOfertas() {
   $('ofActivo').checked = !!O.activo; $('ofPiezas').value = O.piezas; $('ofPct').value = O.pct;
   var ej = function () { var pc = Number($('ofPct').value) || 0; $('ofEjemplo').textContent = 'Ejemplo: ₡17 500 queda en ₡' + (Math.round(17500 * (1 - pc / 100) / 100) * 100).toLocaleString('es-CR') + '.'; };
   ej(); $('ofPct').oninput = ej;
+  var R = Object.assign({ activo: false, giros: 2, premios: [15, 5, 8, 10, 5, 12, 8, 5, 10, 8] }, TIENDA.ruleta || {});
+  $('ruActivo').checked = R.activo === true; $('ruGiros').value = R.giros; $('ruPremios').value = (R.premios || []).join(', ');
   var X = Object.assign({}, TEXTOS_DEF, TIENDA.textos || {}), P = Object.assign({}, PAGO_DEF, TIENDA.pago || {});
   $('txComoPedir').value = X.comoPedir; $('txEnvios').value = X.envios; $('txCuidado').value = X.cuidado; $('txAviso').value = X.aviso;
   $('txPagoCorto').value = P.corto; $('txPagoCambios').value = P.cambios;
@@ -3778,6 +3796,11 @@ document.addEventListener('click', function (e) {
   if (e.target.id === 'ofGuardar') {
     TIENDA.ofertaDia = { activo: $('ofActivo').checked, piezas: Math.max(1, Math.min(12, Number($('ofPiezas').value) || 3)), pct: Math.max(5, Math.min(50, Number($('ofPct').value) || 15)) };
     inicioGuardar('Ofertas guardadas.', 'statusOfertas');
+  } else if (e.target.id === 'ruGuardar') {
+    var pr = ($('ruPremios').value.match(/\d+/g) || []).map(Number);
+    if (pr.length < 4 || pr.length > 12 || pr.some(function (n) { return n < 1 || n > 15; })) { statusDe('statusRuleta', 'err', 'Poné entre 4 y 12 casillas, cada una de 1 a 15.'); return; }
+    TIENDA.ruleta = { activo: $('ruActivo').checked, giros: Math.max(1, Math.min(5, Number($('ruGiros').value) || 2)), premios: pr };
+    inicioGuardar('Ruleta guardada.', 'statusRuleta');
   } else if (e.target.id === 'txGuardar') {
     TIENDA.textos = { comoPedir: $('txComoPedir').value.trim(), envios: $('txEnvios').value.trim(), cuidado: $('txCuidado').value.trim(), aviso: $('txAviso').value.trim() };
     TIENDA.pago = Object.assign({}, TIENDA.pago || {}, { corto: $('txPagoCorto').value.trim(), cambios: $('txPagoCambios').value.trim() });

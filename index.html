@@ -897,6 +897,10 @@
 @media (max-width:1439px){.vt-nav-estudio{display:none}}
 .vt-nav-estudio .nav-top::after{content:'✦';margin-left:5px;color:#c3c24d;font-size:.85em}
 .vt-principal-estudio span{opacity:.8}
+#secRuleta{padding-bottom:clamp(56px,7vw,104px)}
+.cab-portfolio{display:none}
+@media (min-width:960px){.cab-portfolio{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--yuzu);color:var(--tinta);font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+.cab-portfolio:hover{background:var(--yuzu);color:var(--papel)}}
 </style>
 </head>
 <body>
@@ -918,6 +922,7 @@
       <span class="texto-marca" style="display:none">YUZU</span>
     </a>
     <div class="cab-der">
+      <a class="cab-portfolio" href="estudio.html">Portfolio</a>
       <button class="icono" id="btnBuscar" aria-label="Buscar">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
       </button>
@@ -982,6 +987,21 @@
     </div>
   </section>
 
+  <section class="seccion envoltura oculto vt-ofertas" id="secOfertas" data-riel="Ofertas">
+    <div class="sec-cab">
+      <div><span class="dato">Mañana cambian por otras</span><h2>Ofertas de hoy</h2></div>
+      <div class="sec-der"><a class="btn btn-hueco" href="#/c/ofertas">Ver las ofertas</a></div>
+    </div>
+    <div class="rejilla vt-ofertas-rejilla" id="ofertasInicio"></div>
+  </section>
+
+  <section class="seccion envoltura oculto" id="secRuleta" data-riel="Ruleta" aria-label="Ruleta de descuentos">
+    <div class="sec-cab">
+      <div><span class="dato">Todas las casillas ganan</span><h2>Girá la ruleta</h2></div>
+    </div>
+    <div id="ruleta"></div>
+  </section>
+
   <section class="vt-historia" id="secHistoria" data-riel="Cómo funciona" aria-label="Cómo funciona Yuzu">
     <div class="vt-hist-pin vt-malla vt-malla-suave">
       <div class="vt-hist-prenda" id="histPrenda"></div>
@@ -1003,21 +1023,6 @@
       </div>
     </div>
     <div class="carril" id="carrilDest"><div class="hueco card"></div><div class="hueco card"></div><div class="hueco card"></div></div>
-  </section>
-
-  <section class="seccion envoltura oculto" id="secTraga" data-riel="Tu par" aria-label="¿Cuál es tu par?">
-    <div class="sec-cab">
-      <div><span class="dato" id="tragaDato">Girá y armá tu par</span><h2>¿Cuál es tu par?</h2></div>
-    </div>
-    <div id="traga"></div>
-  </section>
-
-  <section class="seccion envoltura oculto vt-ofertas" id="secOfertas" data-riel="Ofertas">
-    <div class="sec-cab">
-      <div><span class="dato">Mañana cambian por otras</span><h2>Ofertas de hoy</h2></div>
-      <div class="sec-der"><a class="btn btn-hueco" href="#/c/ofertas">Ver las ofertas</a></div>
-    </div>
-    <div class="rejilla vt-ofertas-rejilla" id="ofertasInicio"></div>
   </section>
 
   <!-- Se van pronto y Recién llegadas: apagadas por defecto (OCULTAS_DEF); con menos de 4 piezas que califiquen no se muestran -->
@@ -1121,7 +1126,7 @@
       <p>El diseño, la impresión, el empaque y el envío ocurren en el mismo cuarto en San José. Entre el archivo que se dibuja y la camiseta que te llega no hay nadie más.</p>
       <p>Las referencias son las de siempre: el anime con el que crecí, los juegos que me formaron y la manera en que veo el país donde vivo. <strong>Cada diseño es un argumento antes de ser una prenda.</strong></p>
       <div class="vt-botonera">
-        <a class="btn btn-hueco" href="estudio.html">Ver el estudio</a>
+        <a class="btn btn-hueco" href="estudio.html">Ver mi portfolio</a>
         <a class="btn btn-ghost" href="https://instagram.com/yuzucr" target="_blank" rel="noopener">Instagram @yuzucr</a>
       </div>
     </div>
@@ -1289,7 +1294,7 @@
       <a href="#/personalizado">Personalizado</a>
       <a href="#/c/todo" id="pieDrop">Drop actual</a>
       <a href="#/taller">El taller</a>
-      <a href="estudio.html">Estudio</a>
+      <a href="estudio.html">Portfolio</a>
     </div>
     <div class="pie-col">
       <h4>Lista del taller</h4>
@@ -1496,7 +1501,7 @@
 <script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=17"></script>
 <script src="mueve3d.js?v=1"></script>
-<script src="tragamonedas.js?v=2"></script>
+<script src="ruleta.js?v=1"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -1878,6 +1883,7 @@ function cargar() {
     if (T.ofertaDia) OFERTA_DIA = Object.assign(OFERTA_DIA, T.ofertaDia);
     if (T.textos) { TEXTOS = T.textos; pintarTextos(); }
     INICIO = T.inicio || {};
+    if (T.ruleta) { RULETA.activo = T.ruleta.activo === true; if (+T.ruleta.giros > 0) RULETA.giros = Math.min(5, Math.floor(+T.ruleta.giros)); if (Array.isArray(T.ruleta.premios)) RULETA.premios = T.ruleta.premios.map(Number).filter(function (n) { return n > 0 && n <= 15 && n % 1 === 0; }).slice(0, 12); }
     if (T.caza) { CAZA.activo = T.caza.activo === true; ['pct', 'max', 'hoodie', 'semana'].forEach(function (k) { if (+T.caza[k] > 0) CAZA[k] = +T.caza[k]; }); }
     if (T.piso) Object.keys(T.piso).forEach(function (k) { if (+T.piso[k] >= 0) PISO[k] = +T.piso[k]; });
     var P = T.precios || {};
@@ -2025,25 +2031,25 @@ function pintarMenus() {
   var link = function (txt, href, extra) { return '<div class="nav-item' + (extra && extra.cls ? ' ' + extra.cls : '') + '"><a class="nav-top' + (extra && extra.top ? ' ' + extra.top : '') + '" href="' + href + '"' + (extra && extra.ruta ? ' data-ruta="' + extra.ruta + '"' : '') + '>' + txt + '</a></div>'; };
   var html =
     itemMega('Catálogo', colCols + prodCol, pieCat) +
-    link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
     (nOf ? link(nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy', '#/c/ofertas', { ruta: 'ofertas', top: 'vt-destacado vt-rojo' }) : '') +
+    link('Personalizada', '#/personalizado', { top: 'vt-destacado' }) +
     link('Diseñar', '#/personalizado/estudio', { cls: 'vt-nav-estudio' }) + link('Precios', '#/precios') +
     link('Cómo funciona', '#/como') +
     // «Drops» fuera del menú: el concepto no se entendía (H10). Lo nuevo = el catálogo ordenado por «Más nuevos».
-    link('El taller', '#/taller', { cls: 'vt-nav-x' }) +
-    link('Estudio', 'estudio.html', { cls: 'vt-nav-x' });
+    link('El taller', '#/taller', { cls: 'vt-nav-x' });   // «Portfolio» tiene su botón propio en la cabecera
   $('navDesk').innerHTML = html;
 
   // ---------- Cajón móvil ----------
   var m = '<div class="vt-cajon-atajos">' +
+    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">' + (nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') + '<span>' + nOf + (nOf === 1 ? ' pieza · ' : ' piezas · ') + pctOfertas() + '</span></a>' : '') +
+    (ruletaActiva() ? '<a class="vt-rojo" href="#/ruleta">Ruleta<span>Hasta ' + Math.max.apply(null, RULETA.premios) + ' % hoy</span></a>' : '') +
     '<a class="vt-principal" href="#/personalizado">Personalizada<span>Tu diseño o tu idea</span></a>' +
     '<a class="vt-principal vt-principal-estudio" href="#/personalizado/estudio">Estudio de diseño<span>Armala vos: texto en arco, efectos y plantillas</span></a>' +
     (promo2Activa() ? '<a class="vt-rojo promo2-menu" href="#/c/todo">La segunda boxy a ' + plata(PROMO2.precio) + '<span>Llevando dos · puede ser otro diseño · ' + esc(PROMO2.fin) + '</span></a>' : '') +
-    (nOf ? '<a class="vt-rojo" href="#/c/ofertas">' + (nOf === 1 ? 'Oferta de hoy' : 'Ofertas de hoy') + '<span>' + nOf + (nOf === 1 ? ' pieza · ' : ' piezas · ') + pctOfertas() + '</span></a>' : '') +
     '<a href="#/c/todo">Catálogo<span>' + totalArchivo() + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a>' +
-    '<a href="#/par">¿Cuál es tu par?<span>Girá la tragamonedas</span></a></div>';
+    '<a href="estudio.html">Portfolio<span>Mi trabajo y mi CV</span></a></div>';
   m += '<details class="acordeon"><summary>Series</summary>' +
     ARBOL.map(function (c) {
       return '<details class="acordeon"><summary>' + esc(c.nombre) + '</summary><ul class="cajon-lista">' +
@@ -2063,7 +2069,7 @@ function pintarMenus() {
       '</details>';
   }
   if (nOf) m += '<a class="cajon-link" href="#/c/ofertas">Ofertas</a>';
-  m += '<a class="cajon-link" href="#/ayuda">Ayuda</a><a class="cajon-link" href="#/taller">El taller</a><a class="cajon-link" href="estudio.html">Estudio</a>';
+  m += '<a class="cajon-link" href="#/ayuda">Ayuda</a><a class="cajon-link" href="#/taller">El taller</a>';
   $('cajonCuerpo').innerHTML = m;
 
   $('pieDrop').href = '#/c/todo'; $('pieDrop').textContent = 'Lo nuevo';
@@ -2266,33 +2272,30 @@ function fechaHasta(p) {
   var d = new Date(p.hasta + 'T12:00:00-06:00'), z = 'America/Costa_Rica'; if (isNaN(d)) return '';
   return d.toLocaleDateString('es-CR', { weekday: 'long', timeZone: z }) + ' ' + d.toLocaleDateString('es-CR', { day: 'numeric', timeZone: z }) + ' de ' + d.toLocaleDateString('es-CR', { month: 'long', timeZone: z });
 }
-// «¿Cuál es tu par?»: dos rodillos con el catálogo visible. Los precios salen de totalDe/repartoPromo2, lo mismo que cobra la bolsa.
-function costoPar(a, b, ta, tb) {
-  var linea = function (p, t) { var x = TALLA_EXTRA[t] || 0; return { prenda: '', prendaId: 'boxy', talla: t || '', precio: precioVigente(p) + x, normal: precioNormal(p) + x, cant: 1, manifiesto: esManifiesto(p) }; };
-  var items = [linea(a, ta), linea(b, tb)], r = repartoPromo2(items), ahorro = ahorroPromo2(items);
-  if (promo2Activa()) return { total: totalDe(items), ahorro: ahorro, rebaja: ahorro, segunda: r[0] ? 0 : 1 };
-  var par = buscarCupon(CUPON_PAR), pct = par ? par.pct : 0, tengo = cupon && buscarCupon(cupon.codigo);
-  if (tengo && !esCaza(cupon) && cupon.pct > pct) pct = cupon.pct;
-  var d = Math.round(items.reduce(function (s, i) { return s + (enRebaja(i) || i.manifiesto ? 0 : i.precio * pct / 100); }, 0) / 100) * 100;
-  return { total: totalDe(items) - d, ahorro: d, rebaja: 0, segunda: 1, pct: pct };
-}
-// Las dos directo a la bolsa, con el 10 % del par (si ya hay un descuento mayor, se queda ese)
-function agregarPar(a, b, ta, tb) {
-  [[a, ta], [b, tb]].forEach(function (x) { agregar(x[0], x[1], x[0].portada || (x[0].colores || [])[0] || 'Negro', 1); });
-  if (!promo2Activa() && !(cupon && buscarCupon(cupon.codigo) && (esCaza(cupon) || cupon.pct > 10))) aplicarCupon(CUPON_PAR, true);
-  abrirBolsa();
-}
-function pintarTraga() {
-  var sec = $('secTraga'); if (!sec || !window.YuzuTraga) return;
-  var ok = YuzuTraga.montar($('traga'), {
-    lista: VISIBLES.filter(function (p) { return !esManifiesto(p); }),
-    foto: fotoBase, precio: function (p, t) { return precioVigente(p) + (TALLA_EXTRA[t] || 0); }, plata: plata, costoPar: costoPar,
-    href: function (p) { return '#/p/' + ref(p); },
-    tallas: prendaPorId('boxy').tallas, agregar: agregarPar,
-    promo: function () { return promo2Activa() ? { precio: PROMO2.precio, fin: PROMO2.fin } : null; },
-    evento: function (a, b) { evento('tragamonedas', { ref: ref(a) + '+' + ref(b) }); }
-  });
-  $('tragaDato').textContent = promo2Activa() ? textoPromo2() : 'Llevando las dos, 10 % menos';
+// Ruleta de descuentos (28 dic): se configura en Admin → Inicio (tienda.json → ruleta). El dibujo y el sorteo viven en ruleta.js.
+var RULETA_VISTA = null;
+function pintarRuleta() {
+  var sec = $('secRuleta'); if (!sec) return;
+  var ok = ruletaActiva() && window.YuzuRuleta;
+  if (ok) {
+    var lista = VISIBLES.filter(function (p) { return !esManifiesto(p) && !enOferta(p) && fotoBase(p); }), orig = lista.filter(function (p) { return p.categoria === 'Originales'; });
+    if (orig.length >= 3) lista = orig;
+    var desde = Math.floor(Math.random() * Math.max(1, lista.length));
+    RULETA_VISTA = YuzuRuleta.montar($('ruleta'), {
+      premios: RULETA.premios, giros: RULETA.giros, dia: diaCR, codigo: codigoGiro,
+      leer: function () { return almacen.leer('yuzu-ruleta'); }, guardar: function (v) { almacen.guardar('yuzu-ruleta', v); },
+      usar: function (c) { if (!aplicarCupon(c)) return; if (bolsa.length) abrirBolsa(); else location.hash = '#/c/todo'; }, enUso: function (c) { return !!cupon && cupon.codigo === c; },
+      piezas: function (pct) {
+        return [0, 1, 2].slice(0, lista.length).map(function (k) {
+          var p = lista[(desde + k) % lista.length], v = precioVigente(p);
+          return { nombre: p.nombre, foto: fotoBase(p), href: '#/p/' + ref(p), antes: plata(v), ahora: plata(v - Math.round(v * pct / 10000) * 100) };
+        });
+      },
+      evento: function (pct) { evento('ruleta', { pct: pct }); },
+      reglas: 'Las ' + RULETA.premios.length + ' casillas tienen la misma probabilidad. Vale hoy para una pieza del catálogo: completo en la camiseta boxy, hasta 10 % en las demás prendas. No se junta con ofertas ni con otros códigos.'
+    });
+    ok = !!RULETA_VISTA;
+  }
   sec.classList.toggle('oculto', !ok);
 }
 function pintarInicio() {
@@ -2336,8 +2339,8 @@ function pintarInicio() {
   $('carrilDest').innerHTML = dest.map(function (p, i) { return tarjeta(p, i); }).join('');
   contarCarril('carrilDest', 'contDest');
 
-  // ----- ¿Cuál es tu par? (tragamonedas con los diseños visibles; 14 dic) -----
-  pintarTraga();
+  // ----- Ruleta de descuentos -----
+  pintarRuleta();
 
   // ----- Banners -----
   var subsB = (BANNERS || []).map(buscarSub).filter(Boolean);
@@ -3608,7 +3611,7 @@ function actualizarBolsa() {
   $('bolsaTotal').textContent = plata(sub - desc);
   $('filaSubtotal').classList.toggle('oculto', !desc); $('filaDescuento').classList.toggle('oculto', !desc);
   $('bolsaSubtotal').textContent = plata(sub); $('bolsaDescuento').textContent = '−' + plata(desc);
-  if (cupon) $('bolsaDescNom').textContent = 'Descuento ' + cupon.codigo + ' (' + etiquetaPct(bolsa) + ')' + (esCaza(cupon) ? ' en una pieza' : '');
+  if (cupon) $('bolsaDescNom').textContent = 'Descuento ' + cupon.codigo + ' (' + etiquetaPct(bolsa) + ')' + (esUnaPieza(cupon) ? ' en una pieza' : '');
   pintarCuponBolsa();
   var nMani = manifiestosDe(bolsa);
   $('bolsaAporte').classList.toggle('oculto', !nMani);
@@ -3672,7 +3675,7 @@ function pedirWhatsApp(items) {
     if (c - kp > 0) renglon(c - kp, i.precio, desc && enRebaja(i) ? ' (en oferta, sin cupón)' : '');
     if (kp) renglon(kp, precioPromo2(i), ' (en oferta: la segunda a ' + plata(PROMO2.precio) + ', sin cupón)');
   });
-  if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + ')' + (esCaza(cupon) ? ' en una pieza' : '') + ': −' + plata(desc) + '\n';
+  if (desc) msg += 'Subtotal: ' + plata(sub) + '\nDescuento ' + cupon.codigo + ' (' + etiquetaPct(items) + ')' + (esUnaPieza(cupon) ? ' en una pieza' : '') + ': −' + plata(desc) + '\n';
   msg += 'Total: ' + plata(total) + ' (envío incluido)\n';
   if (nMani) msg += 'Incluye ' + plata(nMani * MANIFIESTO.monto) + ' de aporte a ' + MANIFIESTO.destino + '.\n';
   if (items.some(function (i) { return i.opcKey && i.opcKey.split('|')[0] !== JSON.stringify(opcPorDefecto()); })) msg += '\nNota: elegí una versión distinta a la del catálogo; te mando mi mockup en el chat.\n';
@@ -3744,9 +3747,10 @@ function accionesPaleta() {
     { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
     { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
     { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
-    { t: '¿Cuál es tu par?', s: 'Girá la tragamonedas y armá tu par', href: '#/par', ic: IC.oferta, k: 'tragamonedas par juego girar regalo dos boxy suerte' },
+    { t: 'Portfolio', s: 'El trabajo y el CV de Arley Andre', href: 'estudio.html', ic: IC.todo, k: 'portfolio portafolio cv curriculum andre arley trabajo diseñador disenador' },
     { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
   ];
+  if (ruletaActiva()) l.push({ t: 'Ruleta de descuentos', s: 'Hasta ' + Math.max.apply(null, RULETA.premios) + ' % para usar hoy', href: '#/ruleta', ic: IC.oferta, k: 'ruleta girar suerte juego premio descuento par tragamonedas' });
   if (nOf) l.push({ t: 'Ofertas', s: nOf + (nOf === 1 ? ' pieza rebajada' : ' piezas rebajadas'), href: '#/c/ofertas', ic: IC.oferta, k: 'ofertas descuento rebaja' });
   if (promo2Activa()) l.push({ t: 'La segunda boxy a ' + plata(PROMO2.precio), s: 'Llevando dos · ' + PROMO2.fin, href: '#/c/todo', ic: IC.oferta, k: 'promo promocion segunda dos par 2x navidad descuento oferta rebaja' });
   l.push({ t: 'Abrir la bolsa', s: nB ? nB + (nB === 1 ? ' pieza' : ' piezas') : 'Está vacía', attrs: ' data-vt-cmd="bolsa"', ic: IC.bolsa, k: 'bolsa carrito compra pagar' });
@@ -4500,7 +4504,15 @@ function listaCupones() {
   if (CAPTURA.activo) l.push({ codigo: CAPTURA.codCorreo, pct: +CAPTURA.pctCorreo }, { codigo: CAPTURA.codTel, pct: +CAPTURA.pctTel });
   return l;
 }
-function buscarCupon(cod) { cod = String(cod || '').trim().toUpperCase(); return listaCupones().filter(function (k) { return k.codigo === cod; })[0] || null; }
+// Código de la ruleta: GIRO15-1228-K7 (premio, día de Costa Rica y dos letras de control). Solo vale el día del giro.
+// La página no tiene servidor: las letras frenan errores y copias viejas, no a quien lea el código. El admin avisa y Andre confirma.
+var RULETA = { activo: false, giros: 2, premios: [15, 5, 8, 10, 5, 12, 8, 5, 10, 8] };
+function ruletaActiva() { return RULETA.activo && RULETA.premios.length > 1; }
+function diaCR() { return new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10); }
+function controlGiro(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1021; var L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return L.charAt(h % 32) + L.charAt(Math.floor(h / 32)); }
+function codigoGiro(pct) { var b = 'GIRO' + pct + '-' + diaCR().slice(5).replace('-', ''); return b + '-' + controlGiro(b + diaCR().slice(0, 4)); }
+function cuponGiro(cod) { var m = /^GIRO(\d{1,2})-\d{4}-[A-Z0-9]{2}$/.exec(cod), n = m ? +m[1] : 0; return m && ruletaActiva() && RULETA.premios.indexOf(n) !== -1 && codigoGiro(n) === cod ? { codigo: cod, pct: n } : null; }
+function buscarCupon(cod) { cod = String(cod || '').trim().toUpperCase(); if (/^GIRO\d/.test(cod)) return cuponGiro(cod); return listaCupones().filter(function (k) { return k.codigo === cod; })[0] || null; }
 function aplicarCupon(cod, silencioso) {
   var k = buscarCupon(cod);
   if (!k) { if (!silencioso) mensajeCupon('Ese código no existe o ya no está activo.'); return false; }
@@ -4510,7 +4522,7 @@ function aplicarCupon(cod, silencioso) {
   evento('cupon_aplicado', { coupon: k.codigo });
   return true;
 }
-function quitarCupon() { cupon = null; almacen.guardar('yuzu-cupon', 'null'); actualizarBolsa(); }
+function quitarCupon() { cupon = null; almacen.guardar('yuzu-cupon', 'null'); actualizarBolsa(); if (RULETA_VISTA) RULETA_VISTA.pintar(); }
 function mensajeCupon(t) { var m = $('cuponMsg'); if (!m) return; m.textContent = t; m.classList.toggle('oculto', !t); }
 // Cupones de la lista del taller (correo y WhatsApp): en hoodies llevan su propio % (Admin → Precios → Descuentos)
 function esCuponLista(c) { return !!c && CAPTURA.activo && (c.codigo === String(CAPTURA.codCorreo).toUpperCase() || c.codigo === String(CAPTURA.codTel).toUpperCase()); }
@@ -4518,12 +4530,15 @@ function pctHoodie() { var h = Number(CAPTURA.pctHoodie); return h > 0 ? h : 0; 
 function pctDePrenda(prendaId) {
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
   if (esCaza(cupon)) return Math.min(cupon.pct, CAZA.max, prendaId === 'hoodie' ? CAZA.hoodie : 100);
+  if (esGiro(cupon) && prendaId === 'hoodie') return Math.min(cupon.pct, tope, CAZA.hoodie);
   if (!prendaId || prendaId === 'boxy') return cupon.pct;
   if (prendaId === 'hoodie' && esCuponLista(cupon) && pctHoodie()) return pctHoodie();
   return Math.min(cupon.pct, tope);
 }
 function esCaza(c) { return !!c && /^CAZA-/.test(c.codigo); }
-// Un código CAZA vale para UNA unidad: la que más descuento le da al cliente
+function esGiro(c) { return !!c && /^GIRO\d/.test(c.codigo); }
+function esUnaPieza(c) { return esCaza(c) || esGiro(c); }
+// Un código CAZA o de la ruleta vale para UNA unidad: la que más descuento le da al cliente
 function unidadCaza(items) {
   var rep2 = repartoPromo2(items), mejor = null;
   items.forEach(function (i, k) {
@@ -4533,7 +4548,7 @@ function unidadCaza(items) {
   return mejor;
 }
 function etiquetaPct(items) {
-  if (esCaza(cupon)) { var uc = unidadCaza(items); return (uc ? uc.pct : cupon.pct) + '%'; }
+  if (esUnaPieza(cupon)) { var uc = unidadCaza(items); return (uc ? uc.pct : cupon.pct) + '%'; }
   var partes = [], visto = {}, rep2 = repartoPromo2(items);
   items.forEach(function (i, k) {
     if (i.manifiesto || enRebaja(i) || (rep2[k] || 0) >= (i.cant || 1)) return;
@@ -4603,11 +4618,11 @@ function promo2AgregadoHTML(item) {
 }
 // Ofertas y cupones no se suman (decisión de Andre, 9 dic): el cupón no toca una pieza que ya está rebajada.
 function enRebaja(i) { return !!(i && i.normal && i.precio < i.normal); }
-var CUPON_PAR = 'PAR10';   // «¿Cuál es tu par?»: solo vale llevando dos boxy
+var CUPON_PAR = 'PAR10';   // Del juego anterior («¿Cuál es tu par?»): sigue valiendo llevando dos boxy
 function descuentoDe(items) {
   if (!cupon || !buscarCupon(cupon.codigo)) return 0;
   if (cupon.codigo === CUPON_PAR && unidadesBoxy(items) < 2) return 0;
-  if (esCaza(cupon)) { var uc = unidadCaza(items); return uc ? Math.round(uc.d / 100) * 100 : 0; }
+  if (esUnaPieza(cupon)) { var uc = unidadCaza(items); return uc ? Math.round(uc.d / 100) * 100 : 0; }
   // El % completo solo en la boxy; en las demás prendas, como máximo CAPTURA.pctOtras (Admin → Precios → Descuentos)
   var tope = CAPTURA.pctOtras === undefined || CAPTURA.pctOtras === '' ? 10 : Number(CAPTURA.pctOtras);
   var rep2 = repartoPromo2(items);   // las unidades a precio de «la segunda» ya van rebajadas: el cupón no las toca
@@ -4622,7 +4637,7 @@ function pintarCuponBolsa() {
   var caja = $('cuponCaja'); if (!caja) return;
   var vigente = cupon && buscarCupon(cupon.codigo);
   caja.innerHTML = vigente
-    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%</span><button type="button" id="cuponQuitar">Quitar</button></div>' + (bolsa.some(enRebaja) || ahorroPromo2(bolsa) ? '<p class="cupon-nota">El código no se suma a las piezas en oferta' + (ahorroPromo2(bolsa) ? ' ni a la segunda a ' + plata(PROMO2.precio) : '') + '.</p>' : '')
+    ? '<div class="cupon-ok"><span>Código <strong>' + esc(cupon.codigo) + '</strong> · −' + cupon.pct + '%' + (esGiro(cupon) ? ' en una pieza, solo hoy' : '') + '</span><button type="button" id="cuponQuitar">Quitar</button></div>' + (bolsa.some(enRebaja) || ahorroPromo2(bolsa) ? '<p class="cupon-nota">El código no se suma a las piezas en oferta' + (ahorroPromo2(bolsa) ? ' ni a la segunda a ' + plata(PROMO2.precio) : '') + '.</p>' : '')
     : '<form class="cupon-fila" id="cuponForm"><label class="sr" for="cuponInput">Código de descuento</label><input id="cuponInput" placeholder="Código de descuento" autocomplete="off"><button type="submit">Aplicar</button></form>';
 }
 document.addEventListener('submit', function (e) {
@@ -4837,13 +4852,13 @@ function enrutar() {
     return;
   }
   if ($('pers').classList.contains('abierta')) { $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta'); }
-  if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios' || partes[0] === 'par') {
+  if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios' || partes[0] === 'ruleta' || partes[0] === 'par') {
     mostrarVista('vInicio');
     document.title = 'Yuzu — Camisetas oversize hechas a pedido en Costa Rica';
     // Anclas del inicio: la historia 3D (#/como, y el enlace viejo #/taller/historia), los precios y el taller
     if (partes[0] === 'como' || (partes[0] === 'taller' && partes[1] === 'historia')) destino = $('secHistoria');
     else if (partes[0] === 'precios') destino = $('secPrecios');
-    else if (partes[0] === 'par') destino = $('secTraga');
+    else if (partes[0] === 'ruleta' || partes[0] === 'par') destino = $('secRuleta');   // #/par: el juego anterior
     else if (partes[0] === 'taller') destino = $('detras');
   } else if (partes[0] === 'c') {
     mostrarVista('vColeccion');
@@ -4920,6 +4935,7 @@ function cargarBoletin() {
     .catch(function () {});
 }
 function mostrarBoletin() {
+  if (/^#\/(ruleta|par)/.test(location.hash)) return;   // quien llega a girar no se topa con otra ventana encima
   if (!BOL) return;
   if (CAPTURA.activo && (almacen.leer('yuzu-cap-visto') || almacen.leer('yuzu-cap-paso') || $('capVelo').classList.contains('abierto'))) return;   // no dos ventanas seguidas
   if (bolsa.length || (PR && PR.talla && document.body.classList.contains('en-producto'))) return;   // ya está comprando: no taparle la ficha
