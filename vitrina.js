@@ -25,7 +25,7 @@ var YuzuVitrina = (function () {
     b.classList.add('vt-busca');
     b.insertAdjacentHTML('beforeend', '<span class="vt-busca-txt">Buscar piezas o series</span><kbd>' + (mac ? '⌘ K' : 'Ctrl K') + '</kbd>');
     b.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
-    b.setAttribute('aria-label', 'Buscar (' + (mac ? '⌘ K' : 'Ctrl K') + ')');
+    b.setAttribute('aria-label', 'Buscar piezas o series (' + (mac ? '⌘ K' : 'Ctrl K') + ')');
   }
   function escribiendo(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
   function itemsPaleta() { return Array.prototype.slice.call(document.querySelectorAll('#buscaRes .vt-cmd')); }
