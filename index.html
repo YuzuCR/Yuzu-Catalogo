@@ -3,14 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yuzu — Archivo</title>
+<title>Yuzu — Camisetas oversize hechas a pedido en Costa Rica</title>
 <meta name="description" content="Streetwear hecho a pedido en Costa Rica. Algodón 190 g, corte oversized, impresión DTF.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Yuzu">
 <meta property="og:title" content="Yuzu — Streetwear hecho a pedido en Costa Rica">
 <meta property="og:description" content="Camisetas oversize con diseños de anime y cultura pop. Envío incluido a todo Costa Rica.">
 <meta property="og:image" content="https://yuzucr.github.io/Yuzu-Catalogo/images/portada.jpg">
+<meta property="og:url" content="https://yuzucr.github.io/Yuzu-Catalogo/">
+<meta property="og:locale" content="es_CR">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yuzucr.github.io/Yuzu-Catalogo/">
+<!-- Datos estructurados: le dicen al buscador qué negocio es. Sin dirección de la casa, a propósito. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Yuzu","url":"https://yuzucr.github.io/Yuzu-Catalogo/","logo":"https://yuzucr.github.io/Yuzu-Catalogo/images/icono/tienda-180.png","image":"https://yuzucr.github.io/Yuzu-Catalogo/images/portada.jpg","description":"Camisetas oversize hechas a pedido en Costa Rica, con diseños del catálogo o con el tuyo. Envío incluido a todo el país.","areaServed":{"@type":"Country","name":"Costa Rica"},"currenciesAccepted":"CRC","sameAs":["https://instagram.com/yuzucr","https://www.tiktok.com/@yuzu.cr"]}</script>
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" href="images/icono/tienda.ico" sizes="32x32">
 <link rel="icon" href="images/icono/tienda.svg" type="image/svg+xml">
@@ -51,6 +56,8 @@
   a { color: inherit; text-decoration: none; }
   ::selection { background: var(--tinta); color: var(--papel); }
   :focus-visible { outline: 2px solid var(--yuzu); outline-offset: 3px; }
+  .salto { position: fixed; left: 12px; top: -80px; z-index: 500; padding: 13px 20px; background: var(--tinta); color: var(--papel); font-weight: 600; }
+  .salto:focus { top: 12px; }
   .oculto { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -504,6 +511,7 @@
 
   /* ================= ZOOM ================= */
   .zoom { position: fixed; inset: 0; z-index: 500; background: #000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .35s var(--suave); }
+  .zoom:not(.abierta) { visibility: hidden; transition: opacity .35s var(--suave), visibility 0s .35s; }
   .zoom.abierta { opacity: 1; pointer-events: all; }
   .zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .zoom .z-btn { position: absolute; width: 46px; height: 46px; border: 1px solid rgba(255,255,255,.3); color: #fff; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.4); transition: background .3s; }
@@ -516,6 +524,7 @@
 
   /* ================= BOLETÍN ================= */
   .bol-velo { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .5s var(--suave); }
+  .bol-velo:not(.abierto) { visibility: hidden; transition: opacity .5s var(--suave), visibility 0s .5s; }  /* cerrado: fuera del teclado y del lector de pantalla */
   .bol-velo.abierto { opacity: 1; pointer-events: all; }
   .bol { position: relative; width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto; background: var(--papel); border: 1px solid var(--linea); transform: translateY(18px); transition: transform .6s var(--lento); }
   .bol-velo.abierto .bol { transform: none; }
@@ -890,12 +899,12 @@
 </style>
 </head>
 <body>
-
 <!-- ============ MARQUESINA ============ -->
 <div class="marquesina" aria-hidden="true"><div class="marquesina-pista" id="marquesinaTop"></div></div>
 
 <!-- ============ CABECERA ============ -->
 <header class="cab" id="cab">
+  <a class="salto" id="saltar" href="#vInicio">Saltar al contenido</a>
   <div class="cab-fila">
     <div class="cab-izq">
       <button class="icono burger" id="btnMenu" aria-label="Abrir menú">
@@ -948,7 +957,7 @@
 
 <!-- ============ VISTA: INICIO ============ -->
 <!-- Rediseño dic 2026 (vitrina.css + vitrina.js). Los id de siempre se conservan: el admin los usa para prender y apagar secciones. -->
-<div class="vista" id="vInicio">
+<div class="vista" role="main" id="vInicio">
   <section class="hero vt-hero" id="hero" data-riel="Inicio">
     <div class="vt-hero-panel vt-malla">
       <div class="hero-txt">
@@ -1130,7 +1139,7 @@
 </div>
 
 <!-- ============ VISTA: COLECCIÓN ============ -->
-<div class="vista" id="vColeccion">
+<div class="vista" role="main" id="vColeccion">
   <div class="envoltura">
     <nav class="migas dato" id="colMigas" aria-label="Ruta"></nav>
     <div class="col-cab">
@@ -1176,10 +1185,10 @@
 </div>
 
 <!-- ============ VISTA: PRODUCTO ============ -->
-<div class="vista" id="vProducto"></div>
+<div class="vista" role="main" id="vProducto"></div>
 
 <!-- ============ VISTA: AYUDA ============ -->
-<div class="vista" id="vAyuda">
+<div class="vista" role="main" id="vAyuda">
   <div class="envoltura">
     <nav class="migas dato" aria-label="Ruta"><a href="#/">Inicio</a><span class="sep">/</span><span>Ayuda</span></nav>
     <div class="col-cab"><h1>Ayuda</h1><p class="desc">Todo lo que pasa entre el pedido y tu puerta</p></div>
@@ -1346,7 +1355,7 @@
 </div>
 
 <!-- ============ BARRA FIJA DE COMPRA (celular) ============ -->
-<div class="barra-compra" id="barraCompra" aria-hidden="true"><div class="bc-txt"><strong id="bcNom"></strong><span class="dato" id="bcPrecio"></span></div><button class="btn" id="bcAgregar" type="button">Agregar</button></div>
+<div class="barra-compra" id="barraCompra" aria-hidden="true" inert><div class="bc-txt"><strong id="bcNom"></strong><span class="dato" id="bcPrecio"></span></div><button class="btn" id="bcAgregar" type="button">Agregar</button></div>
 
 <!-- ============ CAPTURA (descuento por correo / teléfono) ============ -->
 <button class="cap-teaser" id="capTeaser" type="button"><span id="capTeaserTxt">10% OFF</span><span class="x" id="capTeaserX" aria-label="Cerrar">×</span></button>
@@ -1408,7 +1417,7 @@
       <img class="bol-img" id="bolImg" alt="" onerror="this.style.display='none'">
       <div class="bol-cuerpo">
         <span class="dato" id="bolEtiqueta">Lista del taller</span>
-        <h3 id="bolTitulo"></h3>
+        <h3 id="bolTitulo">Lista del taller</h3>
         <p class="bol-texto" id="bolTexto"></p>
         <input type="text" id="bolNombre" placeholder="Nombre" autocomplete="name">
         <input type="email" id="bolCorreo" placeholder="Correo electrónico" autocomplete="email">
@@ -4742,7 +4751,7 @@ var BARRA_RAF = 0;
   var h = $('hero'); if (!h || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (en) { document.body.classList.toggle('hero-visible', en[0].isIntersecting && en[0].intersectionRatio > 0.15); }, { threshold: [0, 0.15, 0.5] }).observe(h);
 })();
-function mostrarBarra(si) { $('barraCompra').classList.toggle('ver', !!si); document.body.classList.toggle('barra-on', !!si); }
+function mostrarBarra(si) { var bc = $('barraCompra'); bc.classList.toggle('ver', !!si); bc.toggleAttribute('inert', !si); bc.setAttribute('aria-hidden', si ? 'false' : 'true'); document.body.classList.toggle('barra-on', !!si); }
 // Aparece cuando el botón "Agregar" quedó arriba, fuera de la pantalla (solo en celular)
 function revisarBarra() {
   BARRA_RAF = 0;
@@ -4829,7 +4838,7 @@ function enrutar() {
   if ($('pers').classList.contains('abierta')) { $('pers').classList.remove('abierta'); $('persVelo').classList.remove('abierta'); }
   if (!partes.length || partes[0] === 'taller' || partes[0] === 'como' || partes[0] === 'precios' || partes[0] === 'par') {
     mostrarVista('vInicio');
-    document.title = 'Yuzu — Archivo';
+    document.title = 'Yuzu — Camisetas oversize hechas a pedido en Costa Rica';
     // Anclas del inicio: la historia 3D (#/como, y el enlace viejo #/taller/historia), los precios y el taller
     if (partes[0] === 'como' || (partes[0] === 'taller' && partes[1] === 'historia')) destino = $('secHistoria');
     else if (partes[0] === 'precios') destino = $('secPrecios');
@@ -4923,6 +4932,12 @@ function mostrarBoletin() {
 }
 function cerrarBoletin() { $('bolVelo').classList.remove('abierto'); if (BOL) almacen.guardar('yuzu-bol-' + BOL.id, 'visto'); }
 $('bolX').addEventListener('click', cerrarBoletin);
+$('saltar').addEventListener('click', function (e) {
+  e.preventDefault();
+  var v = document.querySelector('.vista.activa'); if (!v) return;
+  v.setAttribute('tabindex', '-1'); v.style.outline = 'none'; v.focus({ preventScroll: true });
+  window.scrollTo(0, Math.max(0, v.getBoundingClientRect().top + window.pageYOffset - 70));
+});
 $('bolVelo').addEventListener('click', function (e) { if (e.target === $('bolVelo')) cerrarBoletin(); });
 
 function enviarSuscripcion(datos) {
