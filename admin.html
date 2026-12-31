@@ -3081,7 +3081,7 @@ function leerPedido(txt) {
     }
     if (actual && /^Diseño (al frente|atrás)/i.test(s)) { actual.det = s; return; }
     if (actual && (m = s.match(/^(\d+)\s*[×x]\s*₡?\s*([\d\s.,  ]+?)(\s*=|$)/))) { actual.cant = parseInt(m[1], 10) || 1; actual.precio = numeroDe(m[2]); if (/en oferta/i.test(s)) actual.oferta = true; if (/la segunda/i.test(s)) actual.promo2 = true; return; }
-    if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; return; }
+    if ((m = s.match(/^Descuento\s+(\S+)\s*\((\d+)\s*%/i))) { out.cupon = m[1].toUpperCase(); out.pct = parseInt(m[2], 10) || 0; out.desc = numeroDe(s.split(':').pop()); return; }
     if ((m = s.match(/^Total( estimado)?:\s*₡?\s*([\d\s.,  ]+)/i))) { out.total = numeroDe(m[2]); }
   });
   // «Cazá el error»: el código rebaja UNA unidad. Se aparta esa unidad y el resto queda marcado como sin cupón.
@@ -3089,7 +3089,11 @@ function leerPedido(txt) {
   var giro = /^GIRO(\d+)-(\d\d)(\d\d)-/.exec(out.cupon || '');
   if (giro || /^CAZA-/.test(out.cupon || '')) {
     var libres = out.items.filter(function (it) { return !it.oferta; }), enHoodie = function (it) { return prendaIdDe(it.prenda) === 'hoodie'; };
-    var cand = libres.filter(function (it) { return giro && +giro[1] > 10 && out.pct === +giro[1] ? (prendaIdDe(it.prenda) || 'boxy') === 'boxy' : enHoodie(it) === (out.pct === 9); }); if (!cand.length) cand = libres;
+    var T = TIENDA || {}, cap = T.captura || {}, cz = Object.assign({ max: 10, hoodie: 9 }, T.caza || {});
+    var tope = cap.pctOtras === undefined || cap.pctOtras === '' ? 10 : Number(cap.pctOtras);
+    var codPct = giro ? +giro[1] : +(((T.cupones || []).filter(function (k) { return String(k.codigo).toUpperCase() === out.cupon; })[0] || {}).pct || 0);
+    var pctEn = function (it) { var id = prendaIdDe(it.prenda); if (!giro) return Math.min(codPct, +cz.max, id === 'hoodie' ? +cz.hoodie : 100); if (id === 'boxy') return codPct; return Math.min(codPct, tope, id === 'hoodie' ? +cz.hoodie : 100); };
+    var cand = libres.filter(function (it) { return Math.round((it.precio || 0) * out.pct / 100 / 100) * 100 === out.desc && (!codPct || pctEn(it) === out.pct); }); if (!cand.length) cand = libres;
     var mejor = cand.slice().sort(function (x, y) { return (y.precio || 0) - (x.precio || 0); })[0];
     libres.forEach(function (it) { if (it !== mejor) it.oferta = true; });
     if (mejor && mejor.cant > 1) { var resto = Object.assign({}, mejor, { cant: mejor.cant - 1, oferta: true }); mejor.cant = 1; out.items.splice(out.items.indexOf(mejor) + 1, 0, resto); }
@@ -3154,6 +3158,11 @@ function colaDe(e) {
   return l.indexOf(e) + 1;
 }
 function ventasDeEntrada(e) {
+  var out = ventasSinRedondeo(e), dif = ((e.datos || {}).total || 0) - out.reduce(function (s, v) { return s + v.precio; }, 0);
+  if (out.length && dif && Math.abs(dif) <= 50) (out.filter(function (v) { return v.precio < v.precioLista; })[0] || out[0]).precio += dif;
+  return out;
+}
+function ventasSinRedondeo(e) {
   var d = e.datos || {}, base = Date.now(), n = 0, out = [], fecha = hoyLocal();
   if (e.tipo === 'personalizada' && d.pers) {
     var p = d.pers, cant = p.cant || 1, unit = Math.round((d.total || 0) / cant);
