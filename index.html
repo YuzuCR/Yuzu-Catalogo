@@ -1501,7 +1501,7 @@
 <script src="retoque.js?v=1"></script>
 <script src="prenda3d.js?v=17"></script>
 <script src="mueve3d.js?v=1"></script>
-<script src="ruleta.js?v=1"></script>
+<script src="ruleta.js?v=2"></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — lo único que deberías tocar a mano
@@ -1721,8 +1721,8 @@ function aplicarOfertaDia() {
   var l = VISIBLES.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(azar() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; }
   var series = {}, n = 0;
   l.forEach(function (p) {
-    if (n >= OFERTA_DIA.piezas || series[p.subcategoria] || (p.enDescuento && p.precioDescuento)) return;
-    series[p.subcategoria] = 1; n++;
+    if (n >= OFERTA_DIA.piezas || series[p.subcategoria] >= 2 || (p.enDescuento && p.precioDescuento)) return;
+    series[p.subcategoria] = (series[p.subcategoria] || 0) + 1; n++;
     p._ofDia = Math.round(precioNormal(p) * (1 - OFERTA_DIA.pct / 100) / 100) * 100;
   });
 }
@@ -2407,7 +2407,7 @@ function pintarInicio() {
   });
   if (!$('secSeVan').classList.contains('oculto')) { var f0 = fechaHasta(seVan[0]); $('seVanDato').textContent = f0 ? 'La primera se va el ' + f0 : 'Últimos días para pedirlas'; }
   // Ofertas de hoy (después de la selección)
-  var ofs = VISIBLES.filter(enOferta).slice(0, 4);
+  var ofs = VISIBLES.filter(enOferta).slice(0, Math.max(4, Math.min(8, OFERTA_DIA.piezas || 0)));
   $('ofertasInicio').innerHTML = ofs.map(function (p, i) { return tarjeta(p, i); }).join('') + ofertaPanelHTML(ofs);
   $('ofertasInicio').setAttribute('data-n', ofs.length);
   $('secOfertas').classList.toggle('oculto', !ofs.length || !!oc.secOfertas);
@@ -2420,7 +2420,7 @@ function pintarInicio() {
 // Con menos de 4 ofertas, la rejilla no estira las tarjetas (una sola ocupaba la pantalla entera con una miniatura de 480 px):
 // conservan su tamaño y el resto de la fila es un panel que dice cuánto se ahorra y hasta cuándo.
 function ofertaPanelHTML(ofs) {
-  if (!ofs.length || ofs.length > 3) return '';
+  if (!ofs.length || ofs.length === 4 || ofs.length > 5) return '';   // con 5, el panel completa la última fila
   var una = ofs.length === 1 ? ofs[0] : null, deHoy = ofs.every(function (p) { return p._ofDia; });
   return '<a class="of-panel vt-malla vt-malla-suave" href="' + (una ? '#/p/' + ref(una) : '#/c/ofertas') + '">' +
     '<span class="dato">' + (deHoy ? 'Solo hoy · termina a la medianoche' : 'Precio rebajado · misma prenda') + (/^hasta/.test(pctOfertas()) ? ' · hasta' : '') + '</span>' +

@@ -96,8 +96,9 @@
       girando = true; maq.classList.remove('gano'); maq.classList.add('girando'); pintar();
       // La casilla i queda bajo la aguja, con un desvío que nunca llega al borde
       var desvio = (Math.random() - .5) * paso * .6, meta = -i * paso + desvio, desde = ang, D = meta - desde;
-      D = ((D % 360) + 360) % 360 + (reducido ? 0 : 360 * 6);
-      var dur = reducido ? 1 : 4600, t0 = performance.now();
+      D = ((D % 360) + 360) % 360 + (360 * (reducido ? 2 : 6));
+      var dur = reducido ? 2000 : 4600,   // con «Reducir movimiento» gira igual, más corto: sin giro parecía trabada
+           t0 = performance.now();
       function cuadro(t) {
         var x = Math.min(1, Math.max(0, (t - t0) / dur)); poner(desde + D * (1 - Math.pow(1 - x, 3.6)));
         if (x < 1) return requestAnimationFrame(cuadro);
@@ -107,6 +108,7 @@
       }
       requestAnimationFrame(cuadro);
     });
+    var hoy = estado(); if (hoy.pct) poner(-P.indexOf(hoy.pct) * paso);   // al volver, la aguja marca el premio guardado (antes siempre quedaba en la primera casilla)
     pintar();
     return { pintar: function () { if (!girando) pintar(); } };
   }
