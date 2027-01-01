@@ -2049,7 +2049,7 @@ function pintarMenus() {
     '<a href="#/c/todo">Catálogo<span>' + totalArchivo() + ' piezas</span></a>' +
     '<a href="#/precios">Precios<span>Por prenda</span></a>' +
     '<a href="#/como">Cómo funciona<span>En 3D</span></a>' +
-    '<a href="estudio.html">Portfolio<span>Mi trabajo y mi CV</span></a></div>';
+    '<a href="estudio.html">Portfolio<span>Mi trabajo de diseño</span></a></div>';
   m += '<details class="acordeon"><summary>Series</summary>' +
     ARBOL.map(function (c) {
       return '<details class="acordeon"><summary>' + esc(c.nombre) + '</summary><ul class="cajon-lista">' +
@@ -3747,7 +3747,7 @@ function accionesPaleta() {
     { t: 'Armá tu personalizada', s: 'Subí tu diseño y miralo puesto', attrs: ' data-abrir-pers="propio"', ic: IC.subir, k: 'personalizada propio diseno subir idea uniformes' },
     { t: 'Precios', s: 'Lo que cuesta cada prenda', href: '#/precios', ic: IC.precio, k: 'precios cuanto cuesta costo tabla' },
     { t: 'Cómo funciona, en 3D', s: 'Del archivo a tu puerta', href: '#/como', ic: IC.cubo, k: 'como funciona 3d envio proceso' },
-    { t: 'Portfolio', s: 'El trabajo y el CV de Arley Andre', href: 'estudio.html', ic: IC.todo, k: 'portfolio portafolio cv curriculum andre arley trabajo diseñador disenador' },
+    { t: 'Portfolio', s: 'El trabajo de Arley Andre', href: 'estudio.html', ic: IC.todo, k: 'portfolio portafolio andre arley trabajo diseñador disenador' },
     { t: 'Guía de tallas', s: 'Medidas en centímetros', href: '#/ayuda/tallas', ic: IC.regla, k: 'tallas guia medidas tamano' }
   ];
   if (ruletaActiva()) l.push({ t: 'Ruleta de descuentos', s: 'Hasta ' + Math.max.apply(null, RULETA.premios) + ' % para usar hoy', href: '#/ruleta', ic: IC.oferta, k: 'ruleta girar suerte juego premio descuento par tragamonedas' });
